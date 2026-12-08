@@ -1,12 +1,18 @@
 ---
 name: retro
-description: "Review a coding session for environment improvements. Run once immediately after a user correction, crash, redundant round-trip, or wrong claim, scoped to that stretch; also run when the user asks for an end-of-session retrospective."
+description: "Review a coding session for environment improvements. Run once immediately after a user correction, crash, redundant round-trip, or wrong claim, scoped to that stretch, or when another agent asks for one on a stretch it names; also run when the user asks for an end-of-session retrospective."
 ---
 
 `retro` has two modes:
 
 - **JIT mode:** Run immediately after a friction event: a user correction, a crash, a redundant round-trip, or a wrong claim. Review only the stretch from that event through its immediate response or resolution. Run at most once for each event, even if the same stretch later appears in an end-of-session retro. Load `communicating` and use its RCA form. Support the root cause with evidence, say when it is unknown, and put a deterministic check first in the proposed fix. Propose changes to the environment; do not apply them without the user's choice.
 - **Session mode:** When the user asks for a retrospective, review the session or thread they specify and suggest improvements to the coding agent's **environment** to improve future runs.
+
+A JIT retro can be started three ways, and "at most once per event" holds across all of them. Before running, check the thread for an existing retro of that event, and skip if one exists.
+
+- **Self:** the agent that hit the friction runs it on its own stretch, without being asked.
+- **Another agent:** a parent (such as `chief-of-staff`), peer, sibling or child asks by message, naming the thread and the stretch (the friction event and the messages or times it spans). The receiving agent runs JIT on that stretch. When the target thread is busy or finished, the asking agent instead runs it itself in thread mode, reading that thread with the host's thread tools.
+- **User:** `/retro`, in either mode.
 
 ## Steps
 

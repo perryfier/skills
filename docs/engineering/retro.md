@@ -1,12 +1,12 @@
 ## What it does
 
-`retro` reviews friction and difficult coding [sessions](https://www.aihero.dev/ai-coding-dictionary/session) to suggest improvements to the agent's **[environment](https://www.aihero.dev/ai-coding-dictionary/environment)**. After a user correction, crash, redundant round-trip, or wrong claim, it runs immediately in JIT mode, once for that event and only across that stretch. It follows the RCA form in [communicating](https://aihero.dev/skills-communicating), with evidence for the root cause and a deterministic check first in the proposed fix. It does not apply the fix.
+`retro` reviews friction and difficult coding [sessions](https://www.aihero.dev/ai-coding-dictionary/session) to suggest improvements to the agent's **[environment](https://www.aihero.dev/ai-coding-dictionary/environment)**. After a user correction, crash, redundant round-trip, or wrong claim, it runs immediately in JIT mode, once for that event and only across that stretch. It follows the RCA form of the fork-local `communicating` skill, with evidence for the root cause and a deterministic check first in the proposed fix. It does not apply the fix.
 
 At the end of a session, `retro` can also read the current record, a session log you point it at, or a T3 root thread and its relevant child threads. It suggests environment changes such as checks, navigation pointers, or reviewer standards. It changes the environment, not the code, and nothing changes until you pick a candidate.
 
 ## When to reach for it
 
-Type `/retro` for a session retrospective, or let the agent run JIT mode after a friction event.
+Type `/retro` for a session retrospective, or let an agent run JIT mode after a friction event: the agent that hit it runs it on its own, or another agent (a parent such as `chief-of-staff`, a peer or a child) asks for it on a named thread and stretch.
 
 Reach for session mode at the end of a session that was harder than it should have been, or name a T3 thread when you want a multi-run review. For a verdict on the code the session produced, use [code-review](https://aihero.dev/skills-code-review) instead.
 

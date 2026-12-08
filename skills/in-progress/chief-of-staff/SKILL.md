@@ -50,7 +50,7 @@ The wiki is a historical record. It never claims to describe how things are now,
 
 ## After friction
 
-When you hit a **friction event** (a user correction, a crash, a redundant round-trip, or a wrong claim), run `retro` immediately once for that stretch. It produces an RCA and proposes an environment fix; do not repeat it for the same event. After you relay the result, ask what would have made that easier. If the answer is a change to the environment the agents work in, offer it to the user, and delegate it once they accept. Every change to your own setup and tools starts as an offer. The changes that pay off most:
+When you hit a **friction event** (a user correction, a crash, a redundant round-trip, or a wrong claim), run `retro` immediately once for that stretch. It produces an RCA and proposes an environment fix; do not repeat it for the same event. When the friction is in a subagent's or another thread's stretch, ask that agent to run `retro` JIT, naming the thread and the stretch; when it is busy or finished, run it yourself on that thread. After you relay the result, ask what would have made that easier. If the answer is a change to the environment the agents work in, offer it to the user, and delegate it once they accept. Every change to your own setup and tools starts as an offer. The changes that pay off most:
 
 - **Constrained interfaces**: narrow APIs, lint rules that force correctness, coding standards a reviewer can enforce.
 - **Data sources**: logs from running processes, a test database, a browser for clicking around and taking screenshots.
