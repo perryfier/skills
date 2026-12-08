@@ -20,6 +20,23 @@ When testing the skills CLI in a sandbox, setting a fake `HOME` is not sufficien
 
 Antigravity does not load skills. Paste the relevant `SKILL.md` text into the prompt.
 
+## Global instruction paths
+
+`check-health.mjs` looks for the safeguards file where each provider reads its global instructions:
+
+| Driver | Global instructions |
+| --- | --- |
+| Claude | `CLAUDE.md` in the instance's `homePath`, `CLAUDE_CONFIG_DIR`, or `~/.claude`. A `@<path>` line imports the file. |
+| Codex | `AGENTS.override.md`, else `AGENTS.md`, in the shadow home, `homePath`, `CODEX_HOME`, or `~/.codex` |
+| Kiro | Every `.md` in `~/.kiro/steering` |
+| Pi | The first of `AGENTS.override.md`, `AGENTS.md`, `CLAUDE.md` in `PI_CODING_AGENT_DIR` or `~/.pi/agent` |
+| OpenCode | `AGENTS.md` in `OPENCODE_CONFIG_DIR` or `$XDG_CONFIG_HOME/opencode`, else `~/.claude/CLAUDE.md` as plain text |
+| Antigravity | `AGENTS.md`, `GEMINI.md`, and their `config/` copies in the profile's `GEMINI_HOME` |
+
+T3 runs each Antigravity profile with `GEMINI_HOME` set to `~/.t3/userdata/providers/antigravity/<sha256 of the instance ID>`, so agy never reads `~/.gemini` directly. At each launch, T3 links that folder's `AGENTS.md` and `GEMINI.md` to the same files in `~/.gemini`, and it removes the link when the `~/.gemini` file is missing. Link the safeguards file at `~/.gemini/GEMINI.md`, not inside a profile.
+
+OpenCode does not expand `@` imports, so a `~/.claude/CLAUDE.md` that only imports the safeguards file gives OpenCode the import line and nothing else. Link `~/.config/opencode/AGENTS.md` instead.
+
 ## Claude usage limits
 
 The Claude OAuth usage endpoint can return 429 if called twice within about a minute. Prefer the cached `.claude.json` `cachedUsageUtilization` data, as `check-usage.mjs` does.

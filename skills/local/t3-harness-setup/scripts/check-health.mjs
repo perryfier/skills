@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { accessSync, constants, existsSync, readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -209,6 +210,87 @@ function checkCredentialModes(home) {
   return result("Credential file modes", unsafe.length ? "fail" : "pass", unsafe.length ? `${unsafe.length} credential file${unsafe.length === 1 ? " has" : "s have"} a mode other than 0600` : `all ${files.length} discovered credential files have mode 0600`, { files });
 }
 
+const SAFEGUARDS_CHECK = "Safeguards instructions";
+const realpathOrUndefined = (file) => { try { return realpathSync(file); } catch { return undefined; } };
+const expandHome = (value, home) => value === "~" ? home : value.startsWith("~/") ? path.join(home, value.slice(2)) : value;
+
+const truthy = (value) => ["1", "true"].includes(String(value ?? "").trim().toLowerCase());
+
+// Each driver's global instruction files, in the provider's own lookup order. `first` means the
+// provider reads only the first file that exists; otherwise it combines every file it finds.
+const instructionSources = {
+  // Kiro loads every Markdown file in ~/.kiro/steering; AGENTS.md there is always included.
+  kiro({ home }) {
+    const dir = path.join(home, ".kiro/steering");
+    let names = [];
+    try { names = readdirSync(dir).filter((name) => name.endsWith(".md")).sort(); } catch {}
+    return { first: false, files: names.map((name) => path.join(dir, name)) };
+  },
+  // Pi reads the first of these context files in PI_CODING_AGENT_DIR, else ~/.pi/agent.
+  pi({ env, home }) {
+    const dir = env.PI_CODING_AGENT_DIR?.trim() ? path.resolve(expandHome(env.PI_CODING_AGENT_DIR.trim(), home)) : path.join(home, ".pi/agent");
+    return { first: true, files: ["AGENTS.override.md", "AGENTS.md", "AGENTS.MD", "CLAUDE.md", "CLAUDE.MD"].map((name) => path.join(dir, name)) };
+  },
+  // OpenCode reads AGENTS.md in OPENCODE_CONFIG_DIR, else $XDG_CONFIG_HOME/opencode; without it, ~/.claude/CLAUDE.md as plain text. A remote server is not checkable here.
+  opencode({ config, env, home }) {
+    if (config.serverUrl?.trim()) return undefined;
+    const dir = env.OPENCODE_CONFIG_DIR?.trim() || path.join(env.XDG_CONFIG_HOME?.trim() || path.join(home, ".config"), "opencode");
+    const claude = truthy(env.OPENCODE_DISABLE_CLAUDE_CODE) || truthy(env.OPENCODE_DISABLE_CLAUDE_CODE_PROMPT) ? [] : [path.join(home, ".claude/CLAUDE.md")];
+    return { first: true, files: [path.join(path.resolve(dir), "AGENTS.md"), ...claude] };
+  },
+  // T3 sets GEMINI_HOME to <state dir>/providers/antigravity/<sha256 of the instance ID>; agy combines AGENTS.md and GEMINI.md there and under config/.
+  antigravity({ id, stateDir }) {
+    const profile = path.join(stateDir, "providers/antigravity", createHash("sha256").update(id).digest("hex"));
+    return { first: false, files: ["AGENTS.md", "GEMINI.md", "config/AGENTS.md", "config/GEMINI.md"].map((name) => path.join(profile, name)) };
+  },
+  // Claude Code reads CLAUDE.md in its config dir: T3's homePath, then CLAUDE_CONFIG_DIR, then ~/.claude. A line `@<path>` imports another file.
+  claudeAgent({ config, env, home }) {
+    const dir = config.homePath?.trim() ? expandHome(config.homePath.trim(), home) : env.CLAUDE_CONFIG_DIR?.trim() || path.join(home, ".claude");
+    return { first: true, imports: true, files: [path.join(path.resolve(dir), "CLAUDE.md")] };
+  },
+  // Codex 0.174.0 reads AGENTS.override.md before AGENTS.md in CODEX_HOME; T3 sets CODEX_HOME to the shadow home, then homePath.
+  codex({ config, env, home }) {
+    const dir = config.shadowHomePath?.trim() || config.homePath?.trim() || env.CODEX_HOME?.trim() || path.join(home, ".codex");
+    return { first: true, files: ["AGENTS.override.md", "AGENTS.md"].map((name) => path.join(path.resolve(expandHome(dir, home)), name)) };
+  },
+};
+
+function importsFile(file, target, home) {
+  let text;
+  try { text = readFileSync(file, "utf8"); } catch { return false; }
+  return text.split(/\r?\n/).some((line) => {
+    const imported = /^\s*@(\S+)\s*$/.exec(line)?.[1];
+    return imported !== undefined && realpathOrUndefined(path.resolve(path.dirname(file), expandHome(imported, home))) === target;
+  });
+}
+
+function instanceEnvironment(instance, env) {
+  const merged = { ...env };
+  for (const entry of Array.isArray(instance.environment) ? instance.environment : []) {
+    if (typeof entry?.name === "string" && typeof entry.value === "string") merged[entry.name] = entry.value;
+  }
+  return merged;
+}
+
+export function checkSafeguardsInstructions(home, env, safeguardsFile = path.join(home, ".agents/agent-workflow-safeguards.md")) {
+  const stateDir = path.join(env.T3CODE_HOME?.trim() || path.join(home, ".t3"), "userdata");
+  const instances = Object.entries(parseJson(path.join(stateDir, "settings.json"))?.providerInstances ?? {})
+    .filter(([, instance]) => instructionSources[instance?.driver] && instance.enabled !== false)
+    .map(([id, instance]) => [id, instructionSources[instance.driver]({ id, config: instance.config ?? {}, env: instanceEnvironment(instance, env), home, stateDir })])
+    .filter(([, source]) => source);
+  if (!instances.length) return result(SAFEGUARDS_CHECK, "pass", "no enabled T3 provider instance has a known global instructions path");
+  const target = realpathOrUndefined(safeguardsFile);
+  if (!target) return result(SAFEGUARDS_CHECK, "fail", "the safeguards file is missing");
+  const missing = [];
+  for (const [id, { first, files, imports }] of instances) {
+    const existing = files.filter((file) => existsSync(file));
+    const loaded = first ? existing.slice(0, 1) : existing;
+    if (!loaded.some((file) => realpathOrUndefined(file) === target || (imports && importsFile(file, target, home)))) missing.push(id);
+  }
+  if (missing.length) return result(SAFEGUARDS_CHECK, "fail", `global instructions do not load the safeguards file for: ${missing.join(", ")}`, { missing });
+  return result(SAFEGUARDS_CHECK, "pass", `all ${instances.length} checked provider instance${instances.length === 1 ? " loads" : "s load"} the safeguards file`);
+}
+
 // Only runs when Pi has an OpenRouter key; warns when the free daily quota is spent or unreadable.
 export async function checkOpenRouterFreeDaily(home, fetchImpl = fetch, now = () => new Date()) {
   let key;
@@ -222,7 +304,7 @@ export async function checkOpenRouterFreeDaily(home, fetchImpl = fetch, now = ()
 }
 
 export async function checkHealth({ home = os.homedir(), env = process.env, exec = run, fetchImpl = fetch } = {}) {
-  const checks = [checkT3(home, env, exec), checkOpenCode(home), checkPi(home, env), checkCredentialModes(home)];
+  const checks = [checkT3(home, env, exec), checkOpenCode(home), checkPi(home, env), checkCredentialModes(home), checkSafeguardsInstructions(home, env)];
   const freeDaily = await checkOpenRouterFreeDaily(home, fetchImpl);
   if (freeDaily) checks.push(freeDaily);
   return {
