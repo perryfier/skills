@@ -36,7 +36,7 @@ function copilotUsage(execFile, now) {
       if (typeof q.percent_remaining !== "number") return [];
       return [{ id: safeLabel(id), kind: "monthly", used: Number(q.credits_used), limit: Number(q.entitlement), remaining: Number(q.remaining), usedPercent: round(100 - q.percent_remaining), remainingPercent: round(q.percent_remaining), ...(data.quota_reset_date_utc ? { resetsAt: data.quota_reset_date_utc } : {}) }];
     });
-    return { source: "gh api copilot_internal/user", checkedAt: now().toISOString(), plan: data.sku ?? data.copilot_plan, windows };
+    return { source: "gh api copilot_internal/user", checkedAt: now().toISOString(), plan: data.access_type_sku ?? data.copilot_plan, windows };
   } catch { return { source: "gh api copilot_internal/user", checkedAt: null, windows: [], unavailable: "GitHub Copilot usage unavailable" }; }
 }
 function rpc(child, id, method, timeoutMs) {

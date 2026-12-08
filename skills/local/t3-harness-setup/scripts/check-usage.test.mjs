@@ -38,7 +38,7 @@ test("reports Copilot quota snapshots with no entitlement as not included", asyn
   const f = fixture();
   try {
     f.put(".t3/userdata/settings.json", { providerInstances: { copilot: { driver: "githubCopilot" } } });
-    const rows = await collectUsage({ home: f.home, t3Home: path.join(f.home, ".t3"), execFile: () => JSON.stringify({ sku: "free_limited_copilot", quota_snapshots: { premium_interactions: { entitlement: 0, credits_used: 0, remaining: 0, percent_remaining: 0, has_quota: false } } }) });
+    const rows = await collectUsage({ home: f.home, t3Home: path.join(f.home, ".t3"), execFile: () => JSON.stringify({ access_type_sku: "free_limited_copilot", copilot_plan: "individual", quota_snapshots: { premium_interactions: { entitlement: 0, credits_used: 0, remaining: 0, percent_remaining: 0, has_quota: false } } }) });
     assert.equal(rows[0].plan, "free_limited_copilot");
     assert.deepEqual(rows[0].windows[0], { id: "premium_interactions", notIncluded: true });
     assert.match(formatTable(rows), /premium_interactions\s+not included/);
