@@ -22,6 +22,23 @@ A brief lives inline in the message by default, and the thread history is the re
 
 Sources (T3 Code `t3code` at commit `32cc2a8b3`, read 2026-12-08): `packages/contracts/src/orchestratorMcp.ts:564-569` (modes and `freshContext`); `apps/server/src/orchestration-v2/ThreadManagementService.ts:911-913` (fresh context or an output schema turns steer and restart into queue), `:933-940` (steer or restart with no running turn fails), `:946-956` (auto steers a running turn, else starts at once); `apps/server/src/mcp/OrchestratorMcpService.ts:290-293` (`thread_not_sendable`).
 
+### State-aware sending
+
+Read the target before choosing a mode: whether a turn is running or the thread is idle, its pending questions, its queued items and where its current work has reached. `t3_thread_read` reports the status and `pendingRequestCount`; `t3_pending_request list` and `t3_queue list` name what is waiting.
+
+- **Running, and the message touches its current work:** steer. On a long-horizon run, say when to apply it, such as "apply at your next checkpoint".
+- **Independent and not time-sensitive:** queue.
+- **Idle:** start a new turn.
+- **Plan obsolete:** restart, but only once the progress so far is saved. If it is not, steer the save first.
+
+### Stale pending questions
+
+A pending question blocks the target, so settle it before sending new work. Answer with `t3_pending_request respond`, using a decision the user already made and cited with its date, or the words `superseded by <link>` when later work replaced the question. Never invent an answer the user has not given. When neither applies, escalate it under needs-you and leave it open.
+
+### Stale queues
+
+`t3_queue list` shows what has waited behind earlier turns. Cancel or edit the items that later work superseded, and `promote_to_steer` the ones that are now urgent, passing the active run as `targetRunId`. Groom only the items this sender or the orchestrator sent; another sender's queue is theirs to clear.
+
 ### Other channels
 
 - **Issue link:** tracked work. The issue holds the brief; the message is one line with the link.
