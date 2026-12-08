@@ -26,3 +26,15 @@ jobs:
 
       - name: Check frontmatter
         run: npm run check-frontmatter
+
+      - name: Install Claude Code CLI
+        run: npm i -g @anthropic-ai/claude-code@2.1.337
+
+      - name: Check plugin manifest
+        run: npm run check-plugin-validate
+
+      - name: Check repository skill rules
+        run: npm run check-skills
+
+      - name: Run script tests
+        run: npm test
