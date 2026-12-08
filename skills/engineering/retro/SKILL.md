@@ -10,7 +10,7 @@ The user has asked for a **retrospective**. You are suggesting improvements to t
 
 1. Call the Skill tool with `writing-for-agents` for the style guide to steering files.
 
-2. Read the primary sources for the session the user specifies. This may mean searching through session logs on this machine. If the user doesn't specify a session, default to the current one.
+2. Read the primary sources for the session the user specifies. This may mean searching through session logs on this machine. If the user doesn't specify a session, default to the current one. When the user asks for a T3 thread retro, inspect the root thread and relevant child threads; the single-session retro remains the default. In a multi-run thread, read each relevant run's user prompts and final response, then check live state before calling anything open, done, or current. Cite the source item or thread, and distinguish demonstrated failures from plausible risks. Read an existing local report before repeating expensive research.
 
 3. Look for candidates for improvement in these categories.
 
@@ -23,6 +23,8 @@ The user has asked for a **retrospective**. You are suggesting improvements to t
 - **Information access**: look for opportunities to increase the agent's access to information. Teeing dev server logs, readonly access to third-party services. _Use when_ a crucial piece of information was not available to the agent.
 
 4. Present these candidates to the user, in order of severity.
+
+For implementation plans or automation, separate observed capability from proposed architecture. Verify the installed command or API and run the smallest safe end-to-end probe before recommending a durable loop.
 
 ## Reference
 
