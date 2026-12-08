@@ -119,3 +119,23 @@ test("reads Kiro usage over ACP without opening a model session", async () => {
     assert.equal(row.windows[0].remainingPercent, 30);
   } finally { f.cleanup(); }
 });
+
+test("reports a window whose reset time has passed as stale, not as used", async () => {
+  const f = fixture();
+  try {
+    f.put(".t3/userdata/settings.json", { providerInstances: {
+      claude: { driver: "claudeAgent", environment: [{ name: "CLAUDE_CONFIG_DIR", value: path.join(f.home, "claude") }] },
+      antigravity: { driver: "antigravity" },
+    } });
+    f.put("claude/.claude.json", { cachedUsageUtilization: { utilization: {
+      five_hour: { utilization: 97, resets_at: "2030-02-03T09:00:00Z" },
+      seven_day: { utilization: 40, resets_at: "2030-02-07T09:00:00Z" },
+    } } });
+    f.put(".t3/caches/antigravity.json", { usageLimits: { windows: [{ id: "weekly", usedPercent: 99, resetsAt: "2030-02-01T00:00:00Z" }] } });
+    const rows = await collectUsage({ home: f.home, t3Home: path.join(f.home, ".t3"), now: () => new Date("2030-02-03T12:00:00Z") });
+    assert.deepEqual(rows[0].windows[0], { id: "five_hour", resetsAt: "2030-02-03T09:00:00Z", windowDurationMins: 300, stale: true, unavailable: "reset passed; refresh needed" });
+    assert.equal(rows[0].windows[1].usedPercent, 40);
+    assert.deepEqual(rows[1].windows[0], { id: "weekly", resetsAt: "2030-02-01T00:00:00Z", stale: true, unavailable: "reset passed; refresh needed" });
+    assert.match(formatTable(rows), /five_hour\s+refresh needed/);
+  } finally { f.cleanup(); }
+});
