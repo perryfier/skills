@@ -18,7 +18,7 @@ Search these tiers in order and stop once a tier gives a verified answer. Read [
 1. **Conversation**: the current conversation, including any compaction summary.
 2. **Repo**: docs, ADRs, `CHANGELOG.md`, then `git log` and `git blame`.
 3. **Memory and handoffs**: the host's memory files and the handoff index in the agents home (the handoff skill saves to `handoffs/` there).
-4. **Agents home**: ledgers and reports in the cross-project agents home that the host's instructions name (for example `~/.agents`).
+4. **Agents home**: reports and notes in the cross-project agents home that the host's instructions name (for example `~/.agents`).
 5. **History**: thread or session history, when the host offers a way to search it (T3 Code: `t3_thread_search`, then `t3_thread_read`; Claude Code: past transcripts).
 
 A search hit is a **lead**, never evidence: open the source and read the passage before you cite it. A summary (a compaction summary, a handoff, a memory line) points at the evidence; follow it to the original when the stakes justify it, and say so when you could not.
@@ -44,7 +44,7 @@ Read [references/saving.md](references/saving.md) for the note format, dedupe an
 
 - **handoff**: the user wants the current session packaged for another agent. Tell the user to run `/handoff`.
 - **retro**: the user wants a past session reviewed for what to improve. Tell the user to run `/retro`.
-- **domain-modeling**: the fact is a term or a design decision that belongs in `GLOSSARY.md` or a new ADR. Call the Skill tool with "domain-modeling".
+- **domain-modeling**: only when the user explicitly asks to add or change a glossary term or an ADR, call the Skill tool with "domain-modeling". A retrieval question about an existing term or decision stays read-only.
 
 ## Sources
 

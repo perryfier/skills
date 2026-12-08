@@ -25,7 +25,7 @@ A memory or handoff line is a pointer to evidence written at a point in time. Ci
 
 ## 4. Agents home
 
-Search ledgers, reports and notes in the cross-project agents home that the host's instructions name (for example `~/.agents`): `grep -rIl '<term>' <agents-home>` across Markdown and JSONL, then read the matches. Dated filenames and frontmatter give the date; otherwise use the file's last commit date or modification time and say which.
+Search reports and notes in the cross-project agents home that the host's instructions name (for example `~/.agents`): `grep -rIl '<term>' <agents-home>` across Markdown, then read the matches. Questions about current quota or usage are not recall: answer them with the `t3-harness-setup` skill's live `check-usage` script. Dated filenames and frontmatter give the date; otherwise use the file's last commit date or modification time and say which.
 
 ## 5. Thread and session history
 

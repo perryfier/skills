@@ -5,7 +5,7 @@ Only on an explicit request to remember or save something ("remember that...", "
 ## Where it goes
 
 - **Project fact** (a decision, convention or location true of this repo): the repo's existing notes, docs or ADR location that its agent instructions name. A design decision with a real trade-off belongs in an ADR, and a term belongs in `GLOSSARY.md`: for either, call the Skill tool with "domain-modeling". With no location named, ask the user with the host's question tool (AskUserQuestion in Claude Code) and offer the closest existing doc first.
-- **Cross-project fact** (a preference, a tool or account fact, a lesson that applies across repos): the cross-project agents home that the host's instructions name (for example `~/.agents`). Use the notes or ledger folder the instructions name there; with none named, ask before creating one.
+- **Cross-project fact** (a preference, a tool or account fact, a lesson that applies across repos): the cross-project agents home that the host's instructions name (for example `~/.agents`). Use the notes folder the instructions name there; with none named, ask before creating one.
 
 Match the destination's existing format and index. A folder with an index file (`MEMORY.md`, `index.md`) gets a one-line pointer to the new note there.
 
