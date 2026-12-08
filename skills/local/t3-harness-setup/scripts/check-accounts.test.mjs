@@ -32,7 +32,7 @@ test("hashes stable IDs, hides emails and raw IDs, and flags same-provider dupli
       f.put(`.t3/userdata/providers/antigravity/${instanceHash}/antigravity-acp/antigravity-oauth-token`, { id_token: token(sub) });
     }
     f.put(".t3/caches/kiro.json", { auth: { email: "email-fixture-value" } });
-    const result = await collectAccounts({ home: f.home, execFile: () => JSON.stringify({ id: 12345, email: "email-fixture-value" }) });
+    const result = await collectAccounts({ home: f.home, t3Home: path.join(f.home, ".t3"), execFile: () => JSON.stringify({ id: 12345, email: "email-fixture-value" }) });
     assert.equal(result.accounts.length, 7);
     assert.equal(result.accounts.every((item) => item.accountHash === null || /^[a-f0-9]{10}$/.test(item.accountHash)), true);
     assert.deepEqual(result.duplicates.map((item) => item.provider), ["claude"]);

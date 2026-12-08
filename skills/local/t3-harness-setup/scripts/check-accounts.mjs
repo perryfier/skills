@@ -26,11 +26,11 @@ function codexId(home, instance) {
   return data?.tokens?.account_id ?? data?.account_id;
 }
 
-function antigravityId(home, name) {
-  const cache = readJson(path.join(home, ".t3", "caches", `${name}.json`));
+function antigravityId(t3Home, name) {
+  const cache = readJson(path.join(t3Home, "caches", `${name}.json`));
   for (const value of [cache?.auth?.accountId, cache?.auth?.userId, cache?.auth?.subjectId]) if (typeof value === "string" && value) return value;
   const instanceHash = createHash("sha256").update(name).digest("hex");
-  const tokenFile = path.join(home, ".t3", "userdata", "providers", "antigravity", instanceHash, "antigravity-acp", "antigravity-oauth-token");
+  const tokenFile = path.join(t3Home, "userdata", "providers", "antigravity", instanceHash, "antigravity-acp", "antigravity-oauth-token");
   const tokenData = readJson(tokenFile);
   const idToken = tokenData?.id_token;
   if (typeof idToken !== "string") return undefined;
@@ -40,8 +40,8 @@ function antigravityId(home, name) {
   } catch { return undefined; }
 }
 
-function kiroId(home, name) {
-  const cache = readJson(path.join(home, ".t3", "caches", `${name}.json`));
+function kiroId(t3Home, name) {
+  const cache = readJson(path.join(t3Home, "caches", `${name}.json`));
   for (const value of [cache?.auth?.accountId, cache?.auth?.userId, cache?.auth?.profileArn]) if (typeof value === "string" && value) return value;
   return undefined;
 }
@@ -53,8 +53,10 @@ function copilotId(execFile) {
   } catch { return undefined; }
 }
 
-export async function collectAccounts({ home = os.homedir(), execFile = execFileSync } = {}) {
-  const settings = readJson(path.join(home, ".t3", "userdata", "settings.json"));
+export async function collectAccounts({ home = os.homedir(), t3Home: configuredT3Home, execFile = execFileSync } = {}) {
+  const t3Root = configuredT3Home ?? process.env.T3CODE_HOME ?? path.join(home, ".t3");
+  const t3Home = t3Root.startsWith("~") ? path.join(home, t3Root.slice(1)) : t3Root;
+  const settings = readJson(path.join(t3Home, "userdata", "settings.json"));
   const accounts = [];
   for (const [name, instance] of Object.entries(settings?.providerInstances ?? {})) {
     const driver = instance.driver;
@@ -62,8 +64,8 @@ export async function collectAccounts({ home = os.homedir(), execFile = execFile
     let id;
     if (driver === "claudeAgent") { provider = "claude"; id = claudeId(home, instance); }
     else if (driver === "codex") { provider = "codex"; id = codexId(home, instance); }
-    else if (driver === "antigravity") { provider = "antigravity"; id = antigravityId(home, name); }
-    else if (driver === "kiro") { provider = "kiro"; id = kiroId(home, name); }
+    else if (driver === "antigravity") { provider = "antigravity"; id = antigravityId(t3Home, name); }
+    else if (driver === "kiro") { provider = "kiro"; id = kiroId(t3Home, name); }
     else if (copilot(name, instance)) { provider = "github-copilot"; id = copilotId(execFile); }
     else continue;
     accounts.push({ profile: safeLabel(instance.displayName ?? name), provider, accountHash: typeof id === "string" || typeof id === "number" ? sha(provider, String(id)) : null });

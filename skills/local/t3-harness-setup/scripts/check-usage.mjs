@@ -114,16 +114,18 @@ async function piLive(home, fetchImpl, now) {
   } catch { return { source: "OpenRouter credits", checkedAt: null, windows: [], unavailable: "OpenRouter credits unavailable" }; }
 }
 
-export async function collectUsage({ home = os.homedir(), now = () => new Date(), live = false, fetchImpl = fetch, execFile = execFileSync } = {}) {
-  const instances = readJson(path.join(home, ".t3/userdata/settings.json"))?.providerInstances ?? {}, rows = [];
+export async function collectUsage({ home = os.homedir(), t3Home: configuredT3Home, now = () => new Date(), live = false, fetchImpl = fetch, execFile = execFileSync } = {}) {
+  const t3Root = configuredT3Home ?? process.env.T3CODE_HOME ?? path.join(home, ".t3");
+  const t3Home = t3Root.startsWith("~") ? path.join(home, t3Root.slice(1)) : t3Root;
+  const instances = readJson(path.join(t3Home, "userdata/settings.json"))?.providerInstances ?? {}, rows = [];
   for (const [id, instance] of Object.entries(instances)) {
     const driver = instance.driver;
     if (!["claudeAgent", "codex", "antigravity", "kiro", "opencode", "pi", "githubCopilot", "acpRegistry"].includes(driver)) continue;
-    const base = { profile: safeLabel(instance.displayName ?? id), driver, enabled: instance.enabled !== false };
+    const base = { id, profile: safeLabel(instance.displayName ?? id), driver, enabled: instance.enabled !== false };
     if (copilotProfile(id, instance)) { rows.push({ ...base, ...copilotUsage(execFile, now) }); continue; }
     if (driver === "codex" && live) { rows.push({ ...base, ...await codexLive(home, instance, fetchImpl, now) }); continue; }
     if (driver === "pi" && live) { rows.push({ ...base, ...await piLive(home, fetchImpl, now) }); continue; }
-    const cache = readJson(path.join(home, ".t3/caches", `${id}.json`)), limits = cache?.usageLimits;
+    const cache = readJson(path.join(t3Home, "caches", `${id}.json`)), limits = cache?.usageLimits;
     if (limits && (limits.windows?.length || limits.unavailable)) rows.push({ ...base, source: "T3 cache", checkedAt: limits.checkedAt ?? null, windows: cachedWindows(limits), ...(limits.unavailable ? { unavailable: "T3 reports usage unavailable" } : {}) });
     else if (driver === "claudeAgent") rows.push({ ...base, ...claudeFallback(home, instance, now) });
     else if (driver === "kiro") rows.push({ ...base, ...await kiroUsage(instance, now) });
@@ -132,8 +134,8 @@ export async function collectUsage({ home = os.homedir(), now = () => new Date()
   return rows;
 }
 export function formatTable(rows) {
-  const lines = [["Profile", "Provider", "Quota", "Remaining", "Reset", "Source"]];
-  for (const row of rows) if (!row.windows.length) lines.push([row.profile, row.driver, "unavailable", row.unavailable ?? "", "", row.source]); else for (const w of row.windows) lines.push([row.profile, row.driver, w.label ?? w.id, w.remaining !== undefined ? String(w.remaining) : `${w.remainingPercent}%`, w.resetsAt ?? "", row.source]);
+  const lines = [["Instance ID", "Profile", "Provider", "Quota", "Remaining", "Reset", "Source"]];
+  for (const row of rows) if (!row.windows.length) lines.push([row.id, row.profile, row.driver, "unavailable", row.unavailable ?? "", "", row.source]); else for (const w of row.windows) lines.push([row.id, row.profile, row.driver, w.label ?? w.id, w.remaining !== undefined ? String(w.remaining) : `${w.remainingPercent}%`, w.resetsAt ?? "", row.source]);
   const widths = lines[0].map((_, col) => Math.max(...lines.map((line) => String(line[col] ?? "").length)));
   return lines.map((line) => line.map((cell, col) => String(cell ?? "").padEnd(widths[col])).join("  ").trimEnd()).join("\n");
 }

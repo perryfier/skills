@@ -3,7 +3,7 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { collectUsage } from "./check-usage.mjs";
+import { collectUsage, formatTable } from "./check-usage.mjs";
 
 function fixture() {
   const home = mkdtempSync(path.join(os.tmpdir(), "usage-fixture-"));
@@ -21,8 +21,11 @@ test("reads cache, Claude fallback, and Copilot usage", async () => {
     f.put("claude/.claude.json", { cachedUsageUtilization: { utilization: { five_hour: { utilization: 27.5, utilization_precise: 27.55 } } } });
     f.put(".t3/caches/antigravity.json", { usageLimits: { windows: [{ id: "weekly", usedPercent: 70 }] } });
     f.put(".t3/caches/opencode.json", { usageLimits: { windows: [], unavailable: { reason: "no quota" } } });
-    const rows = await collectUsage({ home: f.home, execFile: () => JSON.stringify({ quota_snapshots: { chat: { percent_remaining: 40 } }, email: "private" }) });
+    const rows = await collectUsage({ home: f.home, t3Home: path.join(f.home, ".t3"), execFile: () => JSON.stringify({ quota_snapshots: { chat: { percent_remaining: 40 } }, email: "private" }) });
     assert.equal(rows.length, 4);
+    assert.equal(rows[0].id, "claude");
+    assert.equal(rows.every((row) => typeof row.id === "string"), true);
+    assert.match(formatTable(rows), /claude\s+Claude fixture/);
     assert.equal(rows[0].windows[0].remainingPercent, 72.5);
     assert.equal(rows[1].windows[0].remainingPercent, 30);
     assert.equal(rows[2].windows[0].remainingPercent, 40);
@@ -37,10 +40,10 @@ test("live Codex and OpenRouter checks are opt-in and never return credentials",
     f.put(".t3/userdata/settings.json", { providerInstances: { codex: { driver: "codex", config: { shadowHomePath: path.join(f.home, "codex") } }, pi: { driver: "pi" } } });
     f.put("codex/auth.json", { tokens: { access_token: "codex-fixture-token" } });
     f.put(".pi/agent/auth.json", { openrouter: { key: "router-fixture-key" } });
-    const noLive = await collectUsage({ home: f.home, fetchImpl: () => assert.fail("fetch called without live mode") });
+    const noLive = await collectUsage({ home: f.home, t3Home: path.join(f.home, ".t3"), fetchImpl: () => assert.fail("fetch called without live mode") });
     assert.equal(noLive.every((row) => row.source === "unavailable"), true);
     const headers = [];
-    const live = await collectUsage({ home: f.home, live: true, fetchImpl: async (url, options) => {
+    const live = await collectUsage({ home: f.home, t3Home: path.join(f.home, ".t3"), live: true, fetchImpl: async (url, options) => {
       headers.push(options.headers.Authorization);
       return { ok: true, json: async () => url.includes("chatgpt.com") ? { rate_limit: { used_percent: 25 } } : { data: { total_credits: 10, total_usage: 4 } } };
     } });
@@ -59,7 +62,7 @@ test("reads Kiro usage over ACP without opening a model session", async () => {
     const { chmodSync } = await import("node:fs");
     chmodSync(binary, 0o700);
     f.put(".t3/userdata/settings.json", { providerInstances: { kiro: { driver: "kiro", config: { binaryPath: binary } } } });
-    const [row] = await collectUsage({ home: f.home });
+    const [row] = await collectUsage({ home: f.home, t3Home: path.join(f.home, ".t3") });
     assert.equal(row.source, "kiro ACP getUsage");
     assert.equal(row.windows[0].remaining, 3);
     assert.equal(row.windows[0].remainingPercent, 30);
