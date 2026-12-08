@@ -1,16 +1,18 @@
 ---
 name: retro
-description: "Conduct a retrospective on a coding session."
-disable-model-invocation: true
+description: "Review a coding session for environment improvements. Run once immediately after a user correction, crash, redundant round-trip, or wrong claim, scoped to that stretch; also run when the user asks for an end-of-session retrospective."
 ---
 
-The user has asked for a **retrospective**. You are suggesting improvements to the coding agent's **environment** to improve future runs.
+`retro` has two modes:
+
+- **JIT mode:** Run immediately after a friction event: a user correction, a crash, a redundant round-trip, or a wrong claim. Review only the stretch from that event through its immediate response or resolution. Run at most once for each event, even if the same stretch later appears in an end-of-session retro. Load `communicating` and use its RCA form. Support the root cause with evidence, say when it is unknown, and put a deterministic check first in the proposed fix. Propose changes to the environment; do not apply them without the user's choice.
+- **Session mode:** When the user asks for a retrospective, review the session or thread they specify and suggest improvements to the coding agent's **environment** to improve future runs.
 
 ## Steps
 
 1. Call the Skill tool with `writing-for-agents` for the style guide to steering files.
 
-2. Read the primary sources for the session the user specifies. This may mean searching through session logs on this machine. If the user doesn't specify a session, default to the current one. When the user asks for a T3 thread retro, inspect the root thread and relevant child threads; the single-session retro remains the default. In a multi-run thread, read each relevant run's user prompts and final response, then check live state before calling anything open, done, or current. Cite the source item or thread, and distinguish demonstrated failures from plausible risks. Read an existing local report before repeating expensive research.
+2. Read the primary sources for the selected scope. In JIT mode, inspect only the friction stretch and its immediate response or resolution. In session mode, read the session the user specifies; if none is specified, default to the current one. This may mean searching through session logs on this machine. When the user asks for a T3 thread retro, inspect the root thread and relevant child threads; the single-session retro remains the default. In a multi-run thread, read each relevant run's user prompts and final response, then check live state before calling anything open, done, or current. Cite the source item or thread, and distinguish demonstrated failures from plausible risks. Read an existing local report before repeating expensive research.
 
 3. Look for candidates for improvement in these categories.
 
@@ -23,6 +25,8 @@ The user has asked for a **retrospective**. You are suggesting improvements to t
 - **Information access**: look for opportunities to increase the agent's access to information. Teeing dev server logs, readonly access to third-party services. _Use when_ a crucial piece of information was not available to the agent.
 
 4. Present these candidates to the user, in order of severity.
+
+In JIT mode, present one concise RCA with the timeline, evidenced root cause (or state that it is unknown), contributing factors, and proposed fix. The first item under the fix is a deterministic check. Do not broaden the review beyond the friction stretch.
 
 For implementation plans or automation, separate observed capability from proposed architecture. Verify the installed command or API and run the smallest safe end-to-end probe before recommending a durable loop.
 

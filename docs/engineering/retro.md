@@ -1,14 +1,19 @@
 ## What it does
 
-`retro` looks back over a coding [session](https://www.aihero.dev/ai-coding-dictionary/session) and suggests improvements to the agent's **[environment](https://www.aihero.dev/ai-coding-dictionary/environment)**, so the next run goes better. It reads the session's own record (the current one by default, or one you point it at in the session logs). When you ask for a T3 thread retro, it also inspects the root thread and relevant child threads, checking user asks against final results. It finds the moments where the agent struggled, and gives you a list of candidate fixes, most severe first.
+`retro` reviews friction and difficult coding [sessions](https://www.aihero.dev/ai-coding-dictionary/session) to suggest improvements to the agent's **[environment](https://www.aihero.dev/ai-coding-dictionary/environment)**. After a user correction, crash, redundant round-trip, or wrong claim, it runs immediately in JIT mode, once for that event and only across that stretch. It follows the RCA form in [communicating](https://aihero.dev/skills-communicating), with evidence for the root cause and a deterministic check first in the proposed fix. It does not apply the fix.
 
-It changes the environment, not the code. Take the bug the agent shipped, the file it needed twenty [tool calls](https://www.aihero.dev/ai-coding-dictionary/tool-call) to find, or the rule the reviewer missed. `retro` does not fix any of them directly. It asks what in the repo let them happen, and proposes the check, pointer, or standard that prevents them next time. It also only proposes. Nothing changes until you pick a candidate.
+At the end of a session, `retro` can also read the current record, a session log you point it at, or a T3 root thread and its relevant child threads. It suggests environment changes such as checks, navigation pointers, or reviewer standards. It changes the environment, not the code, and nothing changes until you pick a candidate.
 
 ## When to reach for it
 
-You invoke this by typing `/retro`, and the agent won't reach for it on its own.
+Type `/retro` for a session retrospective, or let the agent run JIT mode after a friction event.
 
-Reach for it at the end of a session that was harder than it should have been, or name a T3 thread when you want a multi-run review. For example, the agent searched too long for something, made a mistake a tool could have caught, or needed information it could not get. A smooth session has little to teach, and the findings come from the difficult ones. If you want a verdict on the code the session produced, use [code-review](https://aihero.dev/skills-code-review) instead.
+Reach for session mode at the end of a session that was harder than it should have been, or name a T3 thread when you want a multi-run review. For a verdict on the code the session produced, use [code-review](https://aihero.dev/skills-code-review) instead.
+
+| Mode | Scope | Use it when |
+| --- | --- | --- |
+| JIT | The friction event and its immediate response or resolution | A user correction, crash, redundant round-trip, or wrong claim occurs |
+| Session | The session or named T3 thread | You want to review the broader work and its lessons |
 
 ## Where the findings land
 
@@ -32,7 +37,7 @@ Before `retro` writes any rule, it classifies the violation. A **mechanical** vi
 
 **Does it write the lint rule itself, or wait for a yes? Can I wire it to run after every session?**
 
-It waits. `retro` only proposes. Nothing changes until you pick a candidate, so it edits nothing by hand and installs no hook automatically. This is deliberate. One user asked for exactly this after being "burned by auto-hooks that blocked good changes." It takes judgement to decide what deserves a permanent check, so the skill stays [human-in-the-loop](https://www.aihero.dev/ai-coding-dictionary/human-in-the-loop) and user-invoked. Some users do run it after every implementation run. But a smooth session has little to teach, so a run after every session mostly produces rules nobody needed. There is no dry-run mode. A proposed check is code like any other, so try it against the repo before you let it block merges.
+It waits. `retro` only proposes. Nothing changes until you pick a candidate, so it edits nothing by hand and installs no hook automatically. JIT mode runs automatically on a friction event, but its RCA still proposes a fix for you to choose. Session mode is available when you type `/retro`; running it after every smooth implementation session mostly produces lessons nobody needed. There is no dry-run mode. A proposed check is code like any other, so try it against the repo before you let it block merges.
 
 **Won't this pile up lint rules forever? Does it ever suggest removing one?**
 
@@ -44,7 +49,7 @@ This is the strongest criticism of it. One user found that "once the job is fini
 
 **My session is long. Run it now, or start fresh?**
 
-By default it reviews the current session. That is the best case, because the struggles are still in the context window. If the session has already moved out of the [smart zone](https://www.aihero.dev/ai-coding-dictionary/smart-zone), [clear](https://www.aihero.dev/ai-coding-dictionary/clearing) it, and point a fresh `/retro` at the previous session in the session logs.
+Session mode reviews the current session by default. That is the best case, because the struggles are still in the context window. If the session has already moved out of the [smart zone](https://www.aihero.dev/ai-coding-dictionary/smart-zone), [clear](https://www.aihero.dev/ai-coding-dictionary/clearing) it, and point a fresh `/retro` at the previous session in the session logs.
 
 **The agent keeps making the same mistake. Should I add a line to `CLAUDE.md`?**
 
@@ -67,7 +72,7 @@ The input is different. [improve-codebase-architecture](https://aihero.dev/skill
 
 ## Where it fits
 
-`retro` is the last step of the main chain, where you review how the chain went:
+`retro` runs in two places in the main chain: JIT after friction, then optionally in session mode at the end to review how the broader chain went:
 
 ```txt
 grill-with-docs → to-spec → to-tickets → implement → code-review → retro
