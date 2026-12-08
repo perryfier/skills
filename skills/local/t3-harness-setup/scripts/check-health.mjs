@@ -214,6 +214,9 @@ const SAFEGUARDS_CHECK = "Safeguards instructions";
 const realpathOrUndefined = (file) => { try { return realpathSync(file); } catch { return undefined; } };
 const expandHome = (value, home) => value === "~" ? home : value.startsWith("~/") ? path.join(home, value.slice(2)) : value;
 
+// T3 settings are user-edited JSON: keep only string config values so a malformed field reads as unset.
+const stringConfig = (config) => Object.fromEntries(Object.entries(config && typeof config === "object" && !Array.isArray(config) ? config : {}).filter(([, value]) => typeof value === "string"));
+
 const truthy = (value) => ["1", "true"].includes(String(value ?? "").trim().toLowerCase());
 
 // Each driver's global instruction files, in the provider's own lookup order. `first` means the
@@ -276,7 +279,7 @@ export function checkSafeguardsInstructions(home, env, safeguardsFile = path.joi
   const stateDir = path.join(env.T3CODE_HOME?.trim() || path.join(home, ".t3"), "userdata");
   const instances = Object.entries(parseJson(path.join(stateDir, "settings.json"))?.providerInstances ?? {})
     .filter(([, instance]) => instructionSources[instance?.driver] && instance.enabled !== false)
-    .map(([id, instance]) => [id, instructionSources[instance.driver]({ id, config: instance.config ?? {}, env: instanceEnvironment(instance, env), home, stateDir })])
+    .map(([id, instance]) => [id, instructionSources[instance.driver]({ id, config: stringConfig(instance.config), env: instanceEnvironment(instance, env), home, stateDir })])
     .filter(([, source]) => source);
   if (!instances.length) return result(SAFEGUARDS_CHECK, "pass", "no enabled T3 provider instance has a known global instructions path");
   const target = realpathOrUndefined(safeguardsFile);

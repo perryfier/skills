@@ -163,3 +163,16 @@ test("Kiro reads its global steering folder and Pi reads the first context file 
   f.link(".kiro/steering/AGENTS.md", SAFEGUARDS);
   assert.equal((await instructionsFor(f, instances)).status, "pass");
 });
+
+test("malformed instance settings do not crash the safeguards check", async () => {
+  const f = fixture();
+  f.link(".codex/AGENTS.md", SAFEGUARDS);
+  const instances = {
+    codex: { driver: "codex", enabled: true, config: { homePath: 42, shadowHomePath: { bad: true } } },
+    opencode: { driver: "opencode", enabled: true, config: { serverUrl: 7 } },
+    "claude-odd": { driver: "claudeAgent", enabled: true, config: ["not", "an", "object"] },
+  };
+  const check = await instructionsFor(f, instances);
+  assert.ok(["pass", "fail"].includes(check.status));
+  assert.doesNotMatch(check.message, /^codex\b|for: .*\bcodex\b(?!-)/);
+});
