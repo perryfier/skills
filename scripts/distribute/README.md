@@ -1,7 +1,10 @@
 # Skills distribution
 
 These scripts install the fork's skills into the harness directories used by
-the T3 provider profile matrix.
+the T3 provider profile matrix. The skills CLI installs for Claude Code and
+for `~/.agents/skills`, which Codex, OpenCode, Copilot CLI and Kiro all read;
+older copies in their own skill folders are backed up as duplicates. The
+script never writes under `~/.copilot`.
 
 ## Install
 

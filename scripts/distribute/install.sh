@@ -55,10 +55,7 @@ const antigravity = Object.keys(settings.providerInstances ?? {}).filter((id) =>
 const targets = [
   ['claude-code', path.join(home, '.claude/skills')],
   ['codex', path.join(home, '.agents/skills')],
-  ['kiro-cli', path.join(home, '.kiro/skills')],
-  ['opencode', path.join(home, '.config/opencode/skills')],
   ['pi', path.join(home, '.pi/agent/skills')],
-  ['github-copilot', path.join(home, '.copilot/skills')],
   ...claude.map(({ instanceId, configDir }) => [`claude:${instanceId}`, path.join(configDir, 'skills')]),
   ...antigravity.map(([id, dir]) => [`antigravity:${id}`, path.join(dir, 'usage-home/.gemini/config/skills')]),
 ];
@@ -91,7 +88,7 @@ console.log(`Antigravity profiles discovered from settings.json: ${antigravity.l
 NODE
 
 if [[ "$MODE" == dry-run ]]; then
-  printf 'CLI plan: skills add perryfier/skills@%s --global --yes --force --full-depth --agent claude-code --agent codex --agent kiro-cli --agent opencode --agent pi --agent github-copilot --skill <each expected skill>\n' "$REF"
+  printf 'CLI plan: skills add perryfier/skills@%s --global --yes --force --full-depth --agent claude-code --agent codex --skill <each expected skill> (Codex, OpenCode, Copilot and Kiro all read ~/.agents/skills)\n' "$REF"
   printf 'Additional links: Pi plus each Antigravity profile home. Kiro duplicates and the global lock file will be backed up before replacement.\n'
   printf 'Dry-run only. No harness directories, lock files, or tags were changed.\n'
   exit 0
@@ -135,7 +132,7 @@ backup_duplicates() {
     if [[ -e "$destination" || -L "$destination" ]]; then destination="$destination-$TS"; fi
     mv -- "$source_dir/$name" "$destination"
     printf 'Backed up duplicate %s/%s to %s\n' "$label" "$name" "$destination"
-  done < <(node --input-type=module -e 'import(process.argv[1]).then(({duplicateNames}) => duplicateNames(process.argv[2], process.argv[3]).forEach(console.log))' "$SCRIPT_DIR/lib.mjs" "$source_dir" "$canonical")
+  done < <(node --input-type=module -e 'import(process.argv[1]).then(({duplicateNames}) => duplicateNames(process.argv[2], process.argv[3]).forEach((name) => console.log(name)))' "$SCRIPT_DIR/lib.mjs" "$source_dir" "$canonical")
 }
 
 backup_unexpected() {
@@ -163,14 +160,13 @@ if [[ -f "$HOME_DIR/.agents/.skill-lock.json" ]]; then
   cp -p -- "$HOME_DIR/.agents/.skill-lock.json" "$BACKUP_DIR/.skill-lock.json"
   printf 'Backed up global lock file to %s/.skill-lock.json\n' "$BACKUP_DIR"
 fi
-backup_duplicates "$HOME_DIR/.codex/skills" "$HOME_DIR/.agents/skills" codex
-backup_duplicates "$HOME_DIR/.kiro/skills" "$HOME_DIR/.agents/skills" kiro
 
 cli_args=(--global --yes --force --full-depth)
-for agent in claude-code codex kiro-cli opencode pi github-copilot; do cli_args+=(--agent "$agent"); done
+for agent in claude-code codex; do cli_args+=(--agent "$agent"); done
 for skill in "${SKILLS[@]}"; do cli_args+=(--skill "$skill"); done
 printf 'Installing fork skills from perryfier/skills@%s for global agent targets\n' "$REF"
-env -u XDG_STATE_HOME DISABLE_TELEMETRY=1 skills add "perryfier/skills@$REF" "${cli_args[@]}"
+# Unset CLAUDE_CONFIG_DIR so the plain run targets ~/.claude, not the caller's T3 profile.
+env -u XDG_STATE_HOME -u CLAUDE_CONFIG_DIR DISABLE_TELEMETRY=1 skills add "perryfier/skills@$REF" "${cli_args[@]}"
 
 for config_dir in "${CLAUDE_CONFIG_DIRS[@]}"; do
   profile_args=(--global --yes --force --full-depth --agent claude-code)
@@ -179,8 +175,10 @@ for config_dir in "${CLAUDE_CONFIG_DIRS[@]}"; do
   env -u XDG_STATE_HOME CLAUDE_CONFIG_DIR="$config_dir" DISABLE_TELEMETRY=1 skills add "perryfier/skills@$REF" "${profile_args[@]}"
 done
 
-# Kiro also reads ~/.agents/skills. Remove CLI-created Kiro links to avoid duplicate names.
+# Codex, Kiro and OpenCode also read ~/.agents/skills, now filled by the CLI. Back up old copies that would duplicate names.
+backup_duplicates "$HOME_DIR/.codex/skills" "$HOME_DIR/.agents/skills" codex
 backup_duplicates "$HOME_DIR/.kiro/skills" "$HOME_DIR/.agents/skills" kiro
+backup_duplicates "$HOME_DIR/.config/opencode/skills" "$HOME_DIR/.agents/skills" opencode
 
 # Pi and Antigravity are not reliably covered by the skills CLI's global layout.
 link_skills() {
@@ -204,7 +202,7 @@ done
 
 # Preserve skill folders from older installs that this fork no longer ships.
 for skill_dir in "$HOME_DIR/.agents/skills" "$HOME_DIR/.claude/skills" "$HOME_DIR/.codex/skills" \
-  "$HOME_DIR/.kiro/skills" "$HOME_DIR/.config/opencode/skills" "$HOME_DIR/.pi/agent/skills" "$HOME_DIR/.copilot/skills"; do
+  "$HOME_DIR/.kiro/skills" "$HOME_DIR/.pi/agent/skills"; do
   backup_unexpected "$skill_dir" "$(basename "$(dirname "$skill_dir")")"
 done
 for config_dir in "${CLAUDE_CONFIG_DIRS[@]}"; do
