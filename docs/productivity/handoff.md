@@ -1,23 +1,21 @@
 ## What it does
 
-`handoff` compacts the conversation you are in into a **handoff document** in a durable, indexed collection, so a fresh [agent](https://www.aihero.dev/ai-coding-dictionary/agent) can find it and pick the work up. If no collection exists, it creates `~/.agents/handoffs/` with an `index.md`.
+`handoff` compacts the conversation you are in into a **handoff document** for a fresh [agent](https://www.aihero.dev/ai-coding-dictionary/agent). In T3, when the next session continues in the same thread, it sends the document inline with a fresh-context message and writes no file. Elsewhere, use a portable file when the work has to travel to a new [harness](https://www.aihero.dev/ai-coding-dictionary/harness), a new directory, a colleague, or a side task. File mode uses a durable, indexed collection, creating `~/.agents/handoffs/` with an `index.md` if none exists.
 
-What it gives you is **portability**, not compression, so the skill is narrower than it sounds. You need a file only when the work has to *travel*: to a new [harness](https://www.aihero.dev/ai-coding-dictionary/harness), a new directory, a colleague, or a side task you want to fork off. If nothing is travelling, you do not need a handoff. Staying in the [session](https://www.aihero.dev/ai-coding-dictionary/session), `/clear`, a [subagent](https://www.aihero.dev/ai-coding-dictionary/subagent) and `/compact` cover the ordinary end-of-phase case, and `/compact` covers it more often than this skill does.
+File mode gives you **portability**, not compression, so the skill is narrower than it sounds. When nothing has to travel but a T3 session will continue in a fresh context in the same thread, continuation mode is a curated alternative to `/compact`. Staying in the [session](https://www.aihero.dev/ai-coding-dictionary/session), `/clear`, a [subagent](https://www.aihero.dev/ai-coding-dictionary/subagent), and `/compact` cover the other ordinary end-of-phase cases.
 
 ## When to reach for it
 
 You invoke this by typing `/handoff`; the agent won't reach for it on its own. Pass a note about what the next session is for, and the skill writes the document for that purpose.
 
-There are four triggers, and only four:
+Choose the delivery mode that fits where the next session will run:
 
-| Situation | Why a file |
+| Situation | Delivery |
 | --- | --- |
-| Swapping harness (Claude → Codex) | The new harness cannot see the old [context](https://www.aihero.dev/ai-coding-dictionary/context) |
-| Moving to a different directory or repo | A prototype directory is the common case |
-| Sending the work to a colleague | They need something they can read |
-| Forking a side task found mid-phase | You keep working; a second agent takes the fork |
+| Same T3 thread, fresh next session | Send the handoff inline with `t3_thread_send` and `freshContext: true`; it is queued and writes no file |
+| New harness, directory, colleague, or side task forked mid-phase | Write a portable file the destination can read |
 
-For anything else (same harness, same directory, you are done [grilling](https://www.aihero.dev/ai-coding-dictionary/grilling) and moving to implementation), use `/compact`. [ask-matt](https://aihero.dev/skills-ask-matt) has the ordered tree over all five options at a phase boundary.
+On a non-T3 host, use its equivalent thread-message tool and fresh-context option when available. For other same-harness, same-directory boundaries, use `/compact`. [ask-matt](https://aihero.dev/skills-ask-matt) has the ordered tree and points to T3 continuation as a curated alternative.
 
 ## Branching is the use people skip
 
@@ -36,22 +34,22 @@ It deliberately does not carry anything already written down. The document refer
 ## Common questions
 
 **Handoff or compact?**
-`/compact` unless something is travelling. Staying on the same task is a compact, not a handoff. When the harness and directory stay the same and you need to stay in the loop, the phase-boundary tree ends at `/compact` most days. `/handoff` does not summarise better. Its advantage is that the result is a file you can carry somewhere `/compact` can't reach.
+Use `/compact` for the ordinary same-harness, same-directory boundary. In T3, continuation mode is useful when you want a tailored handoff queued for a fresh session in the same thread. Use file mode when the work must travel somewhere else.
 
 **So what's the actual difference between compact, clear and handoff?**
-Each one preserves something different. `/compact` compresses this context and continues in a fresh window, so your intent survives. `/clear` empties the window and starts from nothing. That is correct when everything behind you is disposable, and you cannot undo it if it isn't. `/handoff` writes a portable file, so the work survives the move to somewhere else. All three turn a **[primary source](https://www.aihero.dev/ai-coding-dictionary/primary-source)** (the conversation as it happened) into a **[secondary source](https://www.aihero.dev/ai-coding-dictionary/secondary-source)** (a summary of it). Continuing is the only option that doesn't, which is why you rule it out first.
+Each one preserves something different. `/compact` compresses this context and continues in a fresh window, so your intent survives. `/clear` empties the window and starts from nothing. That is correct when everything behind you is disposable, and you cannot undo it if it isn't. `/handoff` makes a tailored summary: in T3 continuation mode it queues the summary in the current thread, while file mode makes it portable. Both modes turn a **[primary source](https://www.aihero.dev/ai-coding-dictionary/primary-source)** (the conversation as it happened) into a **[secondary source](https://www.aihero.dev/ai-coding-dictionary/secondary-source)** (a summary of it). Continuing is the only option that doesn't, which is why you rule it out first.
 
-**Where did my handoff file go?**
-It goes in the durable handoff collection, indexed from `index.md`. If no collection exists, the default is `~/.agents/handoffs/`. Keep referenced sources available to the next session too.
+**Where did my handoff go?**
+Continuation mode writes no file; the queued message is in the thread history. File mode saves it in the durable handoff collection, indexed from `index.md`. If no collection exists, the default is `~/.agents/handoffs/`. Keep referenced sources available to the next session too.
 
 **My handoff vanished between sessions.**
 The index helps the next session find the handoff across sessions and harnesses. A durable handoff still depends on its referenced sources remaining available, so keep those sources out of expiring temp locations.
 
 **How do I actually hand it to the next agent?**
-Open the fresh session and point it at the path: read this file, then continue. Point at the file rather than pasting the summary into a shell command. The shell mangles a summary that contains backticks or `$(...)` when you interpolate it into `claude "<summary>"`. The usual result is silent truncation rather than an error, so the new agent starts with an incomplete brief and nothing tells you.
+In T3 continuation mode, send the summary in the same thread with the fresh-context option; the queued message becomes the next session's input. For file mode, open the fresh session and point it at the path: read this file, then continue. Point at the file rather than pasting the summary into a shell command. The shell mangles a summary that contains backticks or `$(...)` when you interpolate it into `claude "<summary>"`. The usual result is silent truncation rather than an error, so the new agent starts with an incomplete brief and nothing tells you.
 
 **Is this the same as `/branch`, `--fork-session`, or the built-in `/handoff`?**
-They are similar, not identical. `/branch` isn't a shipped skill here; `/handoff` is the canonical name. A fork inherits an exact copy of the context; this skill produces a *targeted* compression aimed at a stated next task, in a file. Where a fork will do (same machine, same harness, same directory), a fork is less work. The file is the better choice when the destination is somewhere the fork can't go.
+They are similar, not identical. `/branch` isn't a shipped skill here; `/handoff` is the canonical name. A fork inherits an exact copy of the context; this skill produces a *targeted* compression aimed at a stated next task. In T3 it can queue that summary in the current thread; file mode is for a destination somewhere the fork can't go.
 
 **When does something belong in `CLAUDE.md` instead?**
 Ask whether it's true next month. `CLAUDE.md` is standing context about the project, loaded into every session whether it's relevant or not. A handoff is about one piece of work in flight and is useless once that work lands. If you keep re-explaining a fact, it belongs in `CLAUDE.md`. A half-finished task belongs in a handoff.
@@ -67,7 +65,7 @@ Both work; they suit different situations. As a skill, it ships and updates thro
 - The document is a small fraction of the conversation, and the specs, issues and diffs appear in it as paths and URLs rather than as copied text.
 - You can read it cold, without the original session open, and know what to do next.
 - The fresh agent starts working instead of asking you to re-explain the setup.
-- In the fork case, your original session is unchanged when you come back to it.
+- In T3 continuation mode, the next session receives a queued message and the thread history remains the record.
 - The suggested-skills section names the skill you'd have reached for yourself.
 - Nothing in it is a key, a token, or a password.
 
