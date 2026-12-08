@@ -11,6 +11,14 @@ const safeLabel = (value) => String(value).replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9
 const copilotProfile = (id, instance) => instance.driver === "githubCopilot" || (instance.driver === "acpRegistry" && `${id} ${instance.displayName ?? ""} ${instance.config?.agentId ?? ""}`.toLowerCase().includes("copilot"));
 const envFor = (instance) => Object.assign({}, process.env, ...((instance.environment ?? []).filter((v) => v.name && typeof v.value === "string").map((v) => ({ [v.name]: v.value }))));
 
+// A reading taken before its window reset says nothing about the window now, so drop its numbers.
+const STALE = "reset passed; refresh needed";
+function markStale(window, now) {
+  const reset = Date.parse(window.resetsAt ?? "");
+  if (Number.isNaN(reset) || reset > now().getTime()) return window;
+  const { used, remaining, usedPercent, remainingPercent, ...rest } = window;
+  return { ...rest, stale: true, unavailable: STALE };
+}
 function cachedWindows(limits) {
   return (limits?.windows ?? []).map((w) => ({ id: safeLabel(w.id), ...(w.kind ? { kind: w.kind } : {}), ...(w.label ? { label: safeLabel(w.label) } : {}), usedPercent: Number(w.usedPercent), remainingPercent: round(100 - Number(w.usedPercent)), ...(w.resetsAt ? { resetsAt: w.resetsAt } : {}), ...(w.windowDurationMins ? { windowDurationMins: w.windowDurationMins } : {}) }));
 }
@@ -154,11 +162,11 @@ export async function collectUsage({ home = os.homedir(), t3Home: configuredT3Ho
     else if (driver === "kiro") rows.push({ ...base, ...await kiroUsage(instance, now) });
     else rows.push({ ...base, source: "unavailable", checkedAt: cache?.checkedAt ?? null, windows: [], unavailable: `no quota source for ${driver}` });
   }
-  return rows;
+  return rows.map((row) => ({ ...row, windows: row.windows.map((w) => markStale(w, now)) }));
 }
 export function formatTable(rows) {
   const lines = [["Instance ID", "Profile", "Provider", "Quota", "Remaining", "Reset", "Source"]];
-  for (const row of rows) if (!row.windows.length) lines.push([row.id, row.profile, row.driver, "unavailable", row.unavailable ?? "", "", row.source]); else for (const w of row.windows) lines.push([row.id, row.profile, row.driver, w.label ?? w.id, w.notIncluded ? "not included" : w.unavailable ? "unavailable" : w.remaining !== undefined ? String(w.remaining) : `${w.remainingPercent}%`, w.resetsAt ?? "", row.source]);
+  for (const row of rows) if (!row.windows.length) lines.push([row.id, row.profile, row.driver, "unavailable", row.unavailable ?? "", "", row.source]); else for (const w of row.windows) lines.push([row.id, row.profile, row.driver, w.label ?? w.id, w.notIncluded ? "not included" : w.stale ? "refresh needed" : w.unavailable ? "unavailable" : w.remaining !== undefined ? String(w.remaining) : `${w.remainingPercent}%`, w.resetsAt ?? "", row.source]);
   const widths = lines[0].map((_, col) => Math.max(...lines.map((line) => String(line[col] ?? "").length)));
   return lines.map((line) => line.map((cell, col) => String(cell ?? "").padEnd(widths[col])).join("  ").trimEnd()).join("\n");
 }
