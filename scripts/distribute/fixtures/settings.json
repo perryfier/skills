@@ -1,0 +1,20 @@
+{
+  "providerInstances": {
+    "claudeA": {
+      "driver": "claudeAgent",
+      "environment": [{ "name": "CLAUDE_CONFIG_DIR", "value": "/profiles/a" }]
+    },
+    "claudeB": {
+      "driver": "claudeAgent",
+      "environment": [
+        { "name": "OTHER", "value": "x" },
+        { "name": "CLAUDE_CONFIG_DIR", "value": "/profiles/b" }
+      ]
+    },
+    "codex": {
+      "driver": "codex",
+      "environment": [{ "name": "CLAUDE_CONFIG_DIR", "value": "/wrong" }]
+    },
+    "missing": { "driver": "claudeAgent", "environment": [] }
+  }
+}
