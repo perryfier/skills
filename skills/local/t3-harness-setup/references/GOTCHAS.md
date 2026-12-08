@@ -22,6 +22,8 @@ Antigravity does not load skills. Paste the relevant `SKILL.md` text into the pr
 
 ## Global instruction paths
 
+The harness scripts resolve the T3 home in one place. `$T3CODE_HOME` overrides `~/.t3`, and a leading `~` expands to the current home. Provider settings, usage caches, and Antigravity profile folders derive from that resolved home.
+
 `check-health.mjs` looks for the safeguards file where each provider reads its global instructions:
 
 | Driver | Global instructions |

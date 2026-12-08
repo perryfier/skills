@@ -4,11 +4,11 @@ import { readFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { copilotInstance, readProviderInstances, resolveT3Home, usageCacheFile } from "./t3-home.mjs";
 
 const readJson = (file) => { try { return JSON.parse(readFileSync(file, "utf8")); } catch { return undefined; } };
 const round = (n) => Math.round(n * 10) / 10;
 const safeLabel = (value) => String(value).replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[redacted-email]");
-const copilotProfile = (id, instance) => instance.driver === "githubCopilot" || (instance.driver === "acpRegistry" && `${id} ${instance.displayName ?? ""} ${instance.config?.agentId ?? ""}`.toLowerCase().includes("copilot"));
 const envFor = (instance) => Object.assign({}, process.env, ...((instance.environment ?? []).filter((v) => v.name && typeof v.value === "string").map((v) => ({ [v.name]: v.value }))));
 
 // A reading taken before its window reset says nothing about the window now, so drop its numbers.
@@ -145,18 +145,17 @@ export async function piLive(home, fetchImpl = fetch, now = () => new Date()) {
 }
 
 export async function collectUsage({ home = os.homedir(), t3Home: configuredT3Home, now = () => new Date(), live = false, fetchImpl = fetch, execFile = execFileSync } = {}) {
-  const t3Root = configuredT3Home ?? process.env.T3CODE_HOME ?? path.join(home, ".t3");
-  const t3Home = t3Root.startsWith("~") ? path.join(home, t3Root.slice(1)) : t3Root;
-  const instances = readJson(path.join(t3Home, "userdata/settings.json"))?.providerInstances ?? {}, rows = [];
+  const t3Home = resolveT3Home({ home, env: process.env, t3Home: configuredT3Home });
+  const instances = readProviderInstances(t3Home), rows = [];
   for (const [id, instance] of Object.entries(instances)) {
     const driver = instance.driver;
     if (!["claudeAgent", "codex", "antigravity", "kiro", "opencode", "pi", "githubCopilot", "acpRegistry"].includes(driver)) continue;
     const base = { id, profile: safeLabel(instance.displayName ?? id), driver, enabled: instance.enabled !== false };
-    if (copilotProfile(id, instance)) { rows.push({ ...base, ...copilotUsage(execFile, now) }); continue; }
+    if (copilotInstance(id, instance)) { rows.push({ ...base, ...copilotUsage(execFile, now) }); continue; }
     if (driver === "codex" && live) { rows.push({ ...base, ...await codexLive(home, instance, fetchImpl, now) }); continue; }
     // OpenRouter /key and /credits are free metadata calls, so Pi rows are always live.
     if (driver === "pi") { rows.push({ ...base, ...await piLive(home, fetchImpl, now) }); continue; }
-    const cache = readJson(path.join(t3Home, "caches", `${id}.json`)), limits = cache?.usageLimits;
+    const cache = readJson(usageCacheFile(t3Home, id)), limits = cache?.usageLimits;
     if (limits && (limits.windows?.length || limits.unavailable)) rows.push({ ...base, source: "T3 cache", checkedAt: limits.checkedAt ?? null, windows: cachedWindows(limits), ...(limits.unavailable ? { unavailable: "T3 reports usage unavailable" } : {}) });
     else if (driver === "claudeAgent") rows.push({ ...base, ...claudeFallback(home, instance, now) });
     else if (driver === "kiro") rows.push({ ...base, ...await kiroUsage(instance, now) });

@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
+import { antigravityProfileFolder, copilotInstance, readProviderInstances, resolveT3Home, usageCacheFile } from "./t3-home.mjs";
 
 const readJson = (file) => {
   try { return JSON.parse(readFileSync(file, "utf8")); } catch { return undefined; }
@@ -12,7 +13,6 @@ const readJson = (file) => {
 const safeLabel = (value) => String(value).replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[redacted-email]");
 const sha = (provider, id) => createHash("sha256").update(`${provider}:${id}`).digest("hex").slice(0, 10);
 const configured = (instance, key) => (instance.environment ?? []).find((entry) => entry.name === key)?.value;
-const copilot = (name, instance) => instance.driver === "githubCopilot" || (instance.driver === "acpRegistry" && `${name} ${instance.displayName ?? ""} ${instance.config?.agentId ?? ""}`.toLowerCase().includes("copilot"));
 
 function claudeId(home, instance) {
   const dir = configured(instance, "CLAUDE_CONFIG_DIR") ?? path.join(home, ".claude");
@@ -27,10 +27,9 @@ function codexId(home, instance) {
 }
 
 function antigravityId(t3Home, name) {
-  const cache = readJson(path.join(t3Home, "caches", `${name}.json`));
+  const cache = readJson(usageCacheFile(t3Home, name));
   for (const value of [cache?.auth?.accountId, cache?.auth?.userId, cache?.auth?.subjectId]) if (typeof value === "string" && value) return value;
-  const instanceHash = createHash("sha256").update(name).digest("hex");
-  const tokenFile = path.join(t3Home, "userdata", "providers", "antigravity", instanceHash, "antigravity-acp", "antigravity-oauth-token");
+  const tokenFile = path.join(antigravityProfileFolder(t3Home, name), "antigravity-acp", "antigravity-oauth-token");
   const tokenData = readJson(tokenFile);
   const idToken = tokenData?.id_token;
   if (typeof idToken !== "string") return undefined;
@@ -41,7 +40,7 @@ function antigravityId(t3Home, name) {
 }
 
 function kiroId(t3Home, name) {
-  const cache = readJson(path.join(t3Home, "caches", `${name}.json`));
+  const cache = readJson(usageCacheFile(t3Home, name));
   for (const value of [cache?.auth?.accountId, cache?.auth?.userId, cache?.auth?.profileArn]) if (typeof value === "string" && value) return value;
   return undefined;
 }
@@ -54,11 +53,10 @@ function copilotId(execFile) {
 }
 
 export async function collectAccounts({ home = os.homedir(), t3Home: configuredT3Home, execFile = execFileSync } = {}) {
-  const t3Root = configuredT3Home ?? process.env.T3CODE_HOME ?? path.join(home, ".t3");
-  const t3Home = t3Root.startsWith("~") ? path.join(home, t3Root.slice(1)) : t3Root;
-  const settings = readJson(path.join(t3Home, "userdata", "settings.json"));
+  const t3Home = resolveT3Home({ home, env: process.env, t3Home: configuredT3Home });
+  const instances = readProviderInstances(t3Home);
   const accounts = [];
-  for (const [name, instance] of Object.entries(settings?.providerInstances ?? {})) {
+  for (const [name, instance] of Object.entries(instances)) {
     const driver = instance.driver;
     let provider = driver;
     let id;
@@ -66,7 +64,7 @@ export async function collectAccounts({ home = os.homedir(), t3Home: configuredT
     else if (driver === "codex") { provider = "codex"; id = codexId(home, instance); }
     else if (driver === "antigravity") { provider = "antigravity"; id = antigravityId(t3Home, name); }
     else if (driver === "kiro") { provider = "kiro"; id = kiroId(t3Home, name); }
-    else if (copilot(name, instance)) { provider = "github-copilot"; id = copilotId(execFile); }
+    else if (copilotInstance(name, instance)) { provider = "github-copilot"; id = copilotId(execFile); }
     else continue;
     accounts.push({ profile: safeLabel(instance.displayName ?? name), provider, accountHash: typeof id === "string" || typeof id === "number" ? sha(provider, String(id)) : null });
   }

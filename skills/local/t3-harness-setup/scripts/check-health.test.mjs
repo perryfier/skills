@@ -75,6 +75,18 @@ test("warns when Pi has patterns but no offline model catalog", async () => {
   assert.equal(report.checks.find((check) => check.name === "Pi enabledModels").status, "warn");
 });
 
+test("uses T3CODE_HOME with tilde expansion for runtime state", async () => {
+  const f = fixture();
+  f.put(".local/bin/t3", "fixture executable", 0o700);
+  f.put("custom-t3/runtime/service-state.json", { activeVersion: "1.2.3" });
+  const report = await checkHealth({
+    home: f.home,
+    env: { PATH: path.join(f.home, ".local/bin"), T3CODE_HOME: "~/custom-t3" },
+    exec: fakeExec,
+  });
+  assert.equal(report.checks.find((check) => check.name === "t3 command and version").status, "pass");
+});
+
 test("warns when the OpenRouter free daily quota is spent", async () => {
   const { checkOpenRouterFreeDaily } = await import("./check-health.mjs");
   const home = mkdtempSync(path.join(os.tmpdir(), "health-or-"));
