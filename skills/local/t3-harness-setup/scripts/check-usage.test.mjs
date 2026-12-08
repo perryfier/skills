@@ -1,0 +1,70 @@
+import assert from "node:assert/strict";
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import test from "node:test";
+import { collectUsage, formatTable } from "./check-usage.mjs";
+
+function fixture() {
+  const home = mkdtempSync(path.join(os.tmpdir(), "usage-fixture-"));
+  const put = (relative, value) => { const file = path.join(home, relative); mkdirSync(path.dirname(file), { recursive: true }); writeFileSync(file, JSON.stringify(value)); };
+  return { home, put, cleanup: () => rmSync(home, { recursive: true, force: true }) };
+}
+
+test("reads cache, Claude fallback, and Copilot usage", async () => {
+  const f = fixture();
+  try {
+    f.put(".t3/userdata/settings.json", { providerInstances: {
+      claude: { driver: "claudeAgent", displayName: "Claude fixture", environment: [{ name: "CLAUDE_CONFIG_DIR", value: path.join(f.home, "claude") }] },
+      antigravity: { driver: "antigravity" }, copilot: { driver: "acpRegistry", config: { agentId: "github-copilot" } }, opencode: { driver: "opencode" },
+    } });
+    f.put("claude/.claude.json", { cachedUsageUtilization: { utilization: { five_hour: { utilization: 27.5, utilization_precise: 27.55 } } } });
+    f.put(".t3/caches/antigravity.json", { usageLimits: { windows: [{ id: "weekly", usedPercent: 70 }] } });
+    f.put(".t3/caches/opencode.json", { usageLimits: { windows: [], unavailable: { reason: "no quota" } } });
+    const rows = await collectUsage({ home: f.home, t3Home: path.join(f.home, ".t3"), execFile: () => JSON.stringify({ quota_snapshots: { chat: { percent_remaining: 40 } }, email: "private" }) });
+    assert.equal(rows.length, 4);
+    assert.equal(rows[0].id, "claude");
+    assert.equal(rows.every((row) => typeof row.id === "string"), true);
+    assert.match(formatTable(rows), /claude\s+Claude fixture/);
+    assert.equal(rows[0].windows[0].remainingPercent, 72.5);
+    assert.equal(rows[1].windows[0].remainingPercent, 30);
+    assert.equal(rows[2].windows[0].remainingPercent, 40);
+    assert.equal(rows[3].unavailable, "T3 reports usage unavailable");
+    assert.equal(JSON.stringify(rows).includes("private"), false);
+  } finally { f.cleanup(); }
+});
+
+test("live Codex and OpenRouter checks are opt-in and never return credentials", async () => {
+  const f = fixture();
+  try {
+    f.put(".t3/userdata/settings.json", { providerInstances: { codex: { driver: "codex", config: { shadowHomePath: path.join(f.home, "codex") } }, pi: { driver: "pi" } } });
+    f.put("codex/auth.json", { tokens: { access_token: "codex-fixture-token" } });
+    f.put(".pi/agent/auth.json", { openrouter: { key: "router-fixture-key" } });
+    const noLive = await collectUsage({ home: f.home, t3Home: path.join(f.home, ".t3"), fetchImpl: () => assert.fail("fetch called without live mode") });
+    assert.equal(noLive.every((row) => row.source === "unavailable"), true);
+    const headers = [];
+    const live = await collectUsage({ home: f.home, t3Home: path.join(f.home, ".t3"), live: true, fetchImpl: async (url, options) => {
+      headers.push(options.headers.Authorization);
+      return { ok: true, json: async () => url.includes("chatgpt.com") ? { rate_limit: { used_percent: 25 } } : { data: { total_credits: 10, total_usage: 4 } } };
+    } });
+    assert.deepEqual(live.map((row) => row.windows[0].remainingPercent), [75, 60]);
+    assert.equal(headers.includes("Bearer codex-fixture-token"), true);
+    assert.equal(headers.includes("Bearer router-fixture-key"), true);
+    assert.equal(JSON.stringify(live).includes("fixture-token"), false);
+  } finally { f.cleanup(); }
+});
+
+test("reads Kiro usage over ACP without opening a model session", async () => {
+  const f = fixture();
+  try {
+    const binary = path.join(f.home, "kiro-acp-fixture");
+    writeFileSync(binary, '#!/usr/bin/env node\nlet buffer = "";\nprocess.stdin.on("data", (chunk) => { buffer += chunk; const lines = buffer.split(/\\r?\\n/); buffer = lines.pop() || ""; for (const line of lines) { const request = JSON.parse(line); const result = request.method === "initialize" ? { protocolVersion: 1 } : { data: { billingCycleReset: "2030-01-01", usageBreakdowns: [{ resourceType: "CREDIT", displayName: "Credits", used: 7, limit: 10, percentage: 70, hasLimit: true }] } }; process.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: request.id, result }) + "\\n"); } });\n');
+    const { chmodSync } = await import("node:fs");
+    chmodSync(binary, 0o700);
+    f.put(".t3/userdata/settings.json", { providerInstances: { kiro: { driver: "kiro", config: { binaryPath: binary } } } });
+    const [row] = await collectUsage({ home: f.home, t3Home: path.join(f.home, ".t3") });
+    assert.equal(row.source, "kiro ACP getUsage");
+    assert.equal(row.windows[0].remaining, 3);
+    assert.equal(row.windows[0].remainingPercent, 30);
+  } finally { f.cleanup(); }
+});

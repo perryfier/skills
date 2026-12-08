@@ -1,0 +1,3 @@
+interface:
+  display_name: "T3 Harness Setup"
+  short_description: "Set up isolated profiles and check usage"

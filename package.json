@@ -15,7 +15,7 @@
     "check-frontmatter": "node scripts/check-frontmatter.mjs",
     "check-plugin-validate": "node scripts/check-plugin-validate.mjs",
     "check-skills": "node scripts/check-skills.mjs",
-    "test": "node --test scripts/*.test.mjs"
+    "test": "node --test scripts/*.test.mjs skills/local/t3-harness-setup/scripts/*.test.mjs"
   },
   "devDependencies": {
     "@changesets/changelog-github": "^0.7.0",
