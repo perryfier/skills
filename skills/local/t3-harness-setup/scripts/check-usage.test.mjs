@@ -38,7 +38,7 @@ test("reports Copilot quota snapshots with no entitlement as not included", asyn
   const f = fixture();
   try {
     f.put(".t3/userdata/settings.json", { providerInstances: { copilot: { driver: "githubCopilot" } } });
-    const rows = await collectUsage({ home: f.home, t3Home: path.join(f.home, ".t3"), execFile: () => JSON.stringify({ sku: "free_limited_copilot", quota_snapshots: { premium_interactions: { entitlement: 0, credits_used: 0, remaining: 0, percent_remaining: 0, has_quota: false } } }) });
+    const rows = await collectUsage({ home: f.home, t3Home: path.join(f.home, ".t3"), execFile: () => JSON.stringify({ access_type_sku: "free_limited_copilot", copilot_plan: "individual", quota_snapshots: { premium_interactions: { entitlement: 0, credits_used: 0, remaining: 0, percent_remaining: 0, has_quota: false } } }) });
     assert.equal(rows[0].plan, "free_limited_copilot");
     assert.deepEqual(rows[0].windows[0], { id: "premium_interactions", notIncluded: true });
     assert.match(formatTable(rows), /premium_interactions\s+not included/);
@@ -61,7 +61,7 @@ test("reports OpenRouter free model daily quota and next UTC midnight", async ()
   try {
     f.put(".t3/userdata/settings.json", { providerInstances: { pi: { driver: "pi" } } });
     f.put(".pi/agent/auth.json", { openrouter: { key: "router-fixture-key" } });
-    const rows = await collectUsage({ home: f.home, t3Home: path.join(f.home, ".t3"), live: true, now: () => new Date("2030-02-03T18:45:00.000Z"), fetchImpl: async (url) => ({ ok: true, json: async () => url.endsWith("/key") ? { data: { free_model_daily_requests: { used: 63, limit: 50, remaining: 0 } } } : { data: { total_credits: 10, total_usage: 4 } } }) });
+    const rows = await collectUsage({ home: f.home, t3Home: path.join(f.home, ".t3"), now: () => new Date("2030-02-03T18:45:00.000Z"), fetchImpl: async (url) => ({ ok: true, json: async () => url.endsWith("/key") ? { data: { free_model_daily_requests: { used: 63, limit: 50, remaining: 0 } } } : { data: { total_credits: 10, total_usage: 4 } } }) });
     assert.deepEqual(rows[0].windows[1], { id: "free_daily", used: 63, limit: 50, remaining: 0, usedPercent: 126, resetsAt: "2030-02-04T00:00:00.000Z", rateLimitPerMinute: 20 });
   } finally { f.cleanup(); }
 });
@@ -78,14 +78,21 @@ test("keeps the OpenRouter free daily window when credits fail", async () => {
   } finally { f.cleanup(); }
 });
 
-test("live Codex and OpenRouter checks are opt-in and never return credentials", async () => {
+test("live Codex is opt-in, Pi OpenRouter is always live, and credentials never leak", async () => {
   const f = fixture();
   try {
     f.put(".t3/userdata/settings.json", { providerInstances: { codex: { driver: "codex", config: { shadowHomePath: path.join(f.home, "codex") } }, pi: { driver: "pi" } } });
     f.put("codex/auth.json", { tokens: { access_token: "codex-fixture-token" } });
     f.put(".pi/agent/auth.json", { openrouter: { key: "router-fixture-key" } });
-    const noLive = await collectUsage({ home: f.home, t3Home: path.join(f.home, ".t3"), fetchImpl: () => assert.fail("fetch called without live mode") });
-    assert.equal(noLive.every((row) => row.source === "unavailable"), true);
+    const noLiveUrls = [];
+    const noLive = await collectUsage({ home: f.home, t3Home: path.join(f.home, ".t3"), fetchImpl: async (url) => {
+      noLiveUrls.push(url);
+      return { ok: true, json: async () => url.endsWith("/key") ? { data: { free_model_daily_requests: { used: 50, limit: 50, remaining: 0 } } } : { data: { total_credits: 0, total_usage: 0 } } };
+    } });
+    assert.equal(noLive[0].source, "unavailable");
+    assert.equal(noLiveUrls.every((url) => url.startsWith("https://openrouter.ai/")), true);
+    assert.equal(noLive[1].source, "OpenRouter credits");
+    assert.equal(noLive[1].windows.find((window) => window.id === "free_daily").remaining, 0);
     const headers = [];
     const live = await collectUsage({ home: f.home, t3Home: path.join(f.home, ".t3"), live: true, fetchImpl: async (url, options) => {
       headers.push(options.headers.Authorization);
