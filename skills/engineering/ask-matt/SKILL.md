@@ -100,4 +100,4 @@ Off the main flow entirely.
 
 This section exists only in the perryfier fork. Keep it last so upstream edits rarely touch it. Each entry routes a skill from `skills/local/`.
 
-- **`/t3-harness-setup`** sets up isolated T3 Code provider profiles (Claude, Codex, Antigravity, Kiro, Copilot) and audits them: `check-usage` reports remaining quota per profile, and `check-accounts` confirms each profile is a distinct account. Reach for it before a fan-out across providers, or when adding or signing in a profile.
+- **`/t3-harness-setup`** sets up isolated T3 Code provider profiles (Claude, Codex, Antigravity, Kiro, Copilot) and audits them: `check-usage` reports remaining quota per profile, `check-accounts` confirms each profile is a distinct account, and `check-health` checks local harness configuration and credential file modes. Reach for it before a fan-out across providers, or when adding or signing in a profile.

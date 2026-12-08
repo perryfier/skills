@@ -7,10 +7,15 @@ description: Set up isolated provider profiles in T3 Code and check their remain
 
 Use this skill to configure and audit provider profiles in T3 Code. Read `~/.config/agent-harness/profiles.local.md` for this machine's profile IDs, labels, and storage paths.
 
+Treat this as a host-specific runbook. Keep machine-specific paths, profile IDs, versions, and account details in the local profile file, and rediscover installed versions and paths during each run.
+
 ## Inspect
 
 1. Check remaining usage with `node scripts/check-usage.mjs`. Add `--json` for one JSON object per profile. Add `--live` only for fresh Codex usage and OpenRouter credit data.
 2. Compare account separation with `node scripts/check-accounts.mjs`. It prints a ten-character SHA-256 prefix for each known account. `unknown` means no stable identifier is available.
+3. Check local harness health with `node scripts/check-health.mjs`. Add `--json` for machine-readable results.
+
+Load [references/GOTCHAS.md](references/GOTCHAS.md) only when a sign-in, model list, or skill load misbehaves.
 
 ## Add or authenticate
 
