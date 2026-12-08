@@ -130,7 +130,10 @@ async function piLive(home, fetchImpl, now) {
     if (!response.ok) throw new Error("credits request failed");
     const data = (await response.json()).data, used = Number(data.total_usage), limit = Number(data.total_credits), remaining = limit - used;
     return { source: "OpenRouter credits", checkedAt: now().toISOString(), windows: [{ id: "openrouter_credits", used, limit, remaining, ...(limit ? { usedPercent: round(used / limit * 100), remainingPercent: round(remaining / limit * 100) } : {}) }, freeDaily] };
-  } catch { return { source: "OpenRouter credits", checkedAt: null, windows: [], unavailable: "OpenRouter credits unavailable" }; }
+  } catch {
+    // Keep the free daily cap even without credits: it is the limit that usually binds.
+    return { source: "OpenRouter credits", checkedAt: freeDaily.unavailable ? null : now().toISOString(), windows: freeDaily.unavailable ? [] : [freeDaily], unavailable: "OpenRouter credits unavailable" };
+  }
 }
 
 export async function collectUsage({ home = os.homedir(), t3Home: configuredT3Home, now = () => new Date(), live = false, fetchImpl = fetch, execFile = execFileSync } = {}) {

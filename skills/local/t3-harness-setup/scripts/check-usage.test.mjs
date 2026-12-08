@@ -66,6 +66,18 @@ test("reports OpenRouter free model daily quota and next UTC midnight", async ()
   } finally { f.cleanup(); }
 });
 
+test("keeps the OpenRouter free daily window when credits fail", async () => {
+  const f = fixture();
+  try {
+    f.put(".t3/userdata/settings.json", { providerInstances: { pi: { driver: "pi" } } });
+    f.put(".pi/agent/auth.json", { openrouter: { key: "router-fixture-key" } });
+    const rows = await collectUsage({ home: f.home, t3Home: path.join(f.home, ".t3"), live: true, now: () => new Date("2030-02-03T18:45:00.000Z"), fetchImpl: async (url) => url.endsWith("/key") ? { ok: true, json: async () => ({ data: { free_model_daily_requests: { used: 10, limit: 50, remaining: 40 } } }) } : { ok: false, json: async () => ({}) } });
+    assert.equal(rows[0].windows[0].id, "free_daily");
+    assert.equal(rows[0].windows[0].remaining, 40);
+    assert.equal(rows[0].unavailable, "OpenRouter credits unavailable");
+  } finally { f.cleanup(); }
+});
+
 test("live Codex and OpenRouter checks are opt-in and never return credentials", async () => {
   const f = fixture();
   try {
