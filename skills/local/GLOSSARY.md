@@ -1,0 +1,64 @@
+# Fork-local
+
+Terms this fork adds on top of the **Upstream** language: how the fork tracks **Upstream**, and the vocabulary of its **Fork-local skills**. It extends the root `GLOSSARY.md` and never redefines a term there.
+
+## Language
+
+### Fork and Upstream
+
+**Upstream**:
+The `mattpocock/skills` repo this fork tracks and merges from.
+_Avoid_: parent, original, Matt's repo
+
+**Fork**:
+This repo: **Upstream**'s skills plus the fork's own changes and **Fork-local skills**.
+_Avoid_: our copy, mirror
+
+**Upstream-owned**:
+A file or passage whose source of truth is **Upstream**. The **Fork** leaves it as **Upstream** has it, so every **Upstream sync** merges without conflict.
+_Avoid_: Matt's file, vendored
+
+**Upstream sync**:
+One merge of **Upstream**'s main branch into the **Fork**, landed through a pull request.
+_Avoid_: rebase, upstream pull, daily merge
+
+**Fork-local skill**:
+A skill under `skills/local/` that exists only in the **Fork**: never shipped in the plugin and never offered to **Upstream**.
+_Avoid_: custom skill, private skill, local-only skill
+
+### Councils
+
+**Council**:
+A bounded group of independent agents, spread across providers and models where the budget allows, convened to weigh one material decision and keep the dissent.
+_Avoid_: panel, jury, swarm
+
+**Chair**:
+The agent that frames a **Council**'s **Frozen question**, seats its **Members**, verifies their claims and writes the synthesis. The **Chair** never argues a position.
+_Avoid_: moderator, orchestrator
+
+**Member**:
+One seat on a **Council**: an agent given the **Frozen question**, a distinct angle and no sight of other **Members**' first answers.
+_Avoid_: juror, panelist, voter
+
+**Frozen question**:
+The single text every **Member** of a **Council** receives: the decision, its options, the uncertainty it resolves, the evidence and what is out of scope.
+_Avoid_: prompt, brief (a brief is wider: see the agents home glossary)
+
+### Harness
+
+**Provider profile**:
+One isolated sign-in to one provider account inside T3 Code, with its own data directory, so its quota and identity stay separate from every other profile.
+_Avoid_: account, instance, login
+
+## Relationships
+
+- The **Fork** tracks one **Upstream**, and each **Upstream sync** brings **Upstream-owned** text in unchanged
+- A **Fork-local skill** lives only in the **Fork**
+- A **Council** has one **Chair** and two to five **Members**, all answering the same **Frozen question**
+- Two **Members** behind one model alias count as one voice
+- Each **Provider profile** has its own quota, which a **Council**'s budget gate reads before seating
+
+## Flagged ambiguities
+
+- "local" means both a **Fork-local skill** and anything on the user's machine. Resolved: say **Fork-local** for the skill bucket, and name the machine or path otherwise.
+- "brief" is used both for a **Council**'s **Frozen question** and for any task handed to another agent. Resolved: the **Council** text is the **Frozen question**; "brief" keeps its wider cross-project sense.
