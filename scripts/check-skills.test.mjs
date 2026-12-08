@@ -43,3 +43,10 @@ test("reports both sides of invocation and membership violations", (t) => {
   const rules = checkSkills(root, []);
   assert.deepEqual(new Set(rules.map((item) => item.rule)), new Set(["top-readme-missing", "plugin-missing", "invocation-mismatch"]));
 });
+
+test("skips em dashes in the generated CHANGELOG.md", (t) => {
+  const root = fixture();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  writeFileSync(join(root, "CHANGELOG.md"), "release \u2014 notes\n");
+  assert.deepEqual(checkSkills(root, ["CHANGELOG.md"]), []);
+});
