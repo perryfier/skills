@@ -5,3 +5,4 @@
 - [council](./council/SKILL.md): Convene a bounded council of independent agents, across providers where the budget allows, on one material decision, and keep the dissent.
 - [communicating](./communicating/SKILL.md): Choose a direction and form for reports, briefs, RCAs, responses, and analysis written for another person or agent.
 - [recall](./recall/SKILL.md): Find what was decided, recorded or done before across the conversation, repo, memory, handoffs and thread history, cite each source with its date, and save a note only when asked.
+- [t3-workflows](./t3-workflows/SKILL.md): Author, edit, run, and debug durable T3 Code workflows for multi-step automation and workflow run management.
