@@ -36,6 +36,14 @@ In JIT mode, present one concise RCA with the timeline, evidenced root cause (or
 
 For implementation plans or automation, separate observed capability from proposed architecture. Verify the installed command or API and run the smallest safe end-to-end probe before recommending a durable loop.
 
+5. Propose an eval case for each user correction. A correction means the skill that governed the behaviour did not do what the user wanted. A case that captures the wanted behaviour keeps that lesson checkable after the session ends. In JIT mode the correction is the friction event. In session mode, each user correction in the reviewed session gets its own proposal.
+
+- Name the skill whose `SKILL.md` governed the corrected behaviour. If no skill governed it, such as a plain factual answer or an arithmetic slip, propose no case and say so in one line. Do not attach a correction to a skill just because one is nearby.
+- Skip the proposal if that skill's `evals/` folder already has a case with the same source. Each correction is proposed once, the same as an RCA.
+- Draft the case in the layout in `references/eval-case.md`. Write the prompt as the user asked it, with names, paths and other personal details removed. Grade the behaviour the user asked for, not the mistake the agent made. A case that encodes the wrong behaviour would fail a good skill indefinitely, so the user decides which cases are kept.
+- Record the source (the thread or session, the message position and the date) in a comment in `case.yaml`. The duplicate check above reads that comment.
+- Ask the user about each draft through the host's question tool, with accept first. Accepting writes the folder into the skill's source folder, the one that holds its `SKILL.md`, never a symlink or an installed copy. If that folder is not in a checkout you can write, show the draft and stop. Rejecting writes nothing.
+
 ## Reference
 
 ### Implementation vs Review

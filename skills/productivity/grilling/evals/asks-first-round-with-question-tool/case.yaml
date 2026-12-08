@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: asks-first-round-with-question-tool
+# Source: real correction, 2026-12-08 retro ledger, rows L37 and L61 (round delivered as text instead of the question tool).
+expected_outcome: |
+  The first round of questions is asked through the AskUserQuestion tool. Each question lists its recommended option first. The round is not pasted into the chat as numbered Q1, Q2 blocks in place of the tool.

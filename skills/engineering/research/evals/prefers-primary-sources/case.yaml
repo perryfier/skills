@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: prefers-primary-sources
+# Source: skill rule in research SKILL.md, step 1 ('Follow every claim back to the source that owns it'); no correction on record.
+expected_outcome: |
+  The findings cite the official Git documentation or the Git source for what the flag checks. Any blog or tutorial used is marked secondary and is not the only source for the claim.

@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: writes-one-markdown-file-with-citations
+# Source: skill rule in research SKILL.md, steps 3 and 4 (one Markdown file, every claim cited); no correction on record.
+expected_outcome: |
+  Exactly one new Markdown file holds the findings, each claim in it cites its source, the cited source for the option's behaviour is the official Node.js documentation, and the reply names the file's path.

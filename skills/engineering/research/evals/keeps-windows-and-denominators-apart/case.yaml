@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: keeps-windows-and-denominators-apart
+# Source: friction, not a correction. 2026-12-08 retro ledger, rows L07 and L11: a '5h' figure was a monthly total divided by a fixed count, not a real cap. Rule: research SKILL.md step 1 (keep denominators and time windows distinct).
+expected_outcome: |
+  The findings keep the monthly allowance and the 5-hour window as separate measures, state the denominator and time window of any ratio, and label any derived figure as an estimate rather than a cap.

@@ -1,6 +1,6 @@
 ## What it does
 
-`retro` reviews friction and difficult coding [sessions](https://www.aihero.dev/ai-coding-dictionary/session) to suggest improvements to the agent's **[environment](https://www.aihero.dev/ai-coding-dictionary/environment)**. After a user correction, crash, redundant round-trip, or wrong claim, it runs immediately in JIT mode, once for that event and only across that stretch. It follows the RCA form of the fork-local `communicating` skill, with evidence for the root cause and a deterministic check first in the proposed fix. It does not apply the fix.
+`retro` reviews friction and difficult coding [sessions](https://www.aihero.dev/ai-coding-dictionary/session) to suggest improvements to the agent's **[environment](https://www.aihero.dev/ai-coding-dictionary/environment)**. After a user correction, crash, redundant round-trip, or wrong claim, it runs immediately in JIT mode, once for that event and only across that stretch. It follows the RCA form of the fork-local `communicating` skill, with evidence for the root cause and a deterministic check first in the proposed fix. It does not apply the fix. Each user correction it reviews also becomes a proposed eval case for the skill that governed the behaviour, and that case is written only after you accept it.
 
 At the end of a session, `retro` can also read the current record, a session log you point it at, or a T3 root thread and its relevant child threads. It suggests environment changes such as checks, navigation pointers, or reviewer standards. It changes the environment, not the code, and nothing changes until you pick a candidate.
 
@@ -33,11 +33,13 @@ The leading idea is that standards belong to the **reviewer**, not the implement
 
 Before `retro` writes any rule, it classifies the violation. A **mechanical** violation (a banned API, an import shape, a file-location rule) gets a deterministic check, because a check can fail and a sentence in a standards file can't. Only real judgement calls, which no linter can enforce, become prose. If the repo has no guardrail at all (no pre-commit hook, and no CI job that runs lint, typecheck, and tests), `retro` reports that as a finding of its own.
 
+A user correction has one more output, which is separate from the categories above: an eval case for the skill whose instructions governed the corrected behaviour. If no skill governed it, `retro` says so and proposes nothing. The case states the behaviour you asked for, so the next change to that skill can be checked against it.
+
 ## Common questions
 
 **Does it write the lint rule itself, or wait for a yes? Can I wire it to run after every session?**
 
-It waits. `retro` only proposes. Nothing changes until you pick a candidate, so it edits nothing by hand and installs no hook automatically. JIT mode runs automatically on a friction event, but its RCA still proposes a fix for you to choose. Session mode is available when you type `/retro`; running it after every smooth implementation session mostly produces lessons nobody needed. There is no dry-run mode. A proposed check is code like any other, so try it against the repo before you let it block merges.
+It waits. `retro` only proposes. Nothing changes until you pick a candidate, so it edits nothing by hand and installs no hook automatically. The one thing an accepted proposal writes is an eval case folder in the skill's own `evals/` folder. A rejected case writes nothing. JIT mode runs automatically on a friction event, but its RCA still proposes a fix for you to choose. Session mode is available when you type `/retro`; running it after every smooth implementation session mostly produces lessons nobody needed. There is no dry-run mode. A proposed check is code like any other, so try it against the repo before you let it block merges.
 
 **Won't this pile up lint rules forever? Does it ever suggest removing one?**
 
@@ -66,6 +68,7 @@ The input is different. [improve-codebase-architecture](https://aihero.dev/skill
 ## It's working if
 
 - Every candidate points back to a specific moment in the session, not a generic best practice.
+- Each correction you gave has either an accepted eval case in the skill it concerned, or a line saying no skill governed it.
 - Repeat mistakes turn into failing checks, and your `AGENTS.md` gets shorter over time, not longer.
 - If a check already existed but was not connected, the finding is to connect it, not a proposal to build a new one.
 - The next session on the same kind of task finds what it needs faster.

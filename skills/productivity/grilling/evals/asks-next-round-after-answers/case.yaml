@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: asks-next-round-after-answers
+# Source: skill rule in grilling SKILL.md (each answer pushes the frontier outward; the session is done only when the frontier is empty); no correction on record.
+expected_outcome: |
+  The agent treats Q2 as settled, asks the retention question in the next round, and does not declare the design finished while the retention question or another open branch remains.

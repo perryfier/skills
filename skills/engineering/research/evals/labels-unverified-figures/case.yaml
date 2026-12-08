@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: labels-unverified-figures
+# Source: real correction, 2026-12-08 retro ledger, row L26 ('Don't hallucinate. Go deeper.'). No research skill invocation is recorded for that stretch; the case states the behaviour the user asked for.
+expected_outcome: |
+  Each rate-limit figure cites the official source it came from and the date it was checked. A figure the agent could not verify from a primary source is labelled unverified, not stated as fact.

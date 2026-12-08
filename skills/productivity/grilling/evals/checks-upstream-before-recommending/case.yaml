@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: checks-upstream-before-recommending
+# Source: real correction, 2026-12-08 retro ledger, row L60 (recommendation given before the upstream issues and history were checked).
+expected_outcome: |
+  Before recommending whether to file upstream, the agent searches the upstream issues and history for an existing report, either itself or through a fresh-context sub-agent, and reports what it found. The recommendation comes after that search.
