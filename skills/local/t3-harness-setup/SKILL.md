@@ -13,7 +13,7 @@ Treat this as a host-specific runbook. Keep machine-specific paths, profile IDs,
 
 1. Check remaining usage with `node scripts/check-usage.mjs`. Add `--json` for one JSON object per profile. Add `--live` for fresh Codex usage. Pi rows always read OpenRouter credits and the `free_daily` window live. A window whose reset time has passed shows `refresh needed` and carries `stale: true` with no usage numbers, because its cached reading predates the reset.
 2. Compare account separation with `node scripts/check-accounts.mjs`. It prints a ten-character SHA-256 prefix for each known account. `unknown` means no stable identifier is available.
-3. Check local harness health with `node scripts/check-health.mjs`. Add `--json` for machine-readable results.
+3. Check local harness health with `node scripts/check-health.mjs`. Add `--json` for machine-readable results. Its `Safeguards instructions` check fails when an enabled T3 provider instance's global instructions do not load `~/.agents/agent-workflow-safeguards.md`. It derives each instance's path from `~/.t3/userdata/settings.json` (or `$T3CODE_HOME/userdata`).
 
 Load [references/GOTCHAS.md](references/GOTCHAS.md) only when a sign-in, model list, or skill load misbehaves.
 
