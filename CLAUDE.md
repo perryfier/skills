@@ -39,4 +39,4 @@ Canonical names, unchanged. See `docs/agents/triage-labels.md`. Issues are judge
 
 ### Domain docs
 
-Single-context: `GLOSSARY.md` at the root, ADRs in `.agents/adr/`. See `docs/agents/domain.md`.
+Multi-context: the root `GLOSSARY-MAP.md` links Upstream's root `GLOSSARY.md` (upstream-owned, never edited here) and the fork's [`skills/local/GLOSSARY.md`](./skills/local/GLOSSARY.md), where new fork terms go. ADRs in `.agents/adr/`. See `docs/agents/domain.md`.
