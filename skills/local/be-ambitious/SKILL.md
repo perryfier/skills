@@ -11,7 +11,7 @@ Your output here is a **proposal**: a short menu of ways to reach the same outco
 
 Run at a **phase boundary**, or when asked:
 
-- the user asks to think bigger, be ambitious, or "what else";
+- the user explicitly asks to think bigger, be ambitious, or for a bigger version of the outcome;
 - a plan or spec is about to be finalized;
 - a task just finished and the obvious next step is small.
 
@@ -33,7 +33,7 @@ Ground every candidate in a signal you can point to: a line of the request, a fi
 
 ## 3. Keep up to three
 
-Keep the strongest options, up to three, preferring deeper over bigger. Zero is a valid result: when the scope is already right, say so in one line and stop. For each option give:
+Keep the strongest options, up to three, preferring depth over size. Zero is a valid result: when the scope is already right, say so in one line and stop. For each option give:
 
 - **Value**: what gets better, and for whom.
 - **Cost**: effort, time, money or quota, in rough numbers.
@@ -64,4 +64,4 @@ Name a neighbouring skill when it fits better than another option:
 
 ## Sources
 
-The altitude, depth and range lenses and the "deeper, not bigger" test are adapted from [ambition-lift](https://github.com/Vijayavallabh/ambition-lift) (MIT). Its execution mode is deliberately left out.
+The altitude, depth and range lenses are adapted from [ambition-lift](https://github.com/Vijayavallabh/ambition-lift) (MIT). The preference for depth over size echoes the essay that ambition-lift cites; no text from it is used. Its execution mode is deliberately left out.
