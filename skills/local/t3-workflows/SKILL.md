@@ -392,4 +392,4 @@ t3 workflow store delete <key>
 - **Stuck agents:** An agent step's thread is an ordinary thread. Open it to inspect or steer the agent. The step finishes as soon as the agent submits its result.
 
 
-Sources: [T3 Code `skills/t3-workflows`](https://github.com/pingdotgg/t3code/tree/30351f789f4f0a6c6556eeb15ff1c950c32a83a1/skills/t3-workflows), commit `30351f789f4f0a6c6556eeb15ff1c950c32a83a1`, MIT (see upstream `LICENSE`). Local adjustments: rewrote em dash punctuation in Quick start, onEnd, retries and failures, retries and pauses, cancel, store, and stuck agents; added the fresh-context instruction for independent workflow agent steps.
+Sources: [T3 Code `skills/t3-workflows`](https://github.com/pingdotgg/t3code/tree/30351f789f4f0a6c6556eeb15ff1c950c32a83a1/skills/t3-workflows), commit `30351f789f4f0a6c6556eeb15ff1c950c32a83a1`, MIT, Copyright (c) 2026 T3 Tools Inc. (see upstream `LICENSE`). Local adjustments: rewrote em dash punctuation in Quick start, onEnd, retries and failures, retries and pauses, cancel, store, and stuck agents; added the fresh-context instruction for independent workflow agent steps.
