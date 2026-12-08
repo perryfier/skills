@@ -36,7 +36,7 @@ function copilotUsage(execFile, now) {
       if (typeof q.percent_remaining !== "number") return [];
       return [{ id: safeLabel(id), kind: "monthly", used: Number(q.credits_used), limit: Number(q.entitlement), remaining: Number(q.remaining), usedPercent: round(100 - q.percent_remaining), remainingPercent: round(q.percent_remaining), ...(data.quota_reset_date_utc ? { resetsAt: data.quota_reset_date_utc } : {}) }];
     });
-    return { source: "gh api copilot_internal/user", checkedAt: now().toISOString(), plan: data.access_type_sku ?? data.copilot_plan, windows };
+    return { source: "gh api copilot_internal/user", checkedAt: now().toISOString(), plan: data.access_type_sku ?? data.sku ?? data.copilot_plan, windows };
   } catch { return { source: "gh api copilot_internal/user", checkedAt: null, windows: [], unavailable: "GitHub Copilot usage unavailable" }; }
 }
 function rpc(child, id, method, timeoutMs) {
@@ -108,7 +108,7 @@ async function codexLive(home, instance, fetchImpl, now) {
     return { source: "Codex live usage", checkedAt: now().toISOString(), windows };
   } catch { return { source: "Codex live usage", checkedAt: null, windows: [], unavailable: "Codex live usage unavailable" }; }
 }
-async function piLive(home, fetchImpl, now) {
+export async function piLive(home, fetchImpl = fetch, now = () => new Date()) {
   const key = readJson(path.join(home, ".pi/agent/auth.json"))?.openrouter?.key ?? process.env.OPENROUTER_API_KEY;
   if (!key) return { source: "OpenRouter credits", checkedAt: null, windows: [], unavailable: "OpenRouter credits unavailable: no configured key" };
   const headers = { Authorization: `Bearer ${key}` };
@@ -146,7 +146,8 @@ export async function collectUsage({ home = os.homedir(), t3Home: configuredT3Ho
     const base = { id, profile: safeLabel(instance.displayName ?? id), driver, enabled: instance.enabled !== false };
     if (copilotProfile(id, instance)) { rows.push({ ...base, ...copilotUsage(execFile, now) }); continue; }
     if (driver === "codex" && live) { rows.push({ ...base, ...await codexLive(home, instance, fetchImpl, now) }); continue; }
-    if (driver === "pi" && live) { rows.push({ ...base, ...await piLive(home, fetchImpl, now) }); continue; }
+    // OpenRouter /key and /credits are free metadata calls, so Pi rows are always live.
+    if (driver === "pi") { rows.push({ ...base, ...await piLive(home, fetchImpl, now) }); continue; }
     const cache = readJson(path.join(t3Home, "caches", `${id}.json`)), limits = cache?.usageLimits;
     if (limits && (limits.windows?.length || limits.unavailable)) rows.push({ ...base, source: "T3 cache", checkedAt: limits.checkedAt ?? null, windows: cachedWindows(limits), ...(limits.unavailable ? { unavailable: "T3 reports usage unavailable" } : {}) });
     else if (driver === "claudeAgent") rows.push({ ...base, ...claudeFallback(home, instance, now) });

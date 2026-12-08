@@ -11,7 +11,7 @@ Treat this as a host-specific runbook. Keep machine-specific paths, profile IDs,
 
 ## Inspect
 
-1. Check remaining usage with `node scripts/check-usage.mjs`. Add `--json` for one JSON object per profile. Add `--live` only for fresh Codex usage and OpenRouter credit data.
+1. Check remaining usage with `node scripts/check-usage.mjs`. Add `--json` for one JSON object per profile. Add `--live` for fresh Codex usage. Pi rows always read OpenRouter credits and the `free_daily` window live.
 2. Compare account separation with `node scripts/check-accounts.mjs`. It prints a ten-character SHA-256 prefix for each known account. `unknown` means no stable identifier is available.
 3. Check local harness health with `node scripts/check-health.mjs`. Add `--json` for machine-readable results.
 

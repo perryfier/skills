@@ -4,6 +4,7 @@ import { accessSync, constants, existsSync, readFileSync, readdirSync, realpathS
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { piLive } from "./check-usage.mjs";
 
 const parseJson = (file) => {
   try { return JSON.parse(readFileSync(file, "utf8")); } catch { return undefined; }
@@ -208,8 +209,22 @@ function checkCredentialModes(home) {
   return result("Credential file modes", unsafe.length ? "fail" : "pass", unsafe.length ? `${unsafe.length} credential file${unsafe.length === 1 ? " has" : "s have"} a mode other than 0600` : `all ${files.length} discovered credential files have mode 0600`, { files });
 }
 
-export async function checkHealth({ home = os.homedir(), env = process.env, exec = run } = {}) {
+// Only runs when Pi has an OpenRouter key; warns when the free daily quota is spent or unreadable.
+export async function checkOpenRouterFreeDaily(home, fetchImpl = fetch, now = () => new Date()) {
+  let key;
+  try { key = JSON.parse(readFileSync(path.join(home, ".pi/agent/auth.json"), "utf8"))?.openrouter?.key; } catch {}
+  if (!key) return null;
+  const usage = await piLive(home, fetchImpl, now);
+  const daily = usage.windows.find((window) => window.id === "free_daily");
+  if (!daily) return result("OpenRouter free daily", "warn", "free daily quota could not be read");
+  if (daily.remaining === 0) return result("OpenRouter free daily", "warn", `free daily quota spent (${daily.used}/${daily.limit}); resets ${daily.resetsAt}`, { window: daily });
+  return result("OpenRouter free daily", "pass", `${daily.remaining}/${daily.limit} free requests left today`, { window: daily });
+}
+
+export async function checkHealth({ home = os.homedir(), env = process.env, exec = run, fetchImpl = fetch } = {}) {
   const checks = [checkT3(home, env, exec), checkOpenCode(home), checkPi(home, env), checkCredentialModes(home)];
+  const freeDaily = await checkOpenRouterFreeDaily(home, fetchImpl);
+  if (freeDaily) checks.push(freeDaily);
   return {
     checks,
     counts: Object.fromEntries(["pass", "fail", "warn"].map((status) => [status, checks.filter((check) => check.status === status).length])),

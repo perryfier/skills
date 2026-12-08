@@ -68,3 +68,18 @@ test("warns when Pi has patterns but no offline model catalog", async () => {
   const report = await checkHealth({ home: f.home, env: { PATH: path.join(f.home, ".local/bin") }, exec: fakeExec });
   assert.equal(report.checks.find((check) => check.name === "Pi enabledModels").status, "warn");
 });
+
+test("warns when the OpenRouter free daily quota is spent", async () => {
+  const { checkOpenRouterFreeDaily } = await import("./check-health.mjs");
+  const home = mkdtempSync(path.join(os.tmpdir(), "health-or-"));
+  try {
+    mkdirSync(path.join(home, ".pi/agent"), { recursive: true });
+    writeFileSync(path.join(home, ".pi/agent/auth.json"), JSON.stringify({ openrouter: { key: "fixture" } }));
+    const fetchFor = (remaining) => async (url) => ({ ok: true, json: async () => url.endsWith("/key") ? { data: { free_model_daily_requests: { used: 50 - remaining, limit: 50, remaining } } } : { data: { total_credits: 0, total_usage: 0 } } });
+    assert.equal((await checkOpenRouterFreeDaily(home, fetchFor(0))).status, "warn");
+    assert.equal((await checkOpenRouterFreeDaily(home, fetchFor(12))).status, "pass");
+    assert.equal((await checkOpenRouterFreeDaily(home, async () => ({ ok: false, json: async () => ({}) }))).status, "warn");
+    rmSync(path.join(home, ".pi/agent/auth.json"));
+    assert.equal(await checkOpenRouterFreeDaily(home, fetchFor(0)), null);
+  } finally { rmSync(home, { recursive: true, force: true }); }
+});
