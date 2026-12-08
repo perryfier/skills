@@ -1,0 +1,3 @@
+interface:
+  display_name: "Recall"
+  short_description: "Find past decisions and records, with sources"
