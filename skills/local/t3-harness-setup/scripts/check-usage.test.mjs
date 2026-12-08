@@ -34,6 +34,38 @@ test("reads cache, Claude fallback, and Copilot usage", async () => {
   } finally { f.cleanup(); }
 });
 
+test("reports Copilot quota snapshots with no entitlement as not included", async () => {
+  const f = fixture();
+  try {
+    f.put(".t3/userdata/settings.json", { providerInstances: { copilot: { driver: "githubCopilot" } } });
+    const rows = await collectUsage({ home: f.home, t3Home: path.join(f.home, ".t3"), execFile: () => JSON.stringify({ sku: "free_limited_copilot", quota_snapshots: { premium_interactions: { entitlement: 0, credits_used: 0, remaining: 0, percent_remaining: 0, has_quota: false } } }) });
+    assert.equal(rows[0].plan, "free_limited_copilot");
+    assert.deepEqual(rows[0].windows[0], { id: "premium_interactions", notIncluded: true });
+    assert.match(formatTable(rows), /premium_interactions\s+not included/);
+    assert.doesNotMatch(formatTable(rows), /100%/);
+  } finally { f.cleanup(); }
+});
+
+test("reports included Copilot quota counts and percentages", async () => {
+  const f = fixture();
+  try {
+    f.put(".t3/userdata/settings.json", { providerInstances: { copilot: { driver: "githubCopilot" } } });
+    const rows = await collectUsage({ home: f.home, t3Home: path.join(f.home, ".t3"), execFile: () => JSON.stringify({ copilot_plan: "individual", quota_snapshots: { chat: { entitlement: 200, credits_used: 114, remaining: 85, percent_remaining: 42.5, has_quota: true } } }) });
+    assert.equal(rows[0].plan, "individual");
+    assert.deepEqual(rows[0].windows[0], { id: "chat", kind: "monthly", used: 114, limit: 200, remaining: 85, usedPercent: 57.5, remainingPercent: 42.5 });
+  } finally { f.cleanup(); }
+});
+
+test("reports OpenRouter free model daily quota and next UTC midnight", async () => {
+  const f = fixture();
+  try {
+    f.put(".t3/userdata/settings.json", { providerInstances: { pi: { driver: "pi" } } });
+    f.put(".pi/agent/auth.json", { openrouter: { key: "router-fixture-key" } });
+    const rows = await collectUsage({ home: f.home, t3Home: path.join(f.home, ".t3"), live: true, now: () => new Date("2030-02-03T18:45:00.000Z"), fetchImpl: async (url) => ({ ok: true, json: async () => url.endsWith("/key") ? { data: { free_model_daily_requests: { used: 63, limit: 50, remaining: 0 } } } : { data: { total_credits: 10, total_usage: 4 } } }) });
+    assert.deepEqual(rows[0].windows[1], { id: "free_daily", used: 63, limit: 50, remaining: 0, usedPercent: 126, resetsAt: "2030-02-04T00:00:00.000Z", rateLimitPerMinute: 20 });
+  } finally { f.cleanup(); }
+});
+
 test("live Codex and OpenRouter checks are opt-in and never return credentials", async () => {
   const f = fixture();
   try {
@@ -45,9 +77,9 @@ test("live Codex and OpenRouter checks are opt-in and never return credentials",
     const headers = [];
     const live = await collectUsage({ home: f.home, t3Home: path.join(f.home, ".t3"), live: true, fetchImpl: async (url, options) => {
       headers.push(options.headers.Authorization);
-      return { ok: true, json: async () => url.includes("chatgpt.com") ? { rate_limit: { used_percent: 25 } } : { data: { total_credits: 10, total_usage: 4 } } };
+      return { ok: true, json: async () => url.includes("chatgpt.com") ? { rate_limit: { used_percent: 25 } } : url.endsWith("/key") ? { data: { free_model_daily_requests: { used: 1, limit: 50, remaining: 49 } } } : { data: { total_credits: 10, total_usage: 4 } } };
     } });
-    assert.deepEqual(live.map((row) => row.windows[0].remainingPercent), [75, 60]);
+    assert.deepEqual([live[0].windows[0].remainingPercent, live[1].windows[0].remainingPercent], [75, 60]);
     assert.equal(headers.includes("Bearer codex-fixture-token"), true);
     assert.equal(headers.includes("Bearer router-fixture-key"), true);
     assert.equal(JSON.stringify(live).includes("fixture-token"), false);

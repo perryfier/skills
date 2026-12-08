@@ -30,8 +30,13 @@ function claudeFallback(home, instance, now) {
 function copilotUsage(execFile, now) {
   try {
     const data = JSON.parse(execFile("gh", ["api", "/copilot_internal/user"], { encoding: "utf8", timeout: 30000, stdio: ["ignore", "pipe", "pipe"] }));
-    const windows = Object.entries(data.quota_snapshots ?? {}).flatMap(([id, q]) => q?.unlimited || typeof q?.percent_remaining !== "number" ? [] : [{ id: safeLabel(id), kind: "monthly", usedPercent: round(100 - q.percent_remaining), remainingPercent: round(q.percent_remaining), ...(data.quota_reset_date_utc ? { resetsAt: data.quota_reset_date_utc } : {}) }]);
-    return { source: "gh api copilot_internal/user", checkedAt: now().toISOString(), windows };
+    const windows = Object.entries(data.quota_snapshots ?? {}).flatMap(([id, q]) => {
+      if (!q || q.unlimited) return [];
+      if (Number(q.entitlement) === 0 || (q.has_quota === false && Number(q.credits_used) === 0)) return [{ id: safeLabel(id), notIncluded: true }];
+      if (typeof q.percent_remaining !== "number") return [];
+      return [{ id: safeLabel(id), kind: "monthly", used: Number(q.credits_used), limit: Number(q.entitlement), remaining: Number(q.remaining), usedPercent: round(100 - q.percent_remaining), remainingPercent: round(q.percent_remaining), ...(data.quota_reset_date_utc ? { resetsAt: data.quota_reset_date_utc } : {}) }];
+    });
+    return { source: "gh api copilot_internal/user", checkedAt: now().toISOString(), plan: data.sku ?? data.copilot_plan, windows };
   } catch { return { source: "gh api copilot_internal/user", checkedAt: null, windows: [], unavailable: "GitHub Copilot usage unavailable" }; }
 }
 function rpc(child, id, method, timeoutMs) {
@@ -106,11 +111,25 @@ async function codexLive(home, instance, fetchImpl, now) {
 async function piLive(home, fetchImpl, now) {
   const key = readJson(path.join(home, ".pi/agent/auth.json"))?.openrouter?.key ?? process.env.OPENROUTER_API_KEY;
   if (!key) return { source: "OpenRouter credits", checkedAt: null, windows: [], unavailable: "OpenRouter credits unavailable: no configured key" };
+  const headers = { Authorization: `Bearer ${key}` };
+  let freeDaily;
   try {
-    const response = await fetchImpl("https://openrouter.ai/api/v1/credits", { headers: { Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(15000) });
+    const response = await fetchImpl("https://openrouter.ai/api/v1/key", { headers, signal: AbortSignal.timeout(15000) });
+    if (!response.ok) throw new Error("key request failed");
+    const quota = (await response.json()).data?.free_model_daily_requests;
+    if (!quota) throw new Error("daily quota unavailable");
+    const used = Number(quota.used), limit = Number(quota.limit), remaining = Number(quota.remaining);
+    const midnight = new Date(now());
+    midnight.setUTCHours(24, 0, 0, 0);
+    freeDaily = { id: "free_daily", used, limit, remaining, usedPercent: limit ? round(used / limit * 100) : 0, resetsAt: midnight.toISOString(), rateLimitPerMinute: 20 };
+  } catch {
+    freeDaily = { id: "free_daily", unavailable: "OpenRouter free model daily limit unavailable", rateLimitPerMinute: 20 };
+  }
+  try {
+    const response = await fetchImpl("https://openrouter.ai/api/v1/credits", { headers, signal: AbortSignal.timeout(15000) });
     if (!response.ok) throw new Error("credits request failed");
     const data = (await response.json()).data, used = Number(data.total_usage), limit = Number(data.total_credits), remaining = limit - used;
-    return { source: "OpenRouter credits", checkedAt: now().toISOString(), windows: [{ id: "openrouter_credits", used, limit, remaining, ...(limit ? { usedPercent: round(used / limit * 100), remainingPercent: round(remaining / limit * 100) } : {}) }] };
+    return { source: "OpenRouter credits", checkedAt: now().toISOString(), windows: [{ id: "openrouter_credits", used, limit, remaining, ...(limit ? { usedPercent: round(used / limit * 100), remainingPercent: round(remaining / limit * 100) } : {}) }, freeDaily] };
   } catch { return { source: "OpenRouter credits", checkedAt: null, windows: [], unavailable: "OpenRouter credits unavailable" }; }
 }
 
@@ -135,7 +154,7 @@ export async function collectUsage({ home = os.homedir(), t3Home: configuredT3Ho
 }
 export function formatTable(rows) {
   const lines = [["Instance ID", "Profile", "Provider", "Quota", "Remaining", "Reset", "Source"]];
-  for (const row of rows) if (!row.windows.length) lines.push([row.id, row.profile, row.driver, "unavailable", row.unavailable ?? "", "", row.source]); else for (const w of row.windows) lines.push([row.id, row.profile, row.driver, w.label ?? w.id, w.remaining !== undefined ? String(w.remaining) : `${w.remainingPercent}%`, w.resetsAt ?? "", row.source]);
+  for (const row of rows) if (!row.windows.length) lines.push([row.id, row.profile, row.driver, "unavailable", row.unavailable ?? "", "", row.source]); else for (const w of row.windows) lines.push([row.id, row.profile, row.driver, w.label ?? w.id, w.notIncluded ? "not included" : w.unavailable ? "unavailable" : w.remaining !== undefined ? String(w.remaining) : `${w.remainingPercent}%`, w.resetsAt ?? "", row.source]);
   const widths = lines[0].map((_, col) => Math.max(...lines.map((line) => String(line[col] ?? "").length)));
   return lines.map((line) => line.map((cell, col) => String(cell ?? "").padEnd(widths[col])).join("  ").trimEnd()).join("\n");
 }
