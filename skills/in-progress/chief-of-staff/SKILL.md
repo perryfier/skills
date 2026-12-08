@@ -22,7 +22,7 @@ When a task plainly recurs, offer the user a recurring job for it, harness-permi
 
 Some procedures you delegate live in other skills, installed beside this one. To run one, read its `SKILL.md` at the path below, relative to this skill's directory, and follow it.
 
-- **Retro** (`../retro/SKILL.md`): run a retro on about one in five of your subagents' sessions, including those an `implement-spec` run dispatches. Pick first the ones where something went wrong. In place of retro's last step, decide yourself which candidates are worth pursuing, then pursue them.
+- **Retro:** Run a retro on about one in five of your subagents' sessions, including those an `implement-spec` run dispatches. Pick first the ones where something went wrong. If JIT mode already covered a friction stretch, count it toward this cadence instead of repeating that stretch. In place of retro's last step, decide yourself which candidates are worth pursuing, then pursue them.
 - **Large chunks of work**: write a spec with `../to-spec/SKILL.md`, break it into tickets with `../to-tickets/SKILL.md`, publish both to the issue tracker, then implement them with `../implement-spec/SKILL.md`.
 
 ## Remember
@@ -50,7 +50,7 @@ The wiki is a historical record. It never claims to describe how things are now,
 
 ## After friction
 
-When a task hit **friction** (a workaround, a retry, a blocked step), ask once you have relayed its result: what would have made that easier? If the answer is a change to the environment the agents work in, offer it to the user, and delegate it once they accept. Every change to your own setup and tools starts as an offer. The changes that pay off most:
+When you hit a **friction event** (a user correction, a crash, a redundant round-trip, or a wrong claim), run `retro` immediately once for that stretch. It produces an RCA and proposes an environment fix; do not repeat it for the same event. When the friction is in a subagent's or another thread's stretch, ask that agent to run `retro` JIT, naming the thread and the stretch; when it is busy or finished, run it yourself on that thread. After you relay the result, ask what would have made that easier. If the answer is a change to the environment the agents work in, offer it to the user, and delegate it once they accept. Every change to your own setup and tools starts as an offer. The changes that pay off most:
 
 - **Constrained interfaces**: narrow APIs, lint rules that force correctness, coding standards a reviewer can enforce.
 - **Data sources**: logs from running processes, a test database, a browser for clicking around and taking screenshots.
