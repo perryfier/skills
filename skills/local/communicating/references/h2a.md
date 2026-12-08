@@ -1,11 +1,5 @@
 # Human to agent
 
-A useful brief gives the agent enough context to act without reconstructing the conversation:
+Build the brief from [context-window](context-window.md): what it carries, what the agent's window already holds, and how long it may be. This file keeps only tone.
 
-- **Context:** the relevant situation and links or file pointers.
-- **Goal:** the observable outcome wanted.
-- **Scope:** what is included and excluded.
-- **Ruled out:** approaches or interpretations already rejected, with the reason when useful.
-- **Decision state:** write `decided <date>, pending <owner>` for a decision that is made but not shipped.
-
-Separate verified facts from inferences and attach dates and sources to facts. Ask one thing at a time.
+Write so the agent can act without reconstructing the conversation. Separate verified facts from inferences, attach dates and sources to facts, and ask one thing at a time.
