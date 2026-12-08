@@ -102,4 +102,5 @@ Off the main flow entirely.
 
 This section exists only in the perryfier fork. Keep it last so upstream edits rarely touch it. Each entry routes a skill from `skills/local/`.
 
+- **`/be-ambitious`** offers up to three grounded ways to get a bigger or better version of the same outcome, each with value, cost, risk and a cheap reversible first check, plus a skeptical counterpoint, then asks you to pick (keeping the original scope is always a choice). It proposes only. Model-invoked at a phase boundary: when you ask to think bigger, before a plan or spec is finalized, or when a finished task leaves only a small next step. Deep decision trees go to `/grilling`, multi-session fog to `/wayfinder`, writing the chosen plan down to `/to-spec`.
 - **`/t3-harness-setup`** sets up isolated T3 Code provider profiles (Claude, Codex, Antigravity, Kiro, Copilot) and audits them: `check-usage` reports remaining quota per profile, `check-accounts` confirms each profile is a distinct account, and `check-health` checks local harness configuration and credential file modes. Reach for it before a fan-out across providers, or when adding or signing in a profile.
