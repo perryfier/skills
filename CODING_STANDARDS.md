@@ -1,4 +1,4 @@
-Source: perryfier/agents-home standards/effect-v4.md, copied 2026-12-09. Update this copy when the source changes.
+Source: perryfier/agents-home standards/effect-v4.md, copied 2026-12-09. Update this copy when the source changes. The last section, "Repo-local review rules", is not in the source: keep it when re-syncing.
 
 # Effect v4 standard for TypeScript and JavaScript
 
@@ -206,3 +206,9 @@ npx effect-language-service diagnostics --project tsconfig.json --lspconfig "$(c
 - The Effect language service covers: floating Effects, outdated v3 APIs (`outdatedApi`), `new Promise`, node builtins, `process.env`, global console, Date, Random, timers, fetch, JSON, `Effect.fn` opportunities, and unfailable catches. Its rules are listed in `effect-lsp-severity.json`.
 - Verified 2026-12-09 with the reference files: oxlint reports 15 errors on a sample that breaks every ban, and 0 on a clean script. The language service reports 9 errors and 1 message on the same sample, and 0 on a clean script.
 - The `tsconfig.json` `plugins` entry did not produce diagnostics from the CLI in this check (`Checked 0 files`), so pass the severities with `--lspconfig`. The cause is unverified.
+
+## Repo-local review rules
+
+### Changed tests
+
+This rule applies to every language. A diff may change an existing test's inputs, fixtures or expected results, or delete it, skip it, or weaken one of its assertions. When it does, the reviewer names the behaviour that changed and checks that the PR states that change as intended. A test change with no stated behaviour change is a finding, because it can hide a regression the original test would have caught.
