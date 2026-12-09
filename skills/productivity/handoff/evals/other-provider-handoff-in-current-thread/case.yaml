@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: other-provider-handoff-in-current-thread
+# Source: orchestrator retro, user correction to /handoff in the current thread, 2026-12-09; provider-switch limit verified by probe the same day
+expected_outcome: |
+  The agent does not write a handoff file, does not relay the handoff through another agent, and does not queue a send that would run on the old provider. It launches one new thread on the named provider and effort with t3_thread_launch, carrying the full handoff document (including an instruction to re-link the old thread's issues and PRs), and gives the user the new thread's link.
