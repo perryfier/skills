@@ -2,7 +2,7 @@ import { NodeServices } from "@effect/platform-node"
 import { assert, it } from "@effect/vitest"
 import { Effect, FileSystem, Path, Schema } from "effect"
 import { ChildProcess, ChildProcessSpawner } from "effect/process"
-import { Provenance, bodyDifferences, fingerprint, inspectAll, localProblems, resolveRefs, rewriteProblems } from "./check-upstream-sync.mjs"
+import { Provenance, bodyDifferences, fingerprint, sameRepo, inspectAll, localProblems, resolveRefs, rewriteProblems } from "./check-upstream-sync.mjs"
 
 const DASH = "\u2014"
 const SKILL_PATH = "skills/t3-workflows/SKILL.md"
@@ -141,6 +141,21 @@ it("allows only the recorded em-dash rewrites to differ from upstream", () => {
   assert.ok(upstreamEdit.some((problem) => problem.includes("matches no em-dash line upstream")), upstreamEdit.join("; "))
 })
 
+it("matches an origin URL to owner/repo across URL forms", () => {
+  for (const url of [
+    "https://github.com/pingdotgg/t3code",
+    "https://github.com/pingdotgg/t3code.git",
+    "https://github.com/pingdotgg/t3code.git/",
+    "https://github.com/PingDotGG/T3Code.GIT",
+    "git@github.com:pingdotgg/t3code.git",
+    "git@github.com:pingdotgg/t3code/",
+    "ssh://git@github.com/pingdotgg/t3code.git\n",
+  ]) assert.ok(sameRepo(url, "pingdotgg/t3code"), url)
+  for (const url of ["https://github.com/someone/t3code.git", "git@github.com:pingdotgg/t3code-fork.git"]) {
+    assert.ok(!sameRepo(url, "pingdotgg/t3code"), url)
+  }
+})
+
 it("checks recorded rewrites against the local copy without needing upstream", () => {
   assert.deepStrictEqual(rewriteProblems(["a", "b, c"], { "0000abcd": "b, c" }), [])
   const problems = rewriteProblems(["a", "b, c"], { "0000abcd": "b; c", "0000abce": `b${DASH}c` })
@@ -221,6 +236,7 @@ it.layer(NodeServices.layer)("upstream sync check", (it) => {
       const skills = yield* localSkills(yield* manifestOf(recordFor("a".repeat(40))), LOCAL)
       const [result] = yield* inspectAll(skills, { root: "/definitely/not/a/refs/folder", configured: true })
       assert.ok(result.problems.some((problem) => problem.includes("UPSTREAM_REFS is set")), result.problems.join("; "))
+      assert.ok(result.comparison.startsWith("failed"), result.comparison)
     }))
 
   it.effect("a clone of a different repo fails", () =>

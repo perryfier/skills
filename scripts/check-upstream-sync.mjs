@@ -140,9 +140,12 @@ export const resolveRefs = Effect.gen(function*() {
   return { root: Option.isSome(home) ? paths.join(home.value, "refs") : undefined, configured: false }
 })
 
-const sameRepo = (url, repo) =>
-  url.trim().replace(/\.git$/, "").replace(/\/+$/, "").toLowerCase().endsWith(`/${repo.toLowerCase()}`) ||
-  url.trim().replace(/\.git$/, "").toLowerCase().endsWith(`:${repo.toLowerCase()}`)
+// True when a remote URL (https, ssh, or scp-style, with or without .git or a trailing /) names `owner/repo`.
+export const sameRepo = (url, repo) => {
+  const bare = url.trim().toLowerCase().replace(/\/+$/, "").replace(/\.git$/, "")
+  const want = repo.toLowerCase()
+  return bare.endsWith(`/${want}`) || bare.endsWith(`:${want}`)
+}
 
 const git = Effect.fn("git")(function*(cwd, args) {
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner
@@ -201,7 +204,10 @@ export const inspectSkill = Effect.fn("inspectSkill")(function*(skillDir, refs) 
   const refDir = refs.root === undefined ? undefined : paths.join(refs.root, record.repo.split("/")[1])
   if (refDir === undefined || !(yield* fs.exists(refDir))) {
     const where = refDir ?? "(no refs folder)"
-    if (refs.configured) problems.push(`UPSTREAM_REFS is set but there is no clone of ${record.repo} at ${where}`)
+    if (refs.configured) {
+      problems.push(`UPSTREAM_REFS is set but there is no clone of ${record.repo} at ${where}`)
+      return { skill: skillDir, problems, warnings, comparison: `failed: no clone of ${record.repo} at ${where}` }
+    }
     return { skill: skillDir, problems, warnings, comparison: `skipped: no clone of ${record.repo} at ${where}` }
   }
   const compared = yield* compareWithRef(refDir, record, skillText)
