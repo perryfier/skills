@@ -15,11 +15,16 @@
     "check-frontmatter": "node scripts/check-frontmatter.mjs",
     "check-plugin-validate": "node scripts/check-plugin-validate.mjs",
     "check-skills": "node scripts/check-skills.mjs",
-    "test": "node --test scripts/*.test.mjs scripts/distribute/*.test.mjs skills/local/t3-harness-setup/scripts/*.test.mjs"
+    "check-upstream-sync": "node scripts/check-upstream-sync.mjs",
+    "test": "node --test scripts/*.test.mjs scripts/distribute/*.test.mjs skills/local/t3-harness-setup/scripts/*.test.mjs && vitest run .spec.mjs"
   },
   "devDependencies": {
     "@changesets/changelog-github": "^0.7.0",
     "@changesets/cli": "^2.30.0",
+    "@effect/platform-node": "4.2.1",
+    "@effect/vitest": "4.2.1",
+    "effect": "4.2.1",
+    "vitest": "5.1.2",
     "yaml": "^2.9.1"
   },
   "packageManager": "npm@10.9.4"

@@ -22,6 +22,14 @@ _Avoid_: Matt's file, vendored
 One merge of **Upstream**'s main branch into the **Fork**, landed through a pull request.
 _Avoid_: rebase, upstream pull, daily merge
 
+**Upstream provenance**:
+The `upstream.json` beside a copied file: the repo, path, and commit it was copied from, and the sync date. The source can be a repo other than **Upstream**, such as `pingdotgg/t3code`. A copy differs from its source only in the em-dash rewrites CLAUDE.md requires, which `rewrites` records per upstream line (keyed by a fingerprint of that line), and `npm run check-upstream-sync` checks that.
+_Avoid_: source note, credits, attribution
+
+**Fork-local notes**:
+The bottom section of a copied file that holds the fork's own additions, below the upstream text.
+_Avoid_: local notes, patch notes
+
 **Fork-local skill**:
 A skill under `skills/local/` that exists only in the **Fork**: never shipped in the plugin and never offered to **Upstream**.
 _Avoid_: custom skill, private skill, local-only skill
