@@ -74,7 +74,7 @@ A **phase** is a chunk of work inside a session: the grilling, the implementatio
 
 - **Continue**: stay put. Costs nothing, loses nothing.
 - **`/clear`**: empty the window, when nothing here matters to what's next.
-- **`/handoff`** writes a portable markdown file for a **new harness**, a **new directory**, a **colleague**, or a side task forked **mid-phase**. In T3, when the next session stays in the same thread, its continuation mode sends a tailored handoff inline with `t3_thread_send` and `freshContext: true`; the message is queued, no file is written, and the thread history is the record. This is a curated alternative to `/compact`.
+- **`/handoff`** writes a portable markdown file for a **new harness**, a **new directory**, a **colleague**, or a side task forked **mid-phase**. In T3, whenever a thread will receive the handoff (this one or another, on any provider), its continuation mode sends a tailored handoff inline with `t3_thread_send` and `freshContext: true`; the message is queued, no file is written, and the thread history is the record. The file is only for a destination no T3 thread reaches. This is a curated alternative to `/compact`.
 - **Subagent**: send a tightly-scoped task to its own window and get a report back.
 - **`/compact`** compresses this context and seeds a fresh session with it. The **default**, at the bottom of the tree rather than the first reach.
 

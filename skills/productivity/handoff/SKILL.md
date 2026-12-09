@@ -7,8 +7,13 @@ disable-model-invocation: true
 
 Write a handoff document summarising the current conversation so a fresh agent can continue the work. Choose the delivery mode based on where the next session will run:
 
-- **Same T3 thread:** If the next session continues in this thread, send the handoff document inline using `t3_thread_send` with `freshContext: true`. This queues the message for a fresh context; it does not steer the current session (the full send modes are in the `communicating` skill's `context-window.md` reference, where that skill is installed). Write no file. The thread history is the durable record. On another host, use its equivalent thread-message tool and fresh-context option when available.
-- **Portable file:** If the handoff must travel to a new harness, a new directory, a colleague, or a side task forked mid-phase, save it in a durable handoff collection and add it to that collection's index. If none exists, create `~/.agents/handoffs/` with an `index.md`.
+- **Continuation in a T3 thread (this one or another):** always inline, whatever the provider or model. Send the handoff document with `t3_thread_send` and `freshContext: true`; this queues the message for a fresh context and does not steer the current session (the full send modes are in the `communicating` skill's `context-window.md` reference, where that skill is installed). Write no file, and send it yourself: never route it through another agent. The thread history is the durable record. On another host, use its equivalent thread-message tool and fresh-context option when available.
+- **Portable file:** only when no T3 thread will receive the handoff: a colleague, a harness outside T3, or a directory no thread can reach. Save it in a durable handoff collection and add it to that collection's index. If none exists, create `~/.agents/handoffs/` with an `index.md`.
+
+When the user names a model, effort or other option for the next session in this thread:
+
+- **Same provider** (another model or effort): set it with `t3_thread_configure` and its `modelSelection` first, then queue the fresh-context send. Option changes work while your turn runs, and a queued turn keeps the provider it was queued with.
+- **Different provider:** T3 cannot switch this thread's provider from inside your turn. `t3_thread_configure` refuses a provider change while a turn runs, and a queued turn runs on the provider it was queued with. Queue nothing. End your turn with the handoff document as your reply, and tell the user to switch the thread's provider, then send the document as a fresh-context message. Write no file.
 
 Start the document with the date and time you wrote it, and tell the next agent that every claim was true then but may have moved on: check any state (branches, PRs, issues) before acting on it.
 
