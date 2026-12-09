@@ -12,6 +12,7 @@ Use these rules for operational messages:
 - Ask one thing per message.
 - Write a decision as `decided <date>, pending <owner>` until it ships.
 - Give evidence, such as a log row or file and line, and let the owner diagnose. Never assert a cause you have not read.
+- Get the claims in an outward write (an issue, PR or comment others will read) reviewed before you publish it, not after. A correction comment never reaches everyone who read the first version.
 
 Read the matching direction and form reference:
 

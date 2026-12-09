@@ -7,7 +7,7 @@ Interview the user relentlessly until you reach a shared understanding. Map this
 
 Work the tree in **rounds**. The **frontier** is every decision whose prerequisites are already settled: the questions you can ask _now_ without guessing at answers you haven't heard yet. Ask the whole frontier in one round: number each question and give your recommended answer. Then wait for the user's answers before the next round.
 
-Before each round, inspect the environment for facts that can answer its questions. Recheck volatile facts such as plan, login, quota, branch, PR, and running service immediately before a recommendation or action. Record the check time and source. Ask every question with the host's question tool. In Claude Code, use `AskUserQuestion` and put the recommended option first. If a reply such as “do b” does not identify exactly one option, ask which one they mean before acting.
+Before each round, inspect the environment for facts that can answer its questions. Recheck volatile facts such as plan, login, quota, branch, PR, and running service immediately before a recommendation or action. Record the check time and source. Before recommending on a decision that was inherited, deferred or cancelled earlier, recall its history first (the `recall` skill, where installed) and cite what you found; a recommendation made before that recall is a guess. Ask every question with the host's question tool. In Claude Code, use `AskUserQuestion` and put the recommended option first. If a reply such as “do b” does not identify exactly one option, ask which one they mean before acting.
 
 Format a round like so:
 
