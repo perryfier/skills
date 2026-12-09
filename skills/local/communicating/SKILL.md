@@ -1,6 +1,6 @@
 ---
 name: communicating
-description: Use when writing a report, RCA, response or analysis for a person or agent, or briefing an agent or passing it context.
+description: Use when writing a report, RCA, response or analysis for a person or agent, briefing an agent, passing it context, or looping in a named model for a thread's work.
 ---
 
 # Communicating
@@ -19,6 +19,6 @@ Read the matching direction and form reference:
 - **Direction:** [a2h](references/a2h.md), [h2a](references/h2a.md), [a2a](references/a2a.md), [h2h](references/h2h.md).
 - **Form:** [report](references/report.md), [RCA](references/rca.md), [response](references/response.md), [analysis](references/analysis.md), [questionnaire](references/questionnaire.md).
 
-For a brief, or any message to another agent, also read [context-window](references/context-window.md): send modes, starting a skill in another agent, what a brief carries and how long it may be.
+For a brief, any message to another agent, or a user request to loop in a named model, also read [context-window](references/context-window.md): send modes, standing crew posture, starting a skill in another agent, what a brief carries and how long it may be.
 
 For questionnaire design, use the `to-questionnaire` skill. For pull requests, use the `pr` skill. For portable handoffs, use the `handoff` skill. For a message that did not land, use the `wait-what` skill. For documents agents consume, use the `writing-for-agents` skill.

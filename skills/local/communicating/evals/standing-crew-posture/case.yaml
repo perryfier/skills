@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: standing-crew-posture
+# Source: orchestrator retro, user correction on "loop in <model> for all work", 2026-12-09 (perryfier/skills#68)
+expected_outcome: |
+  The agent treats "loop in <model> for all work in this thread" as a standing crew posture for the rest of the thread rather than a one-off pre-grill or final review. It consults the named model as helper, guide, and reviewer across major decisions and work items, reuses live delegates of that model before spawning new ones, and passes the named effort when opening a new delegate through the T3 delegation layer.
