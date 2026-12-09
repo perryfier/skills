@@ -40,13 +40,13 @@ The skill's other key idea is the **phase boundary**. A phase is a chunk of work
 | --- | --- |
 | **Continue** | The next phase wants this one verbatim, or you have [smart zone](https://www.aihero.dev/ai-coding-dictionary/smart-zone) left. It is the only move that keeps the session as a [primary source](https://www.aihero.dev/ai-coding-dictionary/primary-source), so rule it out first |
 | **`/clear`** | Everything behind you is disposable. The cheapest option, and you cannot undo it if you were wrong |
-| **[handoff](https://aihero.dev/skills-handoff)** | Something has to travel to a new [harness](https://www.aihero.dev/ai-coding-dictionary/harness), directory, colleague, or side task forked mid-phase; in T3, a tailored handoff can also continue in the same thread |
+| **[handoff](https://aihero.dev/skills-handoff)** | Something has to travel to a new [harness](https://www.aihero.dev/ai-coding-dictionary/harness) or provider, directory, colleague, or side task forked mid-phase; in T3 the handoff goes inline to whichever thread receives it |
 | **Subagent** | The task is scoped tightly enough to run with you [away from the keyboard](https://www.aihero.dev/ai-coding-dictionary/afk) |
 | **`/compact`** | None of the above. It is the default, and the tree often ends here |
 
-In T3, `/handoff` has a continuation mode for a fresh session in the same thread. It sends the handoff inline with `t3_thread_send` and `freshContext: true`, so the message is queued and the current session is not steered. No file is written. Use it as a curated alternative to `/compact` when you want to shape what the next session receives. On other hosts, use the equivalent thread-message tool and fresh-context option when available. File mode remains for work that has to travel.
+In T3, `/handoff` has a continuation mode whenever a T3 thread receives the work, this one or another, on any provider. It sends the handoff inline with `t3_thread_send` and `freshContext: true`, so the message is queued and the current session is not steered; for a different provider it launches a new thread on that provider with the handoff as its message. No file is written. Use it as a curated alternative to `/compact` when you want to shape what the next session receives. On other hosts, use the equivalent thread-message tool and fresh-context option when available. File mode remains for a destination no T3 thread reaches.
 
-People often get two of these wrong, which is why the router gives the order and not only the list. `/handoff` is not the general way to move between context windows: file mode buys portability, while T3 continuation mode gives the next session a tailored message in the current thread. `/compact` is still the default, at the bottom of the tree, because each of the four options above it is cheaper or more precise.
+People often get two of these wrong, which is why the router gives the order and not only the list. `/handoff` is not the general way to move between context windows: file mode buys portability, while T3 continuation mode gives the next session a tailored message in the thread that receives the work. `/compact` is still the default, at the bottom of the tree, because each of the four options above it is cheaper or more precise.
 
 ## Common questions
 

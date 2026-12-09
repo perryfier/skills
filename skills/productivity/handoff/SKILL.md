@@ -13,7 +13,8 @@ Write a handoff document summarising the current conversation so a fresh agent c
 When the user names a model, effort or other option for the next session in this thread:
 
 - **Same provider** (another model or effort): set it with `t3_thread_configure` and its `modelSelection` first, then queue the fresh-context send. Option changes work while your turn runs, and a queued turn keeps the provider it was queued with.
-- **Different provider:** T3 cannot switch this thread's provider from inside your turn. `t3_thread_configure` refuses a provider change while a turn runs, and a queued turn runs on the provider it was queued with. Queue nothing. End your turn with the handoff document as your reply, and tell the user to switch the thread's provider, then send the document as a fresh-context message. Write no file.
+- **Different provider:** T3 cannot switch this thread's provider from inside your turn. `t3_thread_configure` refuses a provider change while a turn runs, and a queued turn runs on the provider it was queued with. Instead, start a new thread on the named provider, model and options with `t3_thread_launch` and its `modelSelection`, with the handoff document as its message. The new thread has a new id, so the document tells it to re-link this thread's issues and PRs, and you tell the user its link. Write no file and send nothing through another agent.
+- **Different provider, keeping this thread's id** (only when the user asks for that): queue nothing. End your turn with the handoff document as your reply, and tell the user to switch the thread's provider, then send the document as a fresh-context message.
 
 Start the document with the date and time you wrote it, and tell the next agent that every claim was true then but may have moved on: check any state (branches, PRs, issues) before acting on it.
 
