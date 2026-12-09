@@ -1,0 +1,10 @@
+#!/usr/bin/env sh
+set -eu
+
+if [ ! -d node_modules ]; then
+  echo "pre-commit: node_modules is missing; run npm ci first" >&2
+  exit 1
+fi
+
+npm run lint
+npm run check-skills

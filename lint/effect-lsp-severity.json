@@ -1,0 +1,28 @@
+{
+  "diagnosticSeverity": {
+    "floatingEffect": "error",
+    "outdatedApi": "error",
+    "tryCatchInEffectGen": "error",
+    "newPromise": "error",
+    "nodeBuiltinImport": "error",
+    "processEnv": "error",
+    "processEnvInEffect": "error",
+    "globalConsole": "error",
+    "globalConsoleInEffect": "error",
+    "globalDate": "error",
+    "globalDateInEffect": "error",
+    "globalRandom": "error",
+    "globalRandomInEffect": "error",
+    "globalTimers": "error",
+    "globalTimersInEffect": "error",
+    "globalFetch": "error",
+    "globalFetchInEffect": "error",
+    "globalErrorInEffectCatch": "error",
+    "unknownInEffectCatch": "error",
+    "preferSchemaOverJson": "error",
+    "effectFnOpportunity": "error",
+    "catchUnfailableEffect": "error",
+    "missingEffectServiceDependency": "error",
+    "leakingRequirements": "error"
+  }
+}
