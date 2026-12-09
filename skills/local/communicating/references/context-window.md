@@ -47,6 +47,13 @@ Fact (`skills/local/t3-harness-setup/scripts/t3-facts.json`, `probe: agent`): `t
 - **Portable handoff file:** a new harness, directory or colleague. Use the `handoff` skill.
 - **Subagent or workflow `agent()` brief:** start it with a fresh context window. The brief is everything the target sees, so it carries every field under Built.
 
+### Standing crew posture
+
+When the user says to "loop in" a named model (and optional effort) for the work in a thread, read it as a standing posture for the rest of the thread, not a one-off review or pre-grill. Act as crew manager:
+
+- **Consult on every major step:** bring the named model in as helper, guide, and reviewer on every major decision and piece of work, not only at the final review gate.
+- **Reuse live delegates first:** before starting a new delegate, check for an active delegate of that model and steer or send it the next question or task; open a new delegate through the T3 delegation layer at the named effort only when none is live or a fresh window is needed.
+
 ### Starting a skill in another agent
 
 When an existing skill already holds the process the target should follow, start that skill in the target's thread instead of restating its steps in prose. The skill body loads into the target's window; your brief carries only the delta. This also reaches user-invoked skills (`disable-model-invocation: true`): that flag exists to save context load (`writing-for-agents` skill, `SKILL-MECHANICS.md`), not to limit who may run the skill (decided 2026-12-08, perryfier/skills#50).
