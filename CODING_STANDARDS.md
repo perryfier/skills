@@ -206,3 +206,7 @@ npx effect-language-service diagnostics --project tsconfig.json --lspconfig "$(c
 - The Effect language service covers: floating Effects, outdated v3 APIs (`outdatedApi`), `new Promise`, node builtins, `process.env`, global console, Date, Random, timers, fetch, JSON, `Effect.fn` opportunities, and unfailable catches. Its rules are listed in `effect-lsp-severity.json`.
 - Verified 2026-12-09 with the reference files: oxlint reports 15 errors on a sample that breaks every ban, and 0 on a clean script. The language service reports 9 errors and 1 message on the same sample, and 0 on a clean script.
 - The `tsconfig.json` `plugins` entry did not produce diagnostics from the CLI in this check (`Checked 0 files`), so pass the severities with `--lspconfig`. The cause is unverified.
+
+## 7. Changed tests
+
+This is a review rule, applied to every language. When a diff edits an existing test's inputs, fixtures or expected results, the reviewer states the behaviour that changed and confirms the PR means to change it. A test edited only to stay green after a code change is a finding: the edit can hide a regression the original test would have caught.
