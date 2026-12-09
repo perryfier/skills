@@ -1,0 +1,50 @@
+[
+  {
+    "query": "Look up what the Bun docs say about node:worker_threads compatibility and write the findings to a markdown file with links.",
+    "should_trigger": true
+  },
+  {
+    "query": "I want a sourced write-up on how OAuth 2.1 differs from 2.0 on PKCE and the implicit flow. Use the specs, not blog posts.",
+    "should_trigger": true
+  },
+  {
+    "query": "Have an agent research the Terraform AWS provider's current behaviour for S3 bucket ACL deprecation in the background and report back with citations.",
+    "should_trigger": true
+  },
+  {
+    "query": "Investigate the official Rust docs on how editions interact with macro hygiene and capture what you learn in the repo.",
+    "should_trigger": true
+  },
+  {
+    "query": "Gather the documented limits for GitHub Actions cache size and eviction from GitHub's docs, and note where each fact came from.",
+    "should_trigger": true
+  },
+  {
+    "query": "research what SQLite's WAL mode guarantees about concurrent readers during a checkpoint",
+    "should_trigger": true
+  },
+  {
+    "query": "Where did we record the decision about using Effect for scripts?",
+    "should_trigger": false
+  },
+  {
+    "query": "Fix the typo in the README install section.",
+    "should_trigger": false
+  },
+  {
+    "query": "Our API p95 latency doubled after yesterday's deploy, help me find the cause.",
+    "should_trigger": false
+  },
+  {
+    "query": "Stress-test my thinking on dropping Windows support.",
+    "should_trigger": false
+  },
+  {
+    "query": "Draft a short Slack message telling the team the release is delayed.",
+    "should_trigger": false
+  },
+  {
+    "query": "Write tests first for a new parseDuration function.",
+    "should_trigger": false
+  }
+]

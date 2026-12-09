@@ -1,0 +1,98 @@
+[
+  {
+    "query": "Can you research how Node's --experimental-strip-types handles enums and write up what you find? I want official sources.",
+    "should_trigger": true
+  },
+  {
+    "query": "Look into what the GitHub REST API rate limits are for fine-grained PATs vs GitHub Apps and put the findings in a doc under docs/research/.",
+    "should_trigger": true
+  },
+  {
+    "query": "Go dig through the Effect v4 docs and changelog and figure out what replaced Layer.scoped. Write it up so we can reference it later.",
+    "should_trigger": true
+  },
+  {
+    "query": "I need someone to read the Postgres docs on logical replication slots and summarize the gotchas for us, with citations. Run it in the background while we keep working on the migration.",
+    "should_trigger": true
+  },
+  {
+    "query": "research whether pnpm workspaces support the catalog: protocol for peer deps",
+    "should_trigger": true
+  },
+  {
+    "query": "Before we pick a queue library, gather the facts on BullMQ vs pg-boss: licensing, retry semantics, and maintenance status, from their repos and docs.",
+    "should_trigger": true
+  },
+  {
+    "query": "Find out from the official Anthropic docs what the prompt caching TTL options are and record them in the repo with sources.",
+    "should_trigger": true
+  },
+  {
+    "query": "Can you investigate what the Vite 7 migration guide says about the environment API changes? Put notes in a markdown file.",
+    "should_trigger": true
+  },
+  {
+    "query": "We keep guessing about how git rerere works with rebases. Do a proper look-up against the git documentation and save the findings.",
+    "should_trigger": true
+  },
+  {
+    "query": "Spin off a background agent to read the Kubernetes docs on PodDisruptionBudgets and come back with a cited summary.",
+    "should_trigger": true
+  },
+  {
+    "query": "What does the TC39 Explicit Resource Management proposal actually specify about async disposal order? Research it properly, primary sources only.",
+    "should_trigger": true
+  },
+  {
+    "query": "Collect the facts on Cloudflare Workers CPU time limits across plans, cite where each number comes from, and keep it as a note in the repo.",
+    "should_trigger": true
+  },
+  {
+    "query": "What did we decide last week about the retry policy for the webhook worker?",
+    "should_trigger": false
+  },
+  {
+    "query": "Search the codebase for every place we call fetchUser and list them.",
+    "should_trigger": false
+  },
+  {
+    "query": "The login test is failing with a timeout on CI, figure out why.",
+    "should_trigger": false
+  },
+  {
+    "query": "Grill me on my plan to split the monolith into three services.",
+    "should_trigger": false
+  },
+  {
+    "query": "Review the changes on this branch against main.",
+    "should_trigger": false
+  },
+  {
+    "query": "Write the Getting Started page for our CLI's docs site.",
+    "should_trigger": false
+  },
+  {
+    "query": "Rename the UserStore class to AccountStore across the repo.",
+    "should_trigger": false
+  },
+  {
+    "query": "What's 2^32 minus one?",
+    "should_trigger": false
+  },
+  {
+    "query": "Write a PR description for the changes I just made.",
+    "should_trigger": false
+  },
+  {
+    "query": "Convene a few agents to weigh whether we should move from REST to gRPC.",
+    "should_trigger": false
+  },
+  {
+    "query": "Explain how this repo's link-skills script works.",
+    "should_trigger": false
+  },
+  {
+    "query": "Remember that we use pnpm, not npm, in this project.",
+    "should_trigger": false
+  }
+]
