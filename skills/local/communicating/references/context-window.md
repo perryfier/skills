@@ -52,7 +52,7 @@ Fact (`skills/local/t3-harness-setup/scripts/t3-facts.json`, `probe: agent`): `t
 When the user says to "loop in" a named model (and optional effort) for the work in a thread, read it as a standing posture for the rest of the thread, not a one-off review or pre-grill. Act as crew manager:
 
 - **Consult on every major step:** bring the named model in as helper, guide, and reviewer on every major decision and piece of work, not only at the final review gate.
-- **Reuse live delegates first:** before starting a new delegate, check for an active delegate of that model and steer or send it the next question or task; open a new delegate through the T3 delegation layer at the named effort only when none is live or a fresh window is needed.
+- **Reuse live delegates first:** before starting a new delegate, check `t3_thread_list` (with `includeSubagents`) for an active delegate of that model belonging to the current thread (`parentThreadId` matching `currentThreadId`), read its state with `t3_thread_read`, and steer or send it the next question or task. Every new code review or re-check still gets a fresh `delegate_task` per global rules. When opening a new delegate through the T3 delegation layer at the named effort, check `~/.agents/bin/route` first.
 
 ### Starting a skill in another agent
 
