@@ -372,14 +372,15 @@ Start any workflow manually with `t3 workflow start <name> --input '<json>' --ke
 If an edited file fails to load, its last good version keeps running and the server logs `A workflow definitions file was not loaded` with the reason. A change that defines the same `(name, version)` twice or removes a version with unfinished runs is rejected. The Workflows page shows these errors, and its Definitions view validates files on save.
 
 ```sh
-t3 workflow start <name> --input '<json>' --key <key>
-t3 workflow list [--status paused] [--tag <tag>] [--subject <url or id>]
+t3 workflow start <name> --input '<json>' --key <key> [--json]
+t3 workflow list [--status paused] [--tag <tag>] [--subject <url or id>] [--limit <n>] [--before <run>] [--json]
 t3 workflow show <run> [--json]
 t3 workflow resume <run>
-t3 workflow cancel <run> [--reason '<why>']
-t3 workflow questions [--kind <kind>]
+t3 workflow cancel <run> [--reason '<why>'] [--json]
+t3 workflow questions [--kind <kind>] [--json]
 t3 workflow signal '{"choice":"upgrade"}' --run <run> --wait approve-upgrade
-t3 workflow signal '<json>' --workflow <name> --channel <channel>
+t3 workflow signal '<json>' --workflow <name> --channel <channel> [--id <id>]
+t3 workflow withdraw --run <run> --wait <question> [--reason '<why>'] [--json]
 t3 workflow hooks
 t3 workflow store list [prefix]
 t3 workflow store set <key> '<json>'
@@ -391,5 +392,7 @@ t3 workflow store delete <key>
 - **Retired runs:** A run whose version was removed shows `"retired": true` in `show --json` and cannot continue until that version is restored.
 - **Stuck agents:** An agent step's thread is an ordinary thread. Open it to inspect or steer the agent. The step finishes as soon as the agent submits its result.
 
+CLI facts (`skills/local/t3-harness-setup/scripts/t3-facts.json`, verified on T3 `0.1.16-nightly.20261208.5941`, 2026-12-09, probed live by `check-health.mjs`): `t3.workflow.cli.subcommands`, `t3.workflow.store.cli.subcommands`, `t3.workflow.run.states`, `t3.workflow.start.cli.flags`, `t3.workflow.list.cli.flags`, `t3.workflow.show.cli.flags`, `t3.workflow.cancel.cli.flags`, `t3.workflow.signal.cli.flags`, `t3.workflow.withdraw.cli.flags`, `t3.workflow.questions.cli.flags`, `t3.environment.cli.subcommands`, and `t3.auth.pairing.cli.subcommands`.
 
-Sources: [T3 Code `skills/t3-workflows`](https://github.com/pingdotgg/t3code/tree/30351f789f4f0a6c6556eeb15ff1c950c32a83a1/skills/t3-workflows), commit `30351f789f4f0a6c6556eeb15ff1c950c32a83a1`, MIT, Copyright (c) 2026 T3 Tools Inc. (full text in [LICENSE.txt](LICENSE.txt)). Local adjustments: rewrote em dash punctuation in Quick start, onEnd, retries and failures, retries and pauses, cancel, store, and stuck agents; added the fresh-context instruction for independent workflow agent steps, with a pointer to the `communicating` skill's brief guidance.
+
+Sources: [T3 Code `skills/t3-workflows`](https://github.com/pingdotgg/t3code/tree/30351f789f4f0a6c6556eeb15ff1c950c32a83a1/skills/t3-workflows), commit `30351f789f4f0a6c6556eeb15ff1c950c32a83a1`, MIT, Copyright (c) 2026 T3 Tools Inc. (full text in [LICENSE.txt](LICENSE.txt)). Local adjustments: rewrote em dash punctuation in Quick start, onEnd, retries and failures, retries and pauses, cancel, store, and stuck agents; added the fresh-context instruction for independent workflow agent steps, with a pointer to the `communicating` skill's brief guidance; aligned the CLI section with live-probed facts in `t3-facts.json` (including `withdraw` and current flags).

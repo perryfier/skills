@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import {
   antigravityProfileFolder,
   copilotInstance,
@@ -54,6 +56,32 @@ test("owns provider settings, profile folders, usage caches, and Copilot detecti
     assert.equal(usageCacheFile(t3Home, "agy"), path.join(t3Home, "caches/agy.json"));
     assert.equal(copilotInstance("agy", { driver: "antigravity" }), false);
     assert.equal(copilotInstance("copilot", { driver: "acpRegistry", displayName: "GitHub Copilot", config: { agentId: "github-copilot" } }), true);
+  } finally {
+    f.cleanup();
+  }
+});
+
+test("CLI prints resolved profile paths and rejects missing required arguments with exit 2", () => {
+  const f = fixture();
+  const script = fileURLToPath(new URL("./t3-home.mjs", import.meta.url));
+  const runCli = (args, extraEnv = {}) => spawnSync(process.execPath, [script, ...args], {
+    encoding: "utf8",
+    env: { HOME: f.home, ...extraEnv },
+  });
+  try {
+    const kiro = runCli(["profile", "kiro", "kiro-alt"], { T3CODE_HOME: "~/x" });
+    assert.equal(kiro.status, 0);
+    assert.equal(kiro.stdout.trim(), path.join(f.home, "x/userdata/providers/kiro/kiro-alt"));
+
+    const home = runCli(["t3-home"], { T3CODE_HOME: "~/x" });
+    assert.equal(home.status, 0);
+    assert.equal(home.stdout.trim(), path.join(f.home, "x"));
+
+    for (const badArgs of [["profile"], ["profile", "antigravity"], ["usage-cache"], ["unknown"]]) {
+      const res = runCli(badArgs);
+      assert.equal(res.status, 2, `expected exit 2 for: ${badArgs.join(" ")}`);
+      assert.match(res.stderr, /Usage:/);
+    }
   } finally {
     f.cleanup();
   }

@@ -20,7 +20,7 @@ A brief lives inline in the message by default, and the thread history is the re
 | **restart**      | Stops the running turn and runs this message in its place. Fails like steer when no turn is running.    | The target's plan is obsolete.                                                                                |
 | **freshContext** | Starts a new provider session without the thread's earlier context, like `/clear`. Never steers: a steer or restart becomes a queue. | A continuation handoff in the same thread, or independent work that must not inherit the thread's context. |
 
-Sources (T3 Code `t3code` at commit `32cc2a8b3`, read 2026-12-08): `packages/contracts/src/orchestratorMcp.ts:564-569` (modes and `freshContext`); `apps/server/src/orchestration-v2/ThreadManagementService.ts:911-913` (fresh context or an output schema turns steer and restart into queue), `:933-940` (steer or restart with no running turn fails), `:946-956` (auto steers a running turn, else starts at once); `apps/server/src/mcp/OrchestratorMcpService.ts:290-293` (`thread_not_sendable`).
+Facts (`skills/local/t3-harness-setup/scripts/t3-facts.json`, `probe: agent`): `t3.mcp.threadSend.modes` (verified on T3 `0.1.16-nightly.20261208.5941`, 2026-12-09), `t3.mcp.threadSend.freshContext` (verified on T3 `0.1.16-nightly.20261208.5941`, 2026-12-09), `t3.mcp.threadSend.notSendableError` (verified on T3 `0.1.16-nightly.20261208.5941`, 2026-12-08).
 
 ### State-aware sending
 
@@ -39,6 +39,8 @@ A pending question blocks the target, so settle it before sending new work. Answ
 
 `t3_queue list` shows what has waited behind earlier turns. Cancel or edit the items that later work superseded, and `promote_to_steer` the ones that are now urgent, passing the active run as `targetRunId`. Groom only the items this sender or the orchestrator sent; another sender's queue is theirs to clear.
 
+Fact (`skills/local/t3-harness-setup/scripts/t3-facts.json`, `probe: agent`): `t3.mcp.threadStateTools` (verified on T3 `0.1.16-nightly.20261208.5941`, 2026-12-09).
+
 ### Other channels
 
 - **Issue link:** tracked work. The issue holds the brief; the message is one line with the link.
@@ -53,7 +55,7 @@ Put `/name args` on the first line of the message and the brief on the lines aft
 
 | Harness | Syntax                          | Status                                                                                                                                                                                                                                                                                                 |
 | ------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Claude  | `/name` starts the message      | Verified 2026-12-08 (perryfier/skills#50): `t3_thread_send` to another thread and a self-queued send both expanded the skill. `delegate_task` failed, because T3 prefixes the task text and `/name` no longer starts the message. Source: `t3code` `apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts:3499` ("Claude expands a skill only when `/name` starts the last text block"). |
+| Claude  | `/name` starts the message      | Verified on T3 `0.1.16-nightly.20261208.5941` (2026-12-08, perryfier/skills#50, fact `t3.adapter.claude.skillExpansion`, `probe: agent`): `t3_thread_send` to another thread and a self-queued send both expanded the skill. `delegate_task` failed, because T3 prefixes the task text and `/name` no longer starts the last text block. |
 | Codex   | `$name` mention in the message  | Unverified as of 2026-12-08: no Codex test has run yet.                                                                                                                                                                                                                                                |
 
 The stored message keeps only the slash line; the skill body appears in the target's window but not in the thread history. Check that the skill ran by its output, not by the transcript.
