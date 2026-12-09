@@ -5,7 +5,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { symlinkSync } from "node:fs";
 import { afterEach, test } from "node:test";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   AgAuthError,
   PROTOCOL,
@@ -942,8 +942,24 @@ test("the CLI runs when invoked through a symlinked skill directory, as link-ski
   const link = path.join(tempDir(), "linked-scripts");
   symlinkSync(scriptsDir, link, "dir");
   const linkedScript = path.join(link, "ag-auth.mjs");
-  assert.equal(isMainModule(linkedScript, new URL(`file://${path.join(scriptsDir, "ag-auth.mjs")}`).href), true);
+  assert.equal(isMainModule(linkedScript, pathToFileURL(path.join(scriptsDir, "ag-auth.mjs")).href), true);
   assert.equal(isMainModule(undefined), false);
   const result = spawnSync(process.execPath, [linkedScript], { encoding: "utf8" });
   assert.equal(result.status, 2, `expected the usage exit code, got ${result.status}: ${result.stderr}`);
+});
+
+test("startFlow fails fast on a terminal state after start succeeds or after an idle state", async () => {
+  const sequences = [
+    [exitFrame("2", "Success"), chunk("3", [providerState({ phase: "failed" })])],
+    [chunk("3", [providerState({ phase: "idle" })]), chunk("3", [providerState({ phase: "failed" })])],
+  ];
+  for (const frames of sequences) {
+    const harness = socketHarness();
+    const started = Date.now();
+    const pending = startOn(harness, { timeoutMs: 5000 });
+    harness.sockets[0].open();
+    for (const frame of frames) harness.sockets[0].emit(frame);
+    await assert.rejects(pending, /authorization flow failed; start a fresh flow/);
+    assert.ok(Date.now() - started < 1000, "expected an immediate failure, not a timeout");
+  }
 });

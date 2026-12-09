@@ -211,6 +211,8 @@ function runFlowSocket({ url, createSocket, timeoutMs, label, instanceId, subscr
         throw drift(`an Exit frame has exit tag ${safeLabel(frame.exit._tag)}, expected Success or Failure`, FACT.frames);
       }
       if (id === subscribeId) throw new AgAuthError(`${PROTOCOL.subscribeTag} ended before the ${label} finished`);
+      // A request that completed has moved the instance on, so later terminal states are this flow's.
+      seen.flowActive = true;
       return undefined;
     };
 
@@ -312,8 +314,9 @@ export function startFlow({ base = DEFAULT_BASE, ticket, instanceId, createSocke
     onValue(value, seen) {
       const phase = knownPhase(value, seen);
       // subscribe can replay the previous flow's terminal state before start moves the
-      // instance on, so a terminal phase only counts once this flow has been seen running.
-      if (!PROTOCOL.terminalPhases.includes(phase) && phase !== "idle") seen.flowActive = true;
+      // instance on, so a terminal phase only counts once a non-terminal state or start's
+      // successful Exit shows the instance has moved on.
+      if (!PROTOCOL.terminalPhases.includes(phase)) seen.flowActive = true;
       if (PROTOCOL.terminalPhases.includes(phase) && !seen.flowActive) return undefined;
       if (phase === "waiting") {
         const { flowId, authorizationUrl, interaction } = value;
