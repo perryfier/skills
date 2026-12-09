@@ -36,5 +36,8 @@ jobs:
       - name: Check repository skill rules
         run: npm run check-skills
 
+      - name: Lint Effect v4 scripts
+        run: npm run lint
+
       - name: Run script tests
         run: npm test

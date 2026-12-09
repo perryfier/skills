@@ -193,7 +193,7 @@ An exception to any rule above needs a comment on the line above it, in this for
 
 ## 6. Deterministic lint
 
-Reference files: `.oxlintrc.json`, `effect-v4-lint.mjs` and `effect-lsp-severity.json`. Copy them into a repo together, under `lint/`. This repo does not run these checks yet. Pin `oxlint@1.97.0` and `@effect/language-service@0.87.5` as devDependencies.
+Reference files: `.oxlintrc.json`, `effect-v4-lint.mjs` and `effect-lsp-severity.json`, copied under `lint/`. This repo runs both checks via `npm run lint` (`scripts/lint-effect.mjs`), scoped to the Effect v4 scripts listed in `tsconfig.json` `"files"` (add new Effect v4 scripts there; older plain-Node scripts stay out of scope until converted). It runs in GitHub Actions (`.github/workflows/check.yml`) and locally in `.githooks/pre-commit` (enable with `git config core.hooksPath .githooks`). DevDependencies pin `oxlint@1.97.0`, `@effect/language-service@0.87.5`, and `typescript@5.9.3` (required by the language-service CLI at runtime).
 
 Run both checks in CI and before commit:
 

@@ -40,3 +40,7 @@ Canonical names, unchanged. See `docs/agents/triage-labels.md`. Issues are judge
 ### Domain docs
 
 Multi-context: the root `GLOSSARY-MAP.md` links Upstream's root `GLOSSARY.md` (upstream-owned, never edited here) and the fork's [`skills/local/GLOSSARY.md`](./skills/local/GLOSSARY.md), where new fork terms go. ADRs in `.agents/adr/`. See `docs/agents/domain.md`.
+
+### Pre-commit hook
+
+Enable the repo's pre-commit hook (runs `npm run lint` and `npm run check-skills`) once per clone with `git config core.hooksPath .githooks`.
