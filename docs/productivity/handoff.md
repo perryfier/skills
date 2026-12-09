@@ -1,6 +1,6 @@
 ## What it does
 
-`handoff` compacts the conversation you are in into a **handoff document** for a fresh [agent](https://www.aihero.dev/ai-coding-dictionary/agent). In T3, whenever a thread will receive the handoff (this one or another, on any provider), it sends the document inline with a fresh-context message and writes no file. Use a portable file only when no T3 thread will receive it: a colleague, a [harness](https://www.aihero.dev/ai-coding-dictionary/harness) outside T3, or a directory no thread can reach. File mode uses a durable, indexed collection, creating `~/.agents/handoffs/` with an `index.md` if none exists.
+`handoff` compacts the conversation you are in into a **handoff document** for a fresh [agent](https://www.aihero.dev/ai-coding-dictionary/agent). In T3, whenever a thread will receive the handoff (this one or another, on any provider), it delivers the document inline and writes no file (via a fresh-context send to an existing thread, or as the opening message of a new thread when switching providers). Use a portable file only when no T3 thread will receive it: a colleague, a [harness](https://www.aihero.dev/ai-coding-dictionary/harness) outside T3, or a directory no thread can reach. File mode uses a durable, indexed collection, creating `~/.agents/handoffs/` with an `index.md` if none exists.
 
 File mode gives you **portability**, not compression, so the skill is narrower than it sounds. When nothing has to travel but a T3 session will continue in a fresh context in the same thread, continuation mode is a curated alternative to `/compact`. Staying in the [session](https://www.aihero.dev/ai-coding-dictionary/session), `/clear`, a [subagent](https://www.aihero.dev/ai-coding-dictionary/subagent), and `/compact` cover the other ordinary end-of-phase cases.
 
@@ -12,7 +12,7 @@ Choose the delivery mode that fits where the next session will run:
 
 | Situation | Delivery |
 | --- | --- |
-| A T3 thread continues the work, on any provider | Send the handoff inline with `t3_thread_send` and `freshContext: true`; it is queued and writes no file |
+| An existing T3 thread continues on its current provider (this one or another) | Send the handoff inline with `t3_thread_send` and `freshContext: true`; it is queued and writes no file |
 | Same thread, another model or effort on the same provider | Set it with `t3_thread_configure`, then queue the fresh-context send |
 | A different provider | T3 can't switch a thread's provider during a turn, so the agent launches a new thread on the named provider with the document as its message, and gives you the link |
 | A different provider, and you want to keep this thread's id | The agent ends its turn with the document inline; you switch the provider and send it fresh |
