@@ -211,4 +211,4 @@ npx effect-language-service diagnostics --project tsconfig.json --lspconfig "$(c
 
 ### Changed tests
 
-This rule applies to every language. A diff may change an existing test: its inputs, fixtures or expected results, or by deleting it, skipping it, or weakening an assertion. When it does, the reviewer names the behaviour that changed and checks that the PR states that change as intended. A test change with no stated behaviour change is a finding, because it can hide a regression the original test would have caught.
+This rule applies to every language. A diff may change an existing test's inputs, fixtures or expected results, or delete it, skip it, or weaken one of its assertions. When it does, the reviewer names the behaviour that changed and checks that the PR states that change as intended. A test change with no stated behaviour change is a finding, because it can hide a regression the original test would have caught.
