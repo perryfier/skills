@@ -2,7 +2,7 @@ import { NodeServices } from "@effect/platform-node"
 import { assert, it } from "@effect/vitest"
 import { Effect, FileSystem, Path, Schema } from "effect"
 import { ChildProcess, ChildProcessSpawner } from "effect/process"
-import { Provenance, bodyDifferences, inspectAll, localProblems, resolveRefDir } from "./check-upstream-sync.mjs"
+import { Provenance, bodyDifferences, fingerprint, inspectAll, localProblems, resolveRefs, rewriteProblems } from "./check-upstream-sync.mjs"
 
 const DASH = "\u2014"
 const SKILL_PATH = "skills/t3-workflows/SKILL.md"
@@ -59,7 +59,7 @@ const recordFor = (commit) => ({
   path: SKILL_PATH,
   commit,
   syncedOn: "2026-12-09",
-  rewrites: { "7": REWRITE },
+  rewrites: { [fingerprint(`Upstream sentence one${DASH}with a dash.`)]: REWRITE },
 })
 
 // Encodes a record through the same schema the checker decodes with.
@@ -86,14 +86,19 @@ const commitAll = Effect.fn("commitAll")(function*(cwd, message) {
   return (yield* git(cwd, ["rev-parse", "HEAD"])).trim()
 })
 
-// A temp clone holding UPSTREAM at the skill path, committed once. Returns its root and commit.
+// A temp refs folder holding a t3code clone with UPSTREAM at the skill path, committed once.
+// Returns the clone, its commit, and the refs the checker takes (configured, so a miss fails).
 const upstreamClone = Effect.gen(function*() {
   const fs = yield* FileSystem.FileSystem
-  const root = yield* fs.makeTempDirectoryScoped()
+  const paths = yield* Path.Path
+  const refsRoot = yield* fs.makeTempDirectoryScoped()
+  const root = paths.join(refsRoot, "t3code")
+  yield* fs.makeDirectory(root)
   yield* git(root, ["init", "-q"])
+  yield* git(root, ["remote", "add", "origin", "https://github.com/pingdotgg/t3code.git"])
   yield* writeFile(root, SKILL_PATH, UPSTREAM)
   const commit = yield* commitAll(root, "upstream")
-  return { root, commit }
+  return { root, commit, refs: { root: refsRoot, configured: true } }
 })
 
 // A temp skills folder with one local skill: its SKILL.md and the given upstream.json text.
@@ -115,7 +120,7 @@ it("finds em dashes and a misplaced fork section in a local SKILL.md", () => {
 
 it("allows only the recorded em-dash rewrites to differ from upstream", () => {
   const upstream = ["a", `b${DASH}c`, "d"]
-  const rewrites = { "2": "b, c" }
+  const rewrites = { [fingerprint(`b${DASH}c`)]: "b, c" }
   assert.deepStrictEqual(bodyDifferences(["a", "b, c", "d"], upstream, rewrites), [])
   assert.strictEqual(bodyDifferences(["a", "b, c", "x"], upstream, rewrites).length, 1)
   assert.strictEqual(bodyDifferences(["a", "b, c"], upstream, rewrites).length, 1)
@@ -125,9 +130,22 @@ it("allows only the recorded em-dash rewrites to differ from upstream", () => {
   // A rewrite that is missing from upstream.json is reported, not silently allowed.
   const missing = bodyDifferences(["a", "b, c", "d"], upstream, {})
   assert.ok(missing.some((problem) => problem.includes("record its rewrite")), missing.join("; "))
-  // A recorded rewrite for a line without an em dash upstream is stale.
-  const stale = bodyDifferences(["a", "b, c", "d"], upstream, { ...rewrites, "1": "a" })
-  assert.ok(stale.some((problem) => problem.includes("has no em dash upstream")), stale.join("; "))
+  // A recorded rewrite that matches no em-dash line upstream is stale.
+  const stale = bodyDifferences(["a", "b, c", "d"], upstream, { ...rewrites, [fingerprint("a")]: "a" })
+  assert.ok(stale.some((problem) => problem.includes("matches no em-dash line upstream")), stale.join("; "))
+  // The rewrite follows its line when upstream inserts a line above it.
+  assert.deepStrictEqual(bodyDifferences(["new", "a", "b, c", "d"], ["new", ...upstream], rewrites), [])
+  // An upstream edit to an em-dash line changes its fingerprint, so the old rewrite no longer covers it.
+  const upstreamEdit = bodyDifferences(["a", "b, c", "d"], ["a", `b${DASH}c changed`, "d"], rewrites)
+  assert.ok(upstreamEdit.some((problem) => problem.includes("record its rewrite")), upstreamEdit.join("; "))
+  assert.ok(upstreamEdit.some((problem) => problem.includes("matches no em-dash line upstream")), upstreamEdit.join("; "))
+})
+
+it("checks recorded rewrites against the local copy without needing upstream", () => {
+  assert.deepStrictEqual(rewriteProblems(["a", "b, c"], { "0000abcd": "b, c" }), [])
+  const problems = rewriteProblems(["a", "b, c"], { "0000abcd": "b; c", "0000abce": `b${DASH}c` })
+  assert.ok(problems.some((problem) => problem.includes("is not a line of SKILL.md")), problems.join("; "))
+  assert.ok(problems.some((problem) => problem.includes("still has an em dash")), problems.join("; "))
 })
 
 it.layer(NodeServices.layer)("upstream sync check", (it) => {
@@ -135,7 +153,7 @@ it.layer(NodeServices.layer)("upstream sync check", (it) => {
     Effect.gen(function*() {
       const upstream = yield* upstreamClone
       const skills = yield* localSkills(yield* manifestOf(recordFor(upstream.commit)), LOCAL)
-      const [result] = yield* inspectAll(skills, upstream.root)
+      const [result] = yield* inspectAll(skills, upstream.refs)
       assert.deepStrictEqual(result.problems, [])
       assert.deepStrictEqual(result.warnings, [])
       assert.ok(result.comparison.startsWith("compared"), result.comparison)
@@ -147,7 +165,7 @@ it.layer(NodeServices.layer)("upstream sync check", (it) => {
       const skills = yield* localSkills(yield* manifestOf(recordFor(upstream.commit)), LOCAL)
       yield* writeFile(upstream.root, SKILL_PATH, `${UPSTREAM}\nA newer upstream line.\n`)
       yield* commitAll(upstream.root, "upstream moves on")
-      const [result] = yield* inspectAll(skills, upstream.root)
+      const [result] = yield* inspectAll(skills, upstream.refs)
       assert.deepStrictEqual(result.problems, [])
       assert.strictEqual(result.warnings.length, 1)
       assert.ok(result.warnings[0].includes("1 time(s)"), result.warnings[0])
@@ -158,7 +176,7 @@ it.layer(NodeServices.layer)("upstream sync check", (it) => {
       const upstream = yield* upstreamClone
       const edited = LOCAL.replace("The last upstream line.", "The last edited line.")
       const skills = yield* localSkills(yield* manifestOf(recordFor(upstream.commit)), edited)
-      const [result] = yield* inspectAll(skills, upstream.root)
+      const [result] = yield* inspectAll(skills, upstream.refs)
       assert.ok(result.problems.some((problem) => problem.startsWith("line 13 differs")), result.problems.join("; "))
     }))
 
@@ -167,7 +185,7 @@ it.layer(NodeServices.layer)("upstream sync check", (it) => {
       const upstream = yield* upstreamClone
       const drifted = LOCAL.replace(REWRITE, "Upstream sentence one, with a hyphen.")
       const skills = yield* localSkills(yield* manifestOf(recordFor(upstream.commit)), drifted)
-      const [result] = yield* inspectAll(skills, upstream.root)
+      const [result] = yield* inspectAll(skills, upstream.refs)
       assert.ok(result.problems.some((problem) => problem.startsWith("line 7 differs")), result.problems.join("; "))
     }))
 
@@ -175,7 +193,7 @@ it.layer(NodeServices.layer)("upstream sync check", (it) => {
     Effect.gen(function*() {
       const upstream = yield* upstreamClone
       const skills = yield* localSkills(INVALID_MANIFEST, LOCAL)
-      const [result] = yield* inspectAll(skills, upstream.root)
+      const [result] = yield* inspectAll(skills, upstream.refs)
       assert.ok(result.problems.some((problem) => problem.includes("not a valid provenance record")), result.problems.join("; "))
     }))
 
@@ -183,23 +201,42 @@ it.layer(NodeServices.layer)("upstream sync check", (it) => {
     Effect.gen(function*() {
       const upstream = yield* upstreamClone
       const skills = yield* localSkills(yield* manifestOf(recordFor("0".repeat(40))), LOCAL)
-      const [result] = yield* inspectAll(skills, upstream.root)
+      const [result] = yield* inspectAll(skills, upstream.refs)
       assert.ok(result.problems.some((problem) => problem.includes("is not in")), result.problems.join("; "))
     }))
 
   it.effect("without a clone the comparison is skipped and the local checks still run", () =>
     Effect.gen(function*() {
       const skills = yield* localSkills(yield* manifestOf(recordFor("a".repeat(40))), LOCAL)
-      const [result] = yield* inspectAll(skills, "/definitely/not/a/t3code/clone")
+      const [result] = yield* inspectAll(skills, { root: "/definitely/not/a/refs/folder", configured: false })
       assert.deepStrictEqual(result.problems, [])
       assert.ok(result.comparison.startsWith("skipped"), result.comparison)
+      const drifted = yield* localSkills(yield* manifestOf(recordFor("a".repeat(40))), LOCAL.replace(REWRITE, "Edited."))
+      const [local] = yield* inspectAll(drifted, { root: "/definitely/not/a/refs/folder", configured: false })
+      assert.ok(local.problems.some((problem) => problem.includes("is not a line of SKILL.md")), local.problems.join("; "))
+    }))
+
+  it.effect("a configured refs folder without the clone fails instead of skipping", () =>
+    Effect.gen(function*() {
+      const skills = yield* localSkills(yield* manifestOf(recordFor("a".repeat(40))), LOCAL)
+      const [result] = yield* inspectAll(skills, { root: "/definitely/not/a/refs/folder", configured: true })
+      assert.ok(result.problems.some((problem) => problem.includes("UPSTREAM_REFS is set")), result.problems.join("; "))
+    }))
+
+  it.effect("a clone of a different repo fails", () =>
+    Effect.gen(function*() {
+      const upstream = yield* upstreamClone
+      yield* git(upstream.root, ["remote", "set-url", "origin", "https://github.com/someone/t3code.git"])
+      const skills = yield* localSkills(yield* manifestOf(recordFor(upstream.commit)), LOCAL)
+      const [result] = yield* inspectAll(skills, upstream.refs)
+      assert.ok(result.problems.some((problem) => problem.includes("not pingdotgg/t3code")), result.problems.join("; "))
     }))
 
   it.effect("the repo's own t3-workflows copy is valid, and matches a local clone when one is present", () =>
     Effect.gen(function*() {
       const paths = yield* Path.Path
-      const refDir = yield* resolveRefDir
-      const results = yield* inspectAll(paths.resolve(import.meta.dirname, "..", "skills"), refDir)
+      const refs = yield* resolveRefs
+      const results = yield* inspectAll(paths.resolve(import.meta.dirname, "..", "skills"), refs)
       const workflows = results.find((result) => result.skill.endsWith(paths.join("local", "t3-workflows")))
       assert.ok(workflows, "local/t3-workflows must carry an upstream.json")
       assert.deepStrictEqual(workflows.problems, [])

@@ -23,7 +23,7 @@ One merge of **Upstream**'s main branch into the **Fork**, landed through a pull
 _Avoid_: rebase, upstream pull, daily merge
 
 **Upstream provenance**:
-The `upstream.json` beside a copied file: the repo, path, and commit it was copied from, and the sync date. The source can be a repo other than **Upstream**, such as `pingdotgg/t3code`. A copy differs from its source only in the em-dash rewrites CLAUDE.md requires, which `rewrites` records line by line, and `npm run check-upstream-sync` checks that.
+The `upstream.json` beside a copied file: the repo, path, and commit it was copied from, and the sync date. The source can be a repo other than **Upstream**, such as `pingdotgg/t3code`. A copy differs from its source only in the em-dash rewrites CLAUDE.md requires, which `rewrites` records per upstream line (keyed by a fingerprint of that line), and `npm run check-upstream-sync` checks that.
 _Avoid_: source note, credits, attribution
 
 **Fork-local notes**:

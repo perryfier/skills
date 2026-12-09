@@ -1,14 +1,16 @@
 // Checks every local skill that records an upstream source in an `upstream.json`
 // beside its SKILL.md. Local checks always run: the record must be well formed,
-// SKILL.md must have no em dashes, and its `## Fork-local notes` heading must be
-// the last section. When a local clone of the upstream repo exists, the text
-// above that heading must match the pinned commit line by line (whitespace is
+// SKILL.md must have no em dashes, its `## Fork-local notes` heading must be
+// the last section, and every recorded em-dash rewrite must be a line of the
+// local copy. When a local clone of the upstream repo exists, the text above
+// that heading must match the pinned commit line by line (whitespace is
 // ignored). The only allowed differences are the em-dash rewrites recorded in
-// upstream.json, since this repo bans em dashes. Upstream commits after the pin
-// are warnings.
+// upstream.json, keyed by a fingerprint of the upstream line they replace, since
+// this repo bans em dashes. Upstream commits after the pin are warnings.
 //
-// Run: npm run check-upstream-sync. The clone defaults to ~/refs/t3code; set
-// T3CODE_REF to point elsewhere. Without a clone the comparison is skipped.
+// Run: npm run check-upstream-sync. The clone of `owner/name` is looked up at
+// <refs>/<name>, where <refs> is UPSTREAM_REFS or ~/refs. Without a clone the
+// comparison is reported as SKIP; with UPSTREAM_REFS set, a missing clone fails.
 import { NodeRuntime, NodeServices } from "@effect/platform-node"
 import { Config, Console, Effect, FileSystem, Option, Path, Result, Schema } from "effect"
 import { ChildProcess, ChildProcessSpawner } from "effect/process"
@@ -36,12 +38,24 @@ export const Provenance = Schema.Struct({
   path: Schema.String.check(Schema.isPattern(/^(?!\/)(?!.*\.\.)[A-Za-z0-9_./-]+\.md$/)),
   commit: Schema.String.check(Schema.isPattern(/^[0-9a-f]{40}$/)),
   syncedOn: Schema.String.check(Schema.isPattern(/^\d{4}-\d{2}-\d{2}$/)),
-  // Line number (as a string) of each upstream line with an em dash, mapped to its local rewrite.
-  rewrites: Schema.Record(Schema.String, Schema.String)
+  // Fingerprint of each upstream line with an em dash, mapped to its local rewrite.
+  rewrites: Schema.Record(Schema.String.check(Schema.isPattern(/^[0-9a-f]{8}$/)), Schema.String)
 })
 
 // Whitespace-insensitive form of a line, so table padding and indentation do not count as drift.
 const normalize = (line) => line.replace(/\s+/g, " ").replace(/-{3,}/g, "---").trim()
+
+// FNV-1a over the normalized line: a stable 8-hex-digit key for an upstream line, so a
+// rewrite follows its line when upstream inserts text above it, and an upstream edit to
+// the line changes the key and fails the check.
+export const fingerprint = (line) => {
+  let hash = 0x811c9dc5
+  for (const char of normalize(line)) {
+    hash ^= char.codePointAt(0)
+    hash = Math.imul(hash, 0x01000193) >>> 0
+  }
+  return hash.toString(16).padStart(8, "0")
+}
 
 const trimTrailingBlank = (lines) => {
   let end = lines.length
@@ -73,11 +87,24 @@ export const localProblems = (text) => {
   return problems
 }
 
+// Rewrites that cannot be right whatever upstream says: each must be free of em dashes
+// and must be a line of the local body. Runs without an upstream clone.
+export const rewriteProblems = (localBody, rewrites) => {
+  const problems = []
+  const lines = new Set(localBody.map(normalize))
+  for (const [key, text] of Object.entries(rewrites)) {
+    if (text.includes(EM_DASH)) problems.push(`the rewrite under "${key}" still has an em dash`)
+    if (!lines.has(normalize(text))) problems.push(`the rewrite under "${key}" is not a line of SKILL.md above "${FORK_HEADING}"`)
+  }
+  return problems
+}
+
 // Lines of the local body that differ from upstream. A line with no em dash upstream
-// must match it. A line with one must match the rewrite recorded for it in upstream.json,
-// so an edit to a rewritten line is still caught.
+// must match it. A line with one must match the rewrite recorded under its fingerprint,
+// so an edit to a rewritten line, or to the upstream line it replaces, is caught.
 export const bodyDifferences = (local, upstream, rewrites) => {
   const problems = []
+  const used = new Set()
   if (local.length !== upstream.length) {
     problems.push(`body has ${local.length} lines, upstream has ${upstream.length}`)
   }
@@ -88,30 +115,34 @@ export const bodyDifferences = (local, upstream, rewrites) => {
       if (normalize(local[index]) !== normalize(upstream[index])) problems.push(`line ${line} differs from upstream`)
       continue
     }
-    const recorded = rewrites[String(line)]
+    const key = fingerprint(upstream[index])
+    used.add(key)
+    const recorded = Object.hasOwn(rewrites, key) ? rewrites[key] : undefined
     if (recorded === undefined) {
-      problems.push(`line ${line} has an em dash upstream; record its rewrite in upstream.json`)
+      problems.push(`line ${line} has an em dash upstream; record its rewrite in upstream.json under "${key}"`)
     } else if (normalize(local[index]) !== normalize(recorded)) {
       problems.push(`line ${line} differs from its recorded em-dash rewrite`)
     }
   }
-  for (const [key, text] of Object.entries(rewrites)) {
-    if (!(upstream[Number(key) - 1] ?? "").includes(EM_DASH)) {
-      problems.push(`upstream.json rewrites line ${key}, which has no em dash upstream`)
-    }
-    if (text.includes(EM_DASH)) problems.push(`the rewrite for line ${key} still has an em dash`)
+  for (const key of Object.keys(rewrites)) {
+    if (!used.has(key)) problems.push(`upstream.json rewrite "${key}" matches no em-dash line upstream; remove it`)
   }
   return problems
 }
 
-// Resolves the upstream clone: T3CODE_REF, else ~/refs/t3code. Undefined when neither is known.
-export const resolveRefDir = Effect.gen(function*() {
+// Resolves where upstream clones live: UPSTREAM_REFS (configured: a missing clone fails),
+// else ~/refs (a missing clone is skipped). The clone of `owner/name` is <root>/<name>.
+export const resolveRefs = Effect.gen(function*() {
   const paths = yield* Path.Path
-  const configured = yield* Config.option(Config.String("T3CODE_REF"))
-  if (Option.isSome(configured)) return configured.value
+  const configured = yield* Config.option(Config.String("UPSTREAM_REFS"))
+  if (Option.isSome(configured)) return { root: configured.value, configured: true }
   const home = yield* Config.option(Config.String("HOME"))
-  return Option.isSome(home) ? paths.join(home.value, "refs", "t3code") : undefined
+  return { root: Option.isSome(home) ? paths.join(home.value, "refs") : undefined, configured: false }
 })
+
+const sameRepo = (url, repo) =>
+  url.trim().replace(/\.git$/, "").replace(/\/+$/, "").toLowerCase().endsWith(`/${repo.toLowerCase()}`) ||
+  url.trim().replace(/\.git$/, "").toLowerCase().endsWith(`:${repo.toLowerCase()}`)
 
 const git = Effect.fn("git")(function*(cwd, args) {
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner
@@ -124,6 +155,13 @@ const git = Effect.fn("git")(function*(cwd, args) {
 const compareWithRef = Effect.fn("compareWithRef")(function*(refDir, record, skillText) {
   const problems = []
   const warnings = []
+  const origin = yield* Effect.result(git(refDir, ["remote", "get-url", "origin"]))
+  if (Result.isFailure(origin)) {
+    warnings.push(`${refDir} has no origin remote, so it is not confirmed to be ${record.repo}`)
+  } else if (!sameRepo(origin.success, record.repo)) {
+    problems.push(`${refDir} is a clone of ${origin.success.trim()}, not ${record.repo}`)
+    return { problems, warnings, comparison: "failed: wrong clone" }
+  }
   const known = yield* Effect.result(git(refDir, ["cat-file", "-t", record.commit]))
   if (Result.isFailure(known) || known.success.trim() !== "commit") {
     problems.push(`pinned commit ${record.commit} is not in ${refDir}; fetch that clone or correct ${MANIFEST}`)
@@ -136,14 +174,16 @@ const compareWithRef = Effect.fn("compareWithRef")(function*(refDir, record, ski
   }
   problems.push(...bodyDifferences(bodyOf(skillText), trimTrailingBlank(upstream.success.split("\n")), record.rewrites))
   const later = yield* Effect.result(git(refDir, ["rev-list", "--count", `${record.commit}..HEAD`, "--", record.path]))
-  if (Result.isSuccess(later) && Number(later.success.trim()) > 0) {
+  if (Result.isFailure(later)) {
+    warnings.push(`could not check ${refDir} for upstream commits after ${record.commit.slice(0, 10)}`)
+  } else if (Number(later.success.trim()) > 0) {
     warnings.push(`upstream changed ${record.path} ${later.success.trim()} time(s) after ${record.commit.slice(0, 10)}; review and re-sync`)
   }
   return { problems, warnings, comparison: `compared with ${record.repo} at ${record.commit.slice(0, 10)}` }
 })
 
 // Inspects one skill directory. Never fails on bad content: problems come back as data.
-export const inspectSkill = Effect.fn("inspectSkill")(function*(skillDir, refDir) {
+export const inspectSkill = Effect.fn("inspectSkill")(function*(skillDir, refs) {
   const fs = yield* FileSystem.FileSystem
   const paths = yield* Path.Path
   const manifest = yield* fs.readFileString(paths.join(skillDir, MANIFEST))
@@ -156,15 +196,20 @@ export const inspectSkill = Effect.fn("inspectSkill")(function*(skillDir, refDir
     problems.push(`${MANIFEST} is not a valid provenance record: ${decoded.failure.message}`)
     return { skill: skillDir, problems, warnings, comparison: "not run: invalid record" }
   }
+  const record = decoded.success
+  problems.push(...rewriteProblems(bodyOf(skillText), record.rewrites))
+  const refDir = refs.root === undefined ? undefined : paths.join(refs.root, record.repo.split("/")[1])
   if (refDir === undefined || !(yield* fs.exists(refDir))) {
-    return { skill: skillDir, problems, warnings, comparison: `skipped: no t3code clone at ${refDir ?? "(no path)"}` }
+    const where = refDir ?? "(no refs folder)"
+    if (refs.configured) problems.push(`UPSTREAM_REFS is set but there is no clone of ${record.repo} at ${where}`)
+    return { skill: skillDir, problems, warnings, comparison: `skipped: no clone of ${record.repo} at ${where}` }
   }
-  const compared = yield* compareWithRef(refDir, decoded.success, skillText)
+  const compared = yield* compareWithRef(refDir, record, skillText)
   return { skill: skillDir, ...compared, problems: [...problems, ...compared.problems] }
 })
 
 // Finds every upstream.json under skills/ and inspects its directory.
-export const inspectAll = Effect.fn("inspectAll")(function*(skillsDir, refDir) {
+export const inspectAll = Effect.fn("inspectAll")(function*(skillsDir, refs) {
   const fs = yield* FileSystem.FileSystem
   const paths = yield* Path.Path
   const entries = yield* fs.readDirectory(skillsDir, { recursive: true })
@@ -172,18 +217,19 @@ export const inspectAll = Effect.fn("inspectAll")(function*(skillsDir, refDir) {
     .filter((entry) => paths.basename(entry) === MANIFEST)
     .map((entry) => paths.dirname(paths.join(skillsDir, entry)))
     .sort()
-  return yield* Effect.forEach(dirs, (dir) => inspectSkill(dir, refDir))
+  return yield* Effect.forEach(dirs, (dir) => inspectSkill(dir, refs))
 })
 
 const program = Effect.gen(function*() {
   const paths = yield* Path.Path
   const root = paths.resolve(import.meta.dirname, "..")
-  const refDir = yield* resolveRefDir
-  const results = yield* inspectAll(paths.join(root, "skills"), refDir)
+  const refs = yield* resolveRefs
+  const results = yield* inspectAll(paths.join(root, "skills"), refs)
   for (const result of results) {
     const name = paths.relative(root, result.skill)
     const failed = result.problems.length > 0
-    const status = failed ? "FAIL" : result.warnings.length > 0 ? "WARN" : "PASS"
+    const skipped = result.comparison.startsWith("skipped")
+    const status = failed ? "FAIL" : result.warnings.length > 0 ? "WARN" : skipped ? "SKIP" : "PASS"
     yield* Console.log(`${status}  ${name}  (${result.comparison})`)
     for (const problem of result.problems) yield* Console.log(`      - ${problem}`)
     for (const warning of result.warnings) yield* Console.log(`      ! ${warning}`)

@@ -16,7 +16,7 @@
     "check-plugin-validate": "node scripts/check-plugin-validate.mjs",
     "check-skills": "node scripts/check-skills.mjs",
     "check-upstream-sync": "node scripts/check-upstream-sync.mjs",
-    "test": "node --test scripts/*.test.mjs scripts/distribute/*.test.mjs skills/local/t3-harness-setup/scripts/*.test.mjs && vitest run scripts/check-upstream-sync.spec.mjs"
+    "test": "node --test scripts/*.test.mjs scripts/distribute/*.test.mjs skills/local/t3-harness-setup/scripts/*.test.mjs && vitest run .spec.mjs"
   },
   "devDependencies": {
     "@changesets/changelog-github": "^0.7.0",
