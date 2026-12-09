@@ -43,6 +43,7 @@ const FAKE_T3_OUTPUT = {
   "environment --help": "SUBCOMMANDS\n  list\n  link\n  unlink\n",
   "auth pairing --help": "SUBCOMMANDS\n  create\n  list\n  revoke\n",
   "auth session --help": "SUBCOMMANDS\n  issue\n  list\n  revoke\n",
+  "auth --help": "SUBCOMMANDS\n  pairing\n  session\n  connect-device\n",
 };
 
 function fakeExec(command, args) {

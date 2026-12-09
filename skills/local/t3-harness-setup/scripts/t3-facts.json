@@ -216,6 +216,20 @@
         "date": "2026-12-09"
       }
     },
+    "t3.auth.cli.subcommands": {
+      "description": "Subcommands under `t3 auth` are exactly these. None signs a provider in, so Antigravity sign-in goes over the WebSocket protocol (`t3.ws.providerAuth.methods`). A new subcommand is drift: check whether it is a supported provider sign-in path before changing ag-auth.mjs.",
+      "value": ["pairing", "session", "connect-device"],
+      "probe": {
+        "type": "cli-subcommands",
+        "args": ["auth", "--help"],
+        "mode": "exact"
+      },
+      "verifiedOn": {
+        "version": "0.1.16-nightly.20261209.5967",
+        "date": "2026-12-09",
+        "source": "`t3 auth --help` on the installed build; no provider sign-in in `t3 --help`, and no provider-auth tool in apps/server/src/mcp (T3 source 3044b8ba5b)"
+      }
+    },
     "t3.runtime.serviceState.keys": {
       "description": "Keys read from `<T3_HOME>/runtime/service-state.json`.",
       "value": ["activeVersion"],
@@ -314,6 +328,97 @@
       "verifiedOn": {
         "version": "0.1.16-nightly.20261208.5941",
         "date": "2026-12-08"
+      }
+    },
+    "t3.auth.websocketTicket": {
+      "description": "`POST /api/auth/websocket-ticket` with `Authorization: Bearer <session token>` returns JSON with a non-empty `ticket` string and an `expiresAt` timestamp. Without a valid bearer token it returns 401. The helper spends the ticket once, to open the sign-in WebSocket.",
+      "value": {
+        "method": "POST",
+        "path": "/api/auth/websocket-ticket",
+        "auth": "bearer",
+        "responseFields": ["ticket", "expiresAt"],
+        "unauthenticatedStatus": 401
+      },
+      "probe": "agent",
+      "verifiedOn": {
+        "version": "0.1.16-nightly.20261209.5967",
+        "date": "2026-12-09",
+        "source": "T3 source 3044b8ba5b: packages/contracts/src/environmentHttp.ts and packages/contracts/src/auth.ts (AuthWebSocketTicketResult); local server on 127.0.0.1:3773 returned 401 to an unauthenticated POST"
+      }
+    },
+    "t3.ws.orchestrationProtocol": {
+      "description": "The `/ws` upgrade takes `wsTicket` and `orchestrationProtocol` query parameters. The server refuses any other protocol value with HTTP 426 `orchestration_protocol_incompatible`, so the value must equal the server's orchestration protocol version.",
+      "value": {
+        "path": "/ws",
+        "ticketParam": "wsTicket",
+        "protocolParam": "orchestrationProtocol",
+        "protocolVersion": 2
+      },
+      "probe": "agent",
+      "verifiedOn": {
+        "version": "0.1.16-nightly.20261209.5967",
+        "date": "2026-12-09",
+        "source": "T3 source 3044b8ba5b: packages/contracts/src/environment.ts (ORCHESTRATION_PROTOCOL_VERSION = 2) and apps/server/src/ws.ts (upgrade handler)"
+      }
+    },
+    "t3.ws.rpc.frames": {
+      "description": "Frames on the sign-in socket. The client sends `Request` and `Ack` (and `Ping`, which ag-auth never sends). The server answers with `Chunk` and `Exit`, sends `Pong` as an unsolicited idle heartbeat, and sends `Defect` or `ClientProtocolError` on faults. A `Chunk` carries `requestId` and `values`. An `Exit` carries `requestId` and `exit`, tagged `Success` or `Failure`.",
+      "value": {
+        "clientSends": ["Request", "Ack", "Ping"],
+        "serverSends": ["Chunk", "Exit", "Pong"],
+        "serverFaults": ["Defect", "ClientProtocolError"],
+        "exitTags": ["Success", "Failure"]
+      },
+      "probe": "agent",
+      "verifiedOn": {
+        "version": "0.1.16-nightly.20261209.5967",
+        "date": "2026-12-09",
+        "source": "T3 source 3044b8ba5b: packages/client-runtime/src/rpc/session.ts (frame handling), packages/client-runtime/src/rpc/session.test.ts (Chunk and Exit fixtures), apps/server/src/socketHeartbeat.ts (Pong heartbeat)"
+      }
+    },
+    "t3.ws.providerAuth.methods": {
+      "description": "Sign-in RPC methods on the WebSocket. `provider.auth.start` and `provider.auth.subscribe` take `{instanceId}`. `provider.auth.respond` takes `{instanceId, flowId, interactionId, response}`, where `response` is `{type: \"credentials\", values}`.",
+      "value": {
+        "start": "provider.auth.start",
+        "subscribe": "provider.auth.subscribe",
+        "respond": "provider.auth.respond",
+        "startPayload": ["instanceId"],
+        "respondPayload": ["instanceId", "flowId", "interactionId", "response"],
+        "credentialsType": "credentials"
+      },
+      "probe": "agent",
+      "verifiedOn": {
+        "version": "0.1.16-nightly.20261209.5967",
+        "date": "2026-12-09",
+        "source": "T3 source 3044b8ba5b: packages/contracts/src/rpc.ts (WS_METHODS) and packages/contracts/src/providerSetup.ts (ProviderAuthStartInput, ProviderAuthRespondInput)"
+      }
+    },
+    "t3.ws.providerAuth.states": {
+      "description": "`ProviderAuthState` values that `provider.auth.subscribe` streams, one per instance. ag-auth reads `instanceId`, `phase`, `flowId`, `authorizationUrl`, `expiresAt`, and `interaction.id`. A `waiting` state must carry a `flowId` and an http(s) `authorizationUrl`. A `succeeded`, `failed`, or `cancelled` state ends the flow.",
+      "value": {
+        "phases": ["idle", "starting", "waiting", "verifying", "succeeded", "failed", "cancelled"],
+        "terminalPhases": ["succeeded", "failed", "cancelled"],
+        "waitingRequires": ["flowId", "authorizationUrl"],
+        "readFields": ["instanceId", "phase", "flowId", "authorizationUrl", "expiresAt", "interaction"]
+      },
+      "probe": "agent",
+      "verifiedOn": {
+        "version": "0.1.16-nightly.20261209.5967",
+        "date": "2026-12-09",
+        "source": "T3 source 3044b8ba5b: packages/contracts/src/providerSetup.ts (ProviderAuthState, ProviderAuthInteraction)"
+      }
+    },
+    "t3.ws.providerAuth.antigravity.codeField": {
+      "description": "Antigravity sign-in takes the pasted code in the `code` credentials field, so `provider.auth.respond` sends `response.values.code`.",
+      "value": {
+        "provider": "antigravity",
+        "field": "code"
+      },
+      "probe": "agent",
+      "verifiedOn": {
+        "version": "0.1.16-nightly.20261209.5967",
+        "date": "2026-12-09",
+        "source": "T3 source 3044b8ba5b: apps/server/src/provider/AntigravityAuth.ts (LOGIN_CODE_FIELD)"
       }
     }
   }

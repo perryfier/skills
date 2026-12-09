@@ -82,6 +82,7 @@ const HELP_FIXTURES = {
   "environment --help": "SUBCOMMANDS\n  list    List.\n  link    Link.\n  unlink  Unlink.\n",
   "auth pairing --help": "SUBCOMMANDS\n  create  Create.\n  list    List.\n  revoke  Revoke.\n",
   "auth session --help": "SUBCOMMANDS\n  issue   Issue.\n  list    List.\n  revoke  Revoke.\n",
+  "auth --help": "SUBCOMMANDS\n  pairing         Pairing.\n  session         Sessions.\n  connect-device  Devices.\n",
 };
 
 test("t3-facts.json entries carry values, valid probes, and verifiedOn metadata", () => {
@@ -136,7 +137,7 @@ test("probeT3Facts passes all real facts on a matching fixture, skips agent prob
 
   const report = await probeT3Facts({ home: f.home, env: { PATH: path.join(f.home, ".local/bin") }, exec });
   assert.deepEqual(report.drifted, []);
-  assert.equal(report.checked.length, 18);
+  assert.equal(report.checked.length, 19);
   assert.ok(report.agentOnly.includes("t3.mcp.threadSend.modes"));
   assert.ok(report.agentOnly.includes("t3.adapter.claude.skillExpansion"));
   // Two facts share "--help" and two share "workflow list --help"; each should run once.
