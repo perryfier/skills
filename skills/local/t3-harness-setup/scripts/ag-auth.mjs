@@ -5,7 +5,7 @@
 // records (the fact name appears in every drift message). A mismatch fails at once with a
 // drift diagnostic instead of waiting out the flow timeout. Diagnostics never include the
 // bearer token, the WebSocket ticket, the sign-in code, or the authorization URL.
-import { chmodSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, readFileSync, realpathSync, unlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -110,7 +110,7 @@ export function parseTicketBody(text) {
 export async function requestTicket({ base = DEFAULT_BASE, token, fetchImpl = globalThis.fetch }) {
   let response;
   try {
-    response = await fetchImpl(`${base}${PROTOCOL.ticketPath}`, {
+    response = await fetchImpl(`${base.replace(/\/+$/, "")}${PROTOCOL.ticketPath}`, {
       method: "POST",
       headers: { Authorization: `Bearer ${token}` },
     });
@@ -189,6 +189,9 @@ function runFlowSocket({ url, createSocket, timeoutMs, label, instanceId, subscr
       socket.send(JSON.stringify({ _tag: "Ack", requestId: frame.requestId }));
       for (const value of frame.values) {
         if (!isPlainObject(value)) throw drift("a Chunk value is not an object", FACT.states);
+        if (typeof value.instanceId !== "string" || !value.instanceId) {
+          throw drift("a provider.auth state has no instanceId", FACT.states);
+        }
         if (value.instanceId !== instanceId) continue;
         const outcome = onValue(value, seen);
         if (outcome) return outcome;
@@ -266,7 +269,7 @@ function runFlowSocket({ url, createSocket, timeoutMs, label, instanceId, subscr
     socket.onerror = () =>
       finish(
         new AgAuthError(
-          `T3 WebSocket failed before the ${label} finished; the upgrade may have been refused (expired ticket, or T3 not on orchestration protocol ${PROTOCOL.protocolVersion})`,
+          `T3 WebSocket failed before the ${label} finished; the upgrade may have been refused (expired ticket, or T3 not on orchestration protocol ${PROTOCOL.protocolVersion}: re-verify ${FACT.orchestration} in t3-facts.json)`,
         ),
       );
 
@@ -308,6 +311,10 @@ export function startFlow({ base = DEFAULT_BASE, ticket, instanceId, createSocke
     ],
     onValue(value, seen) {
       const phase = knownPhase(value, seen);
+      // subscribe can replay the previous flow's terminal state before start moves the
+      // instance on, so a terminal phase only counts once this flow has been seen running.
+      if (!PROTOCOL.terminalPhases.includes(phase) && phase !== "idle") seen.flowActive = true;
+      if (PROTOCOL.terminalPhases.includes(phase) && !seen.flowActive) return undefined;
       if (phase === "waiting") {
         const { flowId, authorizationUrl, interaction } = value;
         if (typeof flowId !== "string" || !flowId) {
@@ -469,6 +476,17 @@ export async function runCli(argv, {
   }
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+export function isMainModule(argv1, moduleUrl = import.meta.url) {
+  if (!argv1) return false;
+  // Node resolves symlinks in import.meta.url but not in argv[1], and link-skills.sh installs
+  // this skill through a symlink, so compare real paths.
+  try {
+    return realpathSync(path.resolve(argv1)) === realpathSync(fileURLToPath(moduleUrl));
+  } catch {
+    return false;
+  }
+}
+
+if (isMainModule(process.argv[1])) {
   process.exitCode = await runCli(process.argv.slice(2));
 }

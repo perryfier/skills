@@ -61,4 +61,4 @@ node scripts/ag-auth.mjs respond "$TOKEN_FILE" "<instanceId>" "$FLOW_FILE" "$SEC
 
 If sign-in does not complete, start a fresh flow and request a new code. Never reuse an expired flow.
 
-If the helper reports `protocol drift`, T3 Code's private sign-in contract has changed. Run `node scripts/t3-facts.mjs` to see which `t3.ws.*` or `t3.auth.*` fact drifted, re-verify it against the installed build, and update the helper and `scripts/t3-facts.json` together. Do not retry the same command, and do not patch the helper by guessing at the new shape.
+If the helper reports `protocol drift`, T3 Code's private sign-in contract has changed. The message names the fact to re-verify (a `t3.ws.*` or `t3.auth.*` entry in `scripts/t3-facts.json`); those are agent-only facts, so `node scripts/t3-facts.mjs` skips them and only checks `t3.auth.cli.subcommands` live. Re-verify the named fact against the installed build, and update the helper and `scripts/t3-facts.json` together. Do not retry the same command, and do not patch the helper by guessing at the new shape.

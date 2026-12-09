@@ -2,10 +2,14 @@ import assert from "node:assert/strict";
 import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { symlinkSync } from "node:fs";
 import { afterEach, test } from "node:test";
+import { fileURLToPath } from "node:url";
 import {
   AgAuthError,
   PROTOCOL,
+  isMainModule,
   ProtocolDriftError,
   parseTicketBody,
   readFlow,
@@ -468,7 +472,7 @@ test("startFlow explains failed, cancelled, and already-succeeded flows instead 
     const harness = socketHarness();
     const pending = startOn(harness, { timeoutMs: 5000 });
     harness.sockets[0].open();
-    harness.sockets[0].emit(chunk("3", [providerState({ phase })]));
+    harness.sockets[0].emit(chunk("3", [providerState({ phase: "starting" }), providerState({ phase })]));
     await assert.rejects(pending, (error) => {
       assert.ok(error instanceof AgAuthError);
       assert.equal(error instanceof ProtocolDriftError, false);
@@ -899,4 +903,47 @@ test("no failure path prints the token, the ticket, the code, or the authorizati
     assert.match(harness.err[0], /^T3 provider authentication failed: /, scenario.label);
     assertNoSecrets([...harness.out, ...harness.err].join("\n"));
   }
+});
+
+test("startFlow ignores a terminal state replayed from the previous flow before this flow starts", async () => {
+  for (const phase of PROTOCOL.terminalPhases) {
+    const harness = socketHarness();
+    const pending = startOn(harness, { timeoutMs: 5000 });
+    harness.sockets[0].open();
+    harness.sockets[0].emit(chunk("3", [providerState({ phase })]));
+    harness.sockets[0].emit(chunk("3", [providerState({ phase: "starting" }), waitingState()]));
+    const flow = await pending;
+    assert.equal(flow.flowId, FLOW_ID);
+  }
+});
+
+test("startFlow reports drift at once for a state without an instanceId instead of waiting out the timeout", async () => {
+  for (const instanceId of [undefined, "", 7]) {
+    const harness = socketHarness();
+    const pending = startOn(harness, { timeoutMs: 5000 });
+    harness.sockets[0].open();
+    harness.sockets[0].emit(chunk("3", [providerState({ instanceId })]));
+    await assert.rejects(pending, (error) => {
+      assert.ok(error instanceof ProtocolDriftError);
+      assert.match(error.message, /no instanceId/);
+      return true;
+    });
+  }
+});
+
+test("requestTicket ignores a trailing slash on the T3 URL", async () => {
+  const fetchImpl = fakeFetch(response(200, TICKET_BODY));
+  await requestTicket({ base: `${BASE}//`, token: TOKEN, fetchImpl });
+  assert.equal(fetchImpl.calls[0].url, `${BASE}${PROTOCOL.ticketPath}`);
+});
+
+test("the CLI runs when invoked through a symlinked skill directory, as link-skills.sh installs it", () => {
+  const scriptsDir = path.dirname(fileURLToPath(import.meta.url));
+  const link = path.join(tempDir(), "linked-scripts");
+  symlinkSync(scriptsDir, link, "dir");
+  const linkedScript = path.join(link, "ag-auth.mjs");
+  assert.equal(isMainModule(linkedScript, new URL(`file://${path.join(scriptsDir, "ag-auth.mjs")}`).href), true);
+  assert.equal(isMainModule(undefined), false);
+  const result = spawnSync(process.execPath, [linkedScript], { encoding: "utf8" });
+  assert.equal(result.status, 2, `expected the usage exit code, got ${result.status}: ${result.stderr}`);
 });
