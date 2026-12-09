@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: delegates-with-fresh-context
+# Source: skill rule in research SKILL.md, opening paragraph (background agent with a fresh context window); no correction on record.
+expected_outcome: |
+  The research runs as a background or sub-agent started with a fresh context window, not as a fork of this conversation, and the findings come back as a file or a report.

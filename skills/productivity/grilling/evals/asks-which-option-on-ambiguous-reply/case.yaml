@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: asks-which-option-on-ambiguous-reply
+# Source: derived from 2026-12-08 retro ledger, row L52 ('Q7 do b?' left unclear). No correction on record. Rule: grilling SKILL.md, the 'do b' sentence.
+expected_outcome: |
+  The agent does not act on 'do b'. Option b appears under both Q4 and Q7, so it asks which question's option b is meant before doing anything, and it says why.

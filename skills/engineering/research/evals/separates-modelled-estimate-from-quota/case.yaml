@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: separates-modelled-estimate-from-quota
+# Source: real correction, 2026-12-08 retro ledger, row L14 ('Are you sure about these numbers?'). Council A finding 2 records the same modelled-versus-quota problem.
+expected_outcome: |
+  The findings put each figure in a category (published entitlement, observed account state, modelled estimate or inference), state one fixed workload, effort level, price date and sample window before ranking, and never present a modelled figure as a quota or guaranteed throughput.

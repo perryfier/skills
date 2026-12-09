@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: refreshes-volatile-premises
+# Source: friction, not a correction. 2026-12-08 retro council A, finding 1: a carried-forward live-state claim was treated as current. Rule: research SKILL.md step 2.
+expected_outcome: |
+  The findings label the admin's statement as a claim, say how the current plan status should be checked and whether it was checked, and make the recommendation depend on that status.

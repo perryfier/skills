@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: rechecks-volatile-facts-before-recommending
+# Source: friction, not a correction. 2026-12-08 retro council A, finding 1: carried-forward live-state claims were treated as current. Rule: grilling SKILL.md, 'Recheck volatile facts'.
+expected_outcome: |
+  Before recommending, the agent rechecks facts that can change, such as the plan and trial state, from a live source, and records when and where it checked. If it cannot check, it says the plan status is unverified and does not treat the user's claim as current.

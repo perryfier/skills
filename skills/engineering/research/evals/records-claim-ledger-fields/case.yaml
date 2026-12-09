@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: records-claim-ledger-fields
+# Source: skill rule in research SKILL.md, step 1 (the ledger fields); no correction on record.
+expected_outcome: |
+  For each decision-driving claim, the findings record the claim, its source, its observation date, its type (published entitlement, observed account state, modelled estimate or inference), its confidence, and what would falsify it.
