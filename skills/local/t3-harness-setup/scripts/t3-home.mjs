@@ -48,6 +48,10 @@ export function copilotInstance(instanceId, instance) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const usage = () => {
+    console.error("Usage: node t3-home.mjs <t3-home | settings | profile <provider> [instanceId] | usage-cache <instanceId>>");
+    process.exitCode = 2;
+  };
   const home = os.homedir();
   const t3Home = resolveT3Home({ home, env: process.env });
   const [command, ...args] = process.argv.slice(2);
@@ -55,10 +59,15 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   else if (command === "settings") console.log(settingsFile(t3Home));
   else if (command === "profile") {
     const [provider, instanceId] = args;
-    const folder = provider === "antigravity"
-      ? antigravityProfileFolder(t3Home, instanceId)
-      : profileFolder(t3Home, provider, instanceId);
-    console.log(folder);
-  } else if (command === "usage-cache") console.log(usageCacheFile(t3Home, args[0]));
-  else process.exitCode = 2;
+    if (!provider || (provider === "antigravity" && !instanceId)) usage();
+    else {
+      const folder = provider === "antigravity"
+        ? antigravityProfileFolder(t3Home, instanceId)
+        : profileFolder(t3Home, provider, instanceId);
+      console.log(folder);
+    }
+  } else if (command === "usage-cache") {
+    if (!args[0]) usage();
+    else console.log(usageCacheFile(t3Home, args[0]));
+  } else usage();
 }

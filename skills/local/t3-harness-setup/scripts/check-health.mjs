@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { piLive } from "./check-usage.mjs";
+import { probeT3Facts } from "./t3-facts.mjs";
 import { antigravityProfileFolder, profileFolder, readProviderInstances, resolveT3Home } from "./t3-home.mjs";
 
 const parseJson = (file) => {
@@ -306,9 +307,25 @@ export async function checkOpenRouterFreeDaily(home, fetchImpl = fetch, now = ()
   return result("OpenRouter free daily", "pass", `${daily.remaining}/${daily.limit} free requests left today`, { window: daily });
 }
 
-export async function checkHealth({ home = os.homedir(), env = process.env, exec = run, fetchImpl = fetch } = {}) {
+export async function checkT3Facts({ home = os.homedir(), t3Home, env = process.env, exec, facts } = {}) {
+  const report = await probeT3Facts({ home, t3Home, env, exec, facts });
+  const details = { checked: report.checked.length, agentOnly: report.agentOnly, ...(report.drifted.length ? { drifted: report.drifted } : {}) };
+  if (report.drifted.length) {
+    return result("T3 facts", "fail", `T3 facts drifted: ${report.drifted.map((item) => item.name).join(", ")}`, details);
+  }
+  return result("T3 facts", "pass", `all ${report.checked.length} probed T3 facts match (${report.agentOnly.length} agent-only)`, details);
+}
+
+export async function checkHealth({ home = os.homedir(), env = process.env, exec, fetchImpl = fetch, facts } = {}) {
   const t3Home = resolveT3Home({ home, env });
-  const checks = [checkT3(home, t3Home, env, exec), checkOpenCode(home), checkPi(home, env), checkCredentialModes(home, t3Home), checkSafeguardsInstructions(home, env)];
+  const checks = [
+    checkT3(home, t3Home, env, exec ?? run),
+    checkOpenCode(home),
+    checkPi(home, env),
+    checkCredentialModes(home, t3Home),
+    checkSafeguardsInstructions(home, env),
+    await checkT3Facts({ home, t3Home, env, exec, facts }),
+  ];
   const freeDaily = await checkOpenRouterFreeDaily(home, fetchImpl);
   if (freeDaily) checks.push(freeDaily);
   return {

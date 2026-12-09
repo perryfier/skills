@@ -1,0 +1,320 @@
+{
+  "schemaVersion": 1,
+  "facts": {
+    "t3.cli.version": {
+      "description": "`t3 --version` prints a parseable semantic version.",
+      "value": {
+        "pattern": "\\bv?([0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?)"
+      },
+      "probe": {
+        "type": "cli-version",
+        "args": ["--version"]
+      },
+      "verifiedOn": {
+        "version": "0.1.16-nightly.20261208.5941",
+        "date": "2026-12-09"
+      }
+    },
+    "t3.cli.homeFlag": {
+      "description": "`t3 --help` exposes `--base-dir` mapped to `T3CODE_HOME` with runtime state under `userdata`.",
+      "value": ["--base-dir", "T3CODE_HOME", "userdata"],
+      "probe": {
+        "type": "cli-help-mentions",
+        "args": ["--help"]
+      },
+      "verifiedOn": {
+        "version": "0.1.16-nightly.20261208.5941",
+        "date": "2026-12-09"
+      }
+    },
+    "t3.cli.subcommands": {
+      "description": "Top-level `t3` subcommands referenced by skills.",
+      "value": ["auth", "environment", "project", "thread", "workflow"],
+      "probe": {
+        "type": "cli-subcommands",
+        "args": ["--help"]
+      },
+      "verifiedOn": {
+        "version": "0.1.16-nightly.20261208.5941",
+        "date": "2026-12-09"
+      }
+    },
+    "t3.workflow.cli.subcommands": {
+      "description": "Subcommands under `t3 workflow`.",
+      "value": [
+        "start",
+        "list",
+        "show",
+        "resume",
+        "cancel",
+        "signal",
+        "withdraw",
+        "questions",
+        "hooks",
+        "store"
+      ],
+      "probe": {
+        "type": "cli-subcommands",
+        "args": ["workflow", "--help"]
+      },
+      "verifiedOn": {
+        "version": "0.1.16-nightly.20261208.5941",
+        "date": "2026-12-09"
+      }
+    },
+    "t3.workflow.store.cli.subcommands": {
+      "description": "Subcommands under `t3 workflow store`.",
+      "value": ["list", "set", "delete"],
+      "probe": {
+        "type": "cli-subcommands",
+        "args": ["workflow", "store", "--help"]
+      },
+      "verifiedOn": {
+        "version": "0.1.16-nightly.20261208.5941",
+        "date": "2026-12-09"
+      }
+    },
+    "t3.workflow.start.cli.flags": {
+      "description": "Flags accepted by `t3 workflow start`.",
+      "value": ["--input", "--key", "--json"],
+      "probe": {
+        "type": "cli-flags",
+        "args": ["workflow", "start", "--help"]
+      },
+      "verifiedOn": {
+        "version": "0.1.16-nightly.20261208.5941",
+        "date": "2026-12-09"
+      }
+    },
+    "t3.workflow.list.cli.flags": {
+      "description": "Flags accepted by `t3 workflow list`.",
+      "value": ["--status", "--tag", "--subject", "--limit", "--before", "--json"],
+      "probe": {
+        "type": "cli-flags",
+        "args": ["workflow", "list", "--help"]
+      },
+      "verifiedOn": {
+        "version": "0.1.16-nightly.20261208.5941",
+        "date": "2026-12-09"
+      }
+    },
+    "t3.workflow.run.states": {
+      "description": "Valid workflow run states for `t3 workflow list --status`.",
+      "value": [
+        "running",
+        "waiting",
+        "paused",
+        "completed",
+        "stopped",
+        "skipped",
+        "cancelled"
+      ],
+      "probe": {
+        "type": "cli-flag-choices",
+        "args": ["workflow", "list", "--help"],
+        "flag": "--status",
+        "mode": "exact"
+      },
+      "verifiedOn": {
+        "version": "0.1.16-nightly.20261208.5941",
+        "date": "2026-12-09"
+      }
+    },
+    "t3.workflow.show.cli.flags": {
+      "description": "Flags accepted by `t3 workflow show`.",
+      "value": ["--json"],
+      "probe": {
+        "type": "cli-flags",
+        "args": ["workflow", "show", "--help"]
+      },
+      "verifiedOn": {
+        "version": "0.1.16-nightly.20261208.5941",
+        "date": "2026-12-09"
+      }
+    },
+    "t3.workflow.cancel.cli.flags": {
+      "description": "Flags accepted by `t3 workflow cancel`.",
+      "value": ["--reason", "--json"],
+      "probe": {
+        "type": "cli-flags",
+        "args": ["workflow", "cancel", "--help"]
+      },
+      "verifiedOn": {
+        "version": "0.1.16-nightly.20261208.5941",
+        "date": "2026-12-09"
+      }
+    },
+    "t3.workflow.signal.cli.flags": {
+      "description": "Flags accepted by `t3 workflow signal`.",
+      "value": ["--run", "--wait", "--workflow", "--channel", "--id"],
+      "probe": {
+        "type": "cli-flags",
+        "args": ["workflow", "signal", "--help"]
+      },
+      "verifiedOn": {
+        "version": "0.1.16-nightly.20261208.5941",
+        "date": "2026-12-09"
+      }
+    },
+    "t3.workflow.withdraw.cli.flags": {
+      "description": "Flags accepted by `t3 workflow withdraw`.",
+      "value": ["--run", "--wait", "--reason", "--json"],
+      "probe": {
+        "type": "cli-flags",
+        "args": ["workflow", "withdraw", "--help"]
+      },
+      "verifiedOn": {
+        "version": "0.1.16-nightly.20261208.5941",
+        "date": "2026-12-09"
+      }
+    },
+    "t3.workflow.questions.cli.flags": {
+      "description": "Flags accepted by `t3 workflow questions`.",
+      "value": ["--kind", "--json"],
+      "probe": {
+        "type": "cli-flags",
+        "args": ["workflow", "questions", "--help"]
+      },
+      "verifiedOn": {
+        "version": "0.1.16-nightly.20261208.5941",
+        "date": "2026-12-09"
+      }
+    },
+    "t3.environment.cli.subcommands": {
+      "description": "Subcommands under `t3 environment` used for linked environments.",
+      "value": ["list", "link", "unlink"],
+      "probe": {
+        "type": "cli-subcommands",
+        "args": ["environment", "--help"]
+      },
+      "verifiedOn": {
+        "version": "0.1.16-nightly.20261208.5941",
+        "date": "2026-12-09"
+      }
+    },
+    "t3.auth.pairing.cli.subcommands": {
+      "description": "Subcommands under `t3 auth pairing`.",
+      "value": ["create", "list", "revoke"],
+      "probe": {
+        "type": "cli-subcommands",
+        "args": ["auth", "pairing", "--help"]
+      },
+      "verifiedOn": {
+        "version": "0.1.16-nightly.20261208.5941",
+        "date": "2026-12-09"
+      }
+    },
+    "t3.auth.session.cli.subcommands": {
+      "description": "Subcommands under `t3 auth session`.",
+      "value": ["issue", "list", "revoke"],
+      "probe": {
+        "type": "cli-subcommands",
+        "args": ["auth", "session", "--help"]
+      },
+      "verifiedOn": {
+        "version": "0.1.16-nightly.20261208.5941",
+        "date": "2026-12-09"
+      }
+    },
+    "t3.runtime.serviceState.keys": {
+      "description": "Keys read from `<T3_HOME>/runtime/service-state.json`.",
+      "value": ["activeVersion"],
+      "probe": {
+        "type": "json-keys",
+        "scope": "t3Home",
+        "path": "runtime/service-state.json"
+      },
+      "verifiedOn": {
+        "version": "0.1.16-nightly.20261208.5941",
+        "date": "2026-12-09"
+      }
+    },
+    "t3.settings.keys": {
+      "description": "Top-level keys read from `<T3_HOME>/userdata/settings.json`.",
+      "value": ["providerInstances"],
+      "probe": {
+        "type": "json-keys",
+        "scope": "t3Home",
+        "path": "userdata/settings.json"
+      },
+      "verifiedOn": {
+        "version": "0.1.16-nightly.20261208.5941",
+        "date": "2026-12-09"
+      }
+    },
+    "t3.mcp.threadSend.modes": {
+      "description": "Send modes accepted by `t3_thread_send`.",
+      "value": {
+        "tool": "t3_thread_send",
+        "modes": ["auto", "queue", "steer", "restart"],
+        "defaultMode": "auto"
+      },
+      "probe": "agent",
+      "verifiedOn": {
+        "version": "0.1.16-nightly.20261208.5941",
+        "date": "2026-12-09"
+      }
+    },
+    "t3.mcp.threadSend.freshContext": {
+      "description": "Behavior of `freshContext` and `outputSchema` on `t3_thread_send`: neither steers, and `steer` or `restart` becomes `queue`.",
+      "value": {
+        "tool": "t3_thread_send",
+        "options": ["freshContext", "outputSchema"],
+        "neverSteers": true,
+        "downgradesToQueue": ["steer", "restart"]
+      },
+      "probe": "agent",
+      "verifiedOn": {
+        "version": "0.1.16-nightly.20261208.5941",
+        "date": "2026-12-09"
+      }
+    },
+    "t3.mcp.threadSend.notSendableError": {
+      "description": "Error code returned when `steer` or `restart` targets a thread with no running turn.",
+      "value": {
+        "tool": "t3_thread_send",
+        "modes": ["steer", "restart"],
+        "errorCode": "thread_not_sendable"
+      },
+      "probe": "agent",
+      "verifiedOn": {
+        "version": "0.1.16-nightly.20261208.5941",
+        "date": "2026-12-08"
+      }
+    },
+    "t3.mcp.threadStateTools": {
+      "description": "MCP tools used to inspect thread state, pending user questions, and queued messages.",
+      "value": {
+        "read": "t3_thread_read",
+        "pendingRequest": {
+          "tool": "t3_pending_request",
+          "actions": ["list", "read", "respond"]
+        },
+        "queue": {
+          "tool": "t3_queue",
+          "actions": ["list", "read", "edit", "cancel", "reorder", "promote_to_steer"]
+        }
+      },
+      "probe": "agent",
+      "verifiedOn": {
+        "version": "0.1.16-nightly.20261208.5941",
+        "date": "2026-12-09"
+      }
+    },
+    "t3.adapter.claude.skillExpansion": {
+      "description": "Claude expands a skill only when `/name` starts the last text block; `t3_thread_send` preserves that position, whereas `delegate_task` prepends a prefix.",
+      "value": {
+        "provider": "claude",
+        "syntax": "/name",
+        "requiresStartOfLastTextBlock": true,
+        "worksVia": ["t3_thread_send"],
+        "failsVia": ["delegate_task"]
+      },
+      "probe": "agent",
+      "verifiedOn": {
+        "version": "0.1.16-nightly.20261208.5941",
+        "date": "2026-12-08"
+      }
+    }
+  }
+}
