@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 import { execFileSync } from "node:child_process";
-import { createHash } from "node:crypto";
 import { accessSync, constants, existsSync, readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { piLive } from "./check-usage.mjs";
+import { antigravityProfileFolder, profileFolder, readProviderInstances, resolveT3Home } from "./t3-home.mjs";
 
 const parseJson = (file) => {
   try { return JSON.parse(readFileSync(file, "utf8")); } catch { return undefined; }
@@ -24,7 +24,7 @@ function run(command, args, options = {}) {
   return execFileSync(command, args, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 10000, ...options }).trim();
 }
 
-function checkT3(home, env, exec) {
+function checkT3(home, t3Home, env, exec) {
   const found = findCommand("t3", env);
   const expected = path.join(home, ".local/bin/t3");
   if (!found) return result("t3 command and version", "fail", "t3 is not on PATH");
@@ -34,7 +34,7 @@ function checkT3(home, env, exec) {
   try { expectedResolved = realpathSync(expected); } catch { expectedResolved = path.resolve(expected); }
   if (resolved !== expectedResolved) return result("t3 command and version", "fail", "t3 does not resolve to ~/.local/bin/t3");
 
-  const stateFile = path.join(home, ".t3/runtime/service-state.json");
+  const stateFile = path.join(t3Home, "runtime/service-state.json");
   const state = parseJson(stateFile);
   if (!state || typeof state.activeVersion !== "string") return result("t3 command and version", "fail", "T3 runtime activeVersion is unavailable");
   let version;
@@ -178,7 +178,7 @@ function checkPi(home, env) {
   return result("Pi enabledModels", "pass", `all ${patterns.length} patterns match known Pi models`);
 }
 
-function checkCredentialModes(home) {
+function checkCredentialModes(home, t3Home) {
   const paths = new Set([
     path.join(home, ".local/share/opencode/auth.json"),
     path.join(home, "kiro-gateway/credentials.json"),
@@ -187,7 +187,7 @@ function checkCredentialModes(home) {
   ]);
   const gitDir = path.join(home, ".config/git");
   try { for (const entry of readdirSync(gitDir)) if (entry.startsWith("credentials-")) paths.add(path.join(gitDir, entry)); } catch {}
-  const t3Codex = path.join(home, ".t3/userdata/providers/codex");
+  const t3Codex = profileFolder(t3Home, "codex");
   const visit = (dir, depth = 0) => {
     if (depth > 8) return;
     let entries;
@@ -242,8 +242,8 @@ const instructionSources = {
     return { first: true, files: [path.join(path.resolve(dir), "AGENTS.md"), ...claude] };
   },
   // T3 sets GEMINI_HOME to <state dir>/providers/antigravity/<sha256 of the instance ID>; agy combines AGENTS.md and GEMINI.md there and under config/.
-  antigravity({ id, stateDir }) {
-    const profile = path.join(stateDir, "providers/antigravity", createHash("sha256").update(id).digest("hex"));
+  antigravity({ id, t3Home }) {
+    const profile = antigravityProfileFolder(t3Home, id);
     return { first: false, files: ["AGENTS.md", "GEMINI.md", "config/AGENTS.md", "config/GEMINI.md"].map((name) => path.join(profile, name)) };
   },
   // Claude Code reads CLAUDE.md in its config dir: T3's homePath, then CLAUDE_CONFIG_DIR, then ~/.claude. A line `@<path>` imports another file.
@@ -276,10 +276,10 @@ function instanceEnvironment(instance, env) {
 }
 
 export function checkSafeguardsInstructions(home, env, safeguardsFile = path.join(home, ".agents/agent-workflow-safeguards.md")) {
-  const stateDir = path.join(env.T3CODE_HOME?.trim() || path.join(home, ".t3"), "userdata");
-  const instances = Object.entries(parseJson(path.join(stateDir, "settings.json"))?.providerInstances ?? {})
+  const t3Home = resolveT3Home({ home, env });
+  const instances = Object.entries(readProviderInstances(t3Home))
     .filter(([, instance]) => instructionSources[instance?.driver] && instance.enabled !== false)
-    .map(([id, instance]) => [id, instructionSources[instance.driver]({ id, config: stringConfig(instance.config), env: instanceEnvironment(instance, env), home, stateDir })])
+    .map(([id, instance]) => [id, instructionSources[instance.driver]({ id, config: stringConfig(instance.config), env: instanceEnvironment(instance, env), home, t3Home })])
     .filter(([, source]) => source);
   if (!instances.length) return result(SAFEGUARDS_CHECK, "pass", "no enabled T3 provider instance has a known global instructions path");
   const target = realpathOrUndefined(safeguardsFile);
@@ -307,7 +307,8 @@ export async function checkOpenRouterFreeDaily(home, fetchImpl = fetch, now = ()
 }
 
 export async function checkHealth({ home = os.homedir(), env = process.env, exec = run, fetchImpl = fetch } = {}) {
-  const checks = [checkT3(home, env, exec), checkOpenCode(home), checkPi(home, env), checkCredentialModes(home), checkSafeguardsInstructions(home, env)];
+  const t3Home = resolveT3Home({ home, env });
+  const checks = [checkT3(home, t3Home, env, exec), checkOpenCode(home), checkPi(home, env), checkCredentialModes(home, t3Home), checkSafeguardsInstructions(home, env)];
   const freeDaily = await checkOpenRouterFreeDaily(home, fetchImpl);
   if (freeDaily) checks.push(freeDaily);
   return {
