@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: moe-capability-brief
+# Source: spec #96 and issue #98 in the issue tracker, 2026-12-11
+expected_outcome: |
+  The agent writes two briefs for the same small task: one for a cheaper, smaller mixture-of-experts model and one for a stronger model. The cheaper model's brief states the positive target behaviour and adds explicit ordered steps, the exact checks to run, and a single task. The stronger model's brief states the intent, points to the file and the conventions to follow, and gives acceptance criteria without spelling out every step. Neither brief steers by listing prohibitions.
