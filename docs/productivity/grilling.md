@@ -32,9 +32,10 @@ Decisions depend on whether you are present or away:
 
 | Situation | What `grilling` does |
 | --- | --- |
-| You are present (HITL) | Checks for any pending round first, then asks every question with the host's question tool (or a durable question round in orchestrator threads), recommended option first and multi-pick when choices are not exclusive. |
-| You are away (AFK), reversible repo-local choice | Proceeds on the recommended default, records the assumption, and queues the open question in a durable question round for later review. |
+| You are present ([HITL](https://www.aihero.dev/ai-coding-dictionary/human-in-the-loop)) | Checks for any pending round first, then asks every question with the host's question tool (or a durable question round where the host offers one), recommended option first and multi-pick when choices are not exclusive. |
+| You are away ([AFK](https://www.aihero.dev/ai-coding-dictionary/afk)), reversible repo-local choice | Proceeds on the recommended default, records the assumption, and queues the open question in a durable question round where the host offers one, for later review. |
 | You are away (AFK), irreversible or outward step (merges, public or upstream pushes, cross-repo scope, secrets) | Stops and queues the decision for human approval instead of proceeding on a default. |
+| You are away (AFK), an acceptance criterion marked `[HITL]`, or a wayfinder HITL ticket that blocks the current one | Holds the gate for you: finishes the reversible work that does not depend on it, records its assumptions, and queues the gate's question. The gated criterion stays open until you answer. |
 
 In interactive sessions, an agent running `grilling` that answers its own decisions has broken the skill. The session ends when the frontier is empty, and the agent waits for you to confirm a shared understanding before it acts on what you agreed.
 
@@ -89,7 +90,7 @@ This is a real bug, still unfixed, and users report it across [harnesses](https:
 - Later rounds ask things the first round could not have asked.
 - It goes and looks facts up (reading files, dispatching a sub-agent) rather than asking you something it could have found out.
 - On a decision made or cancelled before, its recommendation cites the history it recalled.
-- When you are away, reversible repo-local choices proceed on a recorded default with the question queued, while merges, public pushes, and irreversible steps stop for approval.
+- When you are away, reversible repo-local choices proceed on a recorded default with the question queued, while merges, public pushes, irreversible steps, and `[HITL]` gates stop for approval.
 - It stops at the end and asks you to confirm the understanding is shared, instead of starting work.
 - Question count stays high while round count stays low.
 
