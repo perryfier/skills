@@ -18,7 +18,7 @@ Cite a commit by short SHA and commit date, and a file by path (and line when it
 
 ## 3. Issue tracker
 
-Search tracked work and decisions in the issue tracker. The repo's tracker doc, named by its agent instructions, gives the search and read commands and any flags that pick the right project. Use those commands. Search the repo's own tracker first, then the cross-project tracker your instructions name. If the repo has no tracker doc, use the tracker tool the host provides, or ask the user which tracker holds the record.
+Search tracked work and decisions in the issue tracker. The repo's tracker doc, named by its agent instructions, gives the search and read commands and any flags that pick the right project. Use those commands, and include closed issues: a settled decision often lives in a closed one. Search the repo's own tracker first, then the cross-project tracker your instructions name. If the repo has no tracker doc, use the tracker tool the host provides, or ask the user which tracker holds the record.
 
 - Search open and closed items (titles, bodies, comments) for the terms. Closed items hold past decisions and reversals, so include them.
 - Read the full body and comment thread of each candidate before you cite it. Decisions and reversals often land in comments, not in the title or search snippet.
