@@ -13,13 +13,18 @@ Restate the question in one line: the subject, the kind of answer (a decision, a
 
 ## 2. Search in order
 
-Search these tiers in order and stop once a tier gives a verified answer. Read [references/search.md](references/search.md) for the commands and caveats of each tier.
+Search these tiers in order. Read [references/search.md](references/search.md) for the commands, scope details and caveats of each tier.
 
 1. **Conversation**: the current conversation, including any compaction summary.
 2. **Repo**: docs, ADRs, `CHANGELOG.md`, then `git log` and `git blame`.
-3. **Memory and handoffs**: the host's memory files and the handoff index in the agents home (the handoff skill saves to `handoffs/` there).
-4. **Agents home**: reports and notes in the cross-project agents home that the host's instructions name (for example `~/.agents`).
-5. **History**: thread or session history, when the host offers a way to search it (T3 Code: `t3_thread_search`, then `t3_thread_read`; Claude Code: past transcripts).
+3. **GitHub issues**: `gh` search across the scoped repos and the cross-project tracker (`agents-home`).
+4. **Memory and handoffs**: the host's memory files and the handoff index in the agents home (the handoff skill saves to `handoffs/` there).
+5. **Agents home**: reports and notes in the cross-project agents home that the host's instructions name (for example `~/.agents`).
+6. **History**: thread or session history, when the host offers a way to search it (T3 Code: `t3_thread_search`, then `t3_thread_read`; Claude Code: past transcripts).
+
+**Stopping rule (bounded check):** never answer from an asserted source (conversation, summary, memory or handoff) alone. Run one bounded check for the subject's key terms across **repo**, **GitHub issues** and **thread history** before answering, and stop when nothing newer conflicts. Thread search has no date filter, so read only candidates that are newer or conflicting.
+
+**Scope:** start with the current repo, the agents home and the cross-project tracker. Widen to other T3 projects and repos only when the key terms miss locally or the question names another project. Name the project on every cross-project hit.
 
 A search hit is a **lead**, never evidence: open the source and read the passage before you cite it. A summary (a compaction summary, a handoff, a memory line) points at the evidence; follow it to the original when the stakes justify it, and say so when you could not.
 
