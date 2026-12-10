@@ -2,6 +2,7 @@
 name: implement
 description: "Implement a piece of work based on a spec or set of tickets."
 disable-model-invocation: true
+argument-hint: "A ticket or spec to implement, or nothing to use context"
 ---
 
 Implement the work described by the user in the spec or tickets.

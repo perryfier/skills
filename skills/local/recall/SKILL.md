@@ -1,5 +1,6 @@
 ---
 name: recall
+argument-hint: "What are you trying to recall?"
 description: Find what was decided, recorded or done before, citing each source with its date, and save a fact only when asked. Use when the user asks what was decided earlier, where something was recorded, or how something was done in a past session, or asks you to remember or save a fact. Questions about how the code works now go to the code.
 ---
 

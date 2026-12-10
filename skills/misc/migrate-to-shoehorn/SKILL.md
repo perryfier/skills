@@ -1,5 +1,6 @@
 ---
 name: migrate-to-shoehorn
+argument-hint: "Files or directory to migrate, or nothing to scan the repo"
 description: Migrate test files from `as` type assertions to @total-typescript/shoehorn. Use when user mentions shoehorn, wants to replace `as` in tests, or needs partial test data.
 ---
 

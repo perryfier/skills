@@ -1,5 +1,6 @@
 ---
 name: retro
+argument-hint: "A session, thread, or stretch to review, or nothing for this session"
 description: "Review a coding session for environment improvements. Run once immediately after a user correction, crash, redundant round-trip, or wrong claim, scoped to that stretch, or when another agent asks for one on a stretch it names; also run when the user asks for an end-of-session retrospective."
 ---
 

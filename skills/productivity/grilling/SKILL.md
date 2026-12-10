@@ -1,5 +1,6 @@
 ---
 name: grilling
+argument-hint: "What plan, decision, or idea should we grill?"
 description: Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any 'grill' trigger phrases.
 ---
 

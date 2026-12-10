@@ -1,5 +1,6 @@
 ---
 name: council
+argument-hint: "What decision should the council weigh?"
 description: Convene a bounded council of independent agents, on different providers and models where available, to weigh one material decision and keep the dissent. Use when the user asks for a council, panel or jury, or when a high-stakes decision has several live interpretations and the budget allows.
 ---
 
