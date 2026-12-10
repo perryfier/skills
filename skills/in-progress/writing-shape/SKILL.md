@@ -2,6 +2,7 @@
 name: writing-shape
 description: "Writing, exploit: shape raw material into an article, paragraph by paragraph."
 disable-model-invocation: true
+argument-hint: "Which beats or draft file to shape into an article?"
 ---
 
 <what-to-do>

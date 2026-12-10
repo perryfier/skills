@@ -2,6 +2,7 @@
 name: writing-beats
 description: Writing, exploit; assemble raw material into a journey of beats, grounding each term before a beat leans on it.
 disable-model-invocation: true
+argument-hint: "Which article or fragments file to assemble into beats?"
 ---
 
 <what-to-do>

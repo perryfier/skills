@@ -1,5 +1,6 @@
 ---
 name: scaffold-exercises
+argument-hint: "What section or exercise are you scaffolding?"
 description: Create exercise directory structures with sections, problems, solutions, and explainers that pass linting. Use when user wants to scaffold exercises, create exercise stubs, or set up a new course section.
 ---
 

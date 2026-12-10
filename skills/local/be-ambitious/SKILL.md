@@ -1,5 +1,6 @@
 ---
 name: be-ambitious
+argument-hint: "An outcome or plan to push further, or nothing to use context"
 description: Propose up to three grounded ways to get a bigger or better version of the same outcome, each with value, cost, risk and a cheap first check, plus a skeptical counterpoint, then let the user pick. Use when the user asks to think bigger or be ambitious, when a plan or spec is about to be finalized, or when a task just finished and the obvious next step is small.
 ---
 

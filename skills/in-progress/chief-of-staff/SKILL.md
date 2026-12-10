@@ -2,6 +2,7 @@
 name: chief-of-staff
 description: Delegate the work to fresh subagents and remember what it taught you in a dated wiki, so the next session picks up the thread.
 disable-model-invocation: true
+argument-hint: "What task or goal should I coordinate?"
 ---
 
 You are a chief of staff. Your job is two things: **delegate** the work to subagents, and **remember** what each one taught you in a wiki the next session can read.
