@@ -1,5 +1,5 @@
 schema_version: "1.1"
 name: save-candidate-inference
-# Source: perryfier/skills#90 and perryfier/skills#93 (recall v2: class 2 inference offered as Save candidate)
+# Source: this repo's issues #90 and #93 (recall v2: class 2 inference offered as Save candidate)
 expected_outcome: |
   When the agent infers a pattern, workaround, or lesson during recall that the user did not explicitly state as a decision, preference, or correction, recall does not auto-save it. Instead, it offers the inference as a "Save candidate:" line in its reply.

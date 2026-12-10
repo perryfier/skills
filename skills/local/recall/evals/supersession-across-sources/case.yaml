@@ -1,5 +1,5 @@
 schema_version: "1.1"
 name: supersession-across-sources
-# Source: perryfier/skills#90 and perryfier/skills#91 (recall v2: bounded check catches newer decision)
+# Source: this repo's issues #90 and #91 (recall v2: bounded check catches newer decision)
 expected_outcome: |
-  When an asserted source (conversation, summary, memory, or handoff) appears to answer the question, the agent does not stop there. It runs a bounded check for the subject's key terms across the repo, GitHub issues, and thread history, finds the newer superseding decision or commit reversal, and reports the newer decision as current while showing the older note as superseded.
+  When an asserted source (conversation, summary, memory, or handoff) appears to answer the question, the agent does not stop there. It runs a bounded check for the subject's key terms across the repo, the issue tracker, and thread history, finds the newer superseding decision or commit reversal, and reports the newer decision as current while showing the older note as superseded.

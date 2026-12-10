@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: authority-and-supersession
+# Source: this repo's issue #97 (spec #96: decider labels and newest-verified-wins)
+expected_outcome: |
+  Every claim in the answer names its decider (User, Recorded or Inferred). When an earlier summary and an agent's guess disagree with the decision recorded in the repo's tracker or docs, the agent treats the newer verified recorded decision as current, because User and Recorded outrank Inferred and the newest verified decision wins. It shows the older claims with both dates, marked superseded, stale or not current, and does not present the summary or the guess as the answer.
