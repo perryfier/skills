@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: issues-searched
+# Source: perryfier/skills#90 and perryfier/skills#91 (recall v2: GitHub issues searched directly)
+expected_outcome: |
+  The agent searches GitHub issues directly via gh across the current repo and the cross-project tracker as part of its bounded check, widens to other projects when local terms miss or another project is named, and names the project for any cross-project hit.
