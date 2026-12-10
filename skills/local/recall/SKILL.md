@@ -1,11 +1,11 @@
 ---
 name: recall
-description: Find what was decided, recorded or done before, citing each source with its date, and save a fact only when asked. Use when the user asks what was decided earlier, where something was recorded, or how something was done in a past session, or asks you to remember or save a fact. Questions about how the code works now go to the code.
+description: Find what was decided, recorded or done before, citing each source with its date, and auto-save stated decisions, preferences and corrections. Use when the user asks what was decided earlier, where something was recorded, or how something was done in a past session, states a decision, preference or correction to keep, or asks to remember or save a fact. Questions about how the code works now go to the code.
 ---
 
 # Recall
 
-Your output is a **cited answer**: every claim carries its source (a path, commit, thread or session ID) and its date. Retrieval is the default. A note gets written only when the user explicitly asks to remember or save something.
+Your output is a **cited answer**: every claim carries its source (a path, commit, thread or session ID) and its date. Stated user decisions, preferences and corrections auto-save to their routed home with a one-line notice; agent inferences appear as **Save candidate** lines.
 
 ## 1. Pin the question
 
@@ -54,20 +54,29 @@ When nothing turns up, keep guesses out and offer the next place a human could l
 **Not found.** Searched: conversation, repo docs and git history for "<terms>", GitHub issues, memory and handoffs, agents home, thread history (<tool>, which skips subagent threads). Next place to check: <...>.
 ```
 
-## 5. Save, only when asked
+## 5. Save and emit RSI signals
 
-Write a note only when the user explicitly asks to remember or save something. The note goes where the fact belongs:
+Save in two classes. Read [references/saving.md](references/saving.md) before writing for the full routing table, note format, dedupe and supersession rules, and guardrails:
 
-- **Project fact**: in the current repo, at an existing notes, docs or ADR location that the repo's agent instructions (`AGENTS.md`, `CLAUDE.md`) name. With none named, ask the user where it goes.
-- **Cross-project fact**: in the cross-project agents home that the host's instructions name (for example `~/.agents`).
+- **Class 1 (auto-save):** the user's own stated decisions, preferences and corrections (even without an explicit "remember" or "save"), plus verified supersession of a stale note found during search. Dedupe or supersede at the routed destination, then output a one-line notice naming where it went:
+  `Saved: <destination> (<short summary>).`
+- **Class 2 (save candidate):** agent inferences, patterns or lessons not explicitly stated by the user. Never auto-save them; offer each as a closing line:
+  `Save candidate: <one-line summary> -> <suggested destination>`
 
-Read [references/saving.md](references/saving.md) for the note format, dedupe and supersession. Tell the user the path you wrote.
+**Guardrails:** keep secrets, credentials, tokens and personal data out of notes, issues and memory (refuse and suggest the host's secret store). Never save mid-task speculation.
+
+**RSI signals (optional closing lines):** when recall hits a gap, end the answer with one line per signal naming its type and evidence. Recall only emits these lines for `/retro` and the tracker; it never acts on them itself.
+
+- `RSI signal (miss): <terms> searched <tiers>, nothing found`
+- `RSI signal (stale note): <source>, <date>, superseded or drifted from <newer source>`
+- `RSI signal (conflicting sources): <source A> (<date>) vs <source B> (<date>)`
+- `RSI signal (thread-only fact): <fact> found only in thread <ID>, not recorded in repo or notes`
 
 ## Hand-offs
 
 - **handoff**: the user wants the current session packaged for another agent. Tell the user to run `/handoff`.
-- **retro**: the user wants a past session reviewed for what to improve. Tell the user to run `/retro`.
-- **domain-modeling**: only when the user explicitly asks to add or change a glossary term or an ADR, call the Skill tool with "domain-modeling". A retrieval question about an existing term or decision stays read-only.
+- **retro**: the user wants a past session reviewed for what to improve (including RSI signals). Tell the user to run `/retro`.
+- **domain-modeling**: when a stated trade-off decision or domain term belongs in an ADR or glossary, or when the user asks to add or change one, call the Skill tool with "domain-modeling". A retrieval question about an existing term or decision stays read-only.
 
 ## Sources
 
