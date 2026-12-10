@@ -6,7 +6,7 @@ Managing your own session (continue, `/clear`, `/compact`, `/handoff`, subagent)
 
 ## Passed
 
-A brief lives inline in the message by default, and the thread history is the record. For tracked work the brief is a GitHub issue and the message carries its link. Write a file only for a portable handoff to a new harness, directory or colleague (the `handoff` skill).
+A brief lives inline in the message by default, and the thread history is the record. For tracked work the brief is an issue in the issue tracker and the message carries its link. Write a file only for a portable handoff to a new harness, directory or colleague (the `handoff` skill).
 
 ### Send modes
 
@@ -45,7 +45,7 @@ Fact (`skills/local/t3-harness-setup/scripts/t3-facts.json`, `probe: agent`): `t
 
 - **Issue link:** tracked work. The issue holds the brief; the message is one line with the link.
 - **Portable handoff file:** a new harness, directory or colleague. Use the `handoff` skill.
-- **Subagent or workflow `agent()` brief:** start it with a fresh context window. The brief is everything the target sees, so it carries every field under Built.
+- **Delegated agent:** where the host offers T3-native `delegate_task`, use it to start the brief; otherwise use the host's native subagent. Start it with a fresh context window, not a fork of this one. The brief is everything the target sees, so it carries every field under Built.
 
 ### Standing crew posture
 
@@ -56,13 +56,13 @@ When the user says to "loop in" a named model (and optional effort) for the work
 
 ### Starting a skill in another agent
 
-When an existing skill already holds the process the target should follow, start that skill in the target's thread instead of restating its steps in prose. The skill body loads into the target's window; your brief carries only the delta. This also reaches user-invoked skills (`disable-model-invocation: true`): that flag exists to save context load (`writing-for-agents` skill, `SKILL-MECHANICS.md`), not to limit who may run the skill (decided 2026-12-08, perryfier/skills#50).
+When an existing skill already holds the process the target should follow, start that skill in the target's thread instead of restating its steps in prose. The skill body loads into the target's window; your brief carries only the delta. This also reaches user-invoked skills (`disable-model-invocation: true`): that flag exists to save context load (`writing-for-agents` skill, `SKILL-MECHANICS.md`), not to limit who may run the skill (decided 2026-12-08, issue #50 in the issue tracker).
 
 Put `/name args` on the first line of the message and the brief on the lines after it. To keep momentum, an agent may queue `/name` to its own thread so the next turn starts with that skill.
 
 | Harness | Syntax                          | Status                                                                                                                                                                                                                                                                                                 |
 | ------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Claude  | `/name` starts the message      | Verified on T3 `0.1.16-nightly.20261208.5941` (2026-12-08, perryfier/skills#50, fact `t3.adapter.claude.skillExpansion`, `probe: agent`): `t3_thread_send` to another thread and a self-queued send both expanded the skill. `delegate_task` failed, because T3 prefixes the task text and `/name` no longer starts the last text block. |
+| Claude  | `/name` starts the message      | Verified on T3 `0.1.16-nightly.20261208.5941` (2026-12-08, issue #50 in the issue tracker, fact `t3.adapter.claude.skillExpansion`, `probe: agent`): `t3_thread_send` to another thread and a self-queued send both expanded the skill. `delegate_task` failed, because T3 prefixes the task text and `/name` no longer starts the last text block. |
 | Codex   | `$name` mention in the message  | Unverified as of 2026-12-08: no Codex test has run yet.                                                                                                                                                                                                                                                |
 
 The stored message keeps only the slash line; the skill body appears in the target's window but not in the thread history. Check that the skill ran by its output, not by the transcript.
@@ -79,6 +79,13 @@ A brief carries everything a fresh window needs:
 - **Stop condition:** when the target is done, and when it must stop and ask.
 
 The `council` skill's [member brief](../../council/references/member-brief.md) is a worked example.
+
+### Matching the brief to the model
+
+Phrase the target behaviour positively: say what the agent does, such as "when `--json` is given, print the paths as a JSON array", and keep a prohibition only as a hard guardrail with its positive target beside it. The Negation failure mode in [writing-for-agents](../../../productivity/writing-for-agents/SKILL.md) explains why: a prohibition brings the forbidden behaviour into context. Size the rest of the brief to the receiving model's capability:
+
+- **Strong model:** intent, pointers (the files, conventions and earlier decisions to read) and acceptance criteria. It works out the steps itself.
+- **Cheaper or smaller mixture-of-experts model:** the same three, plus explicit ordered steps, the exact checks it runs to confirm its work, and one task per brief. A second task gets its own brief.
 
 ## Composed
 
