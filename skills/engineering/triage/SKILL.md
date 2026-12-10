@@ -2,6 +2,7 @@
 name: triage
 description: Move issues and external PRs through a state machine of triage roles, categorise, verify, grill if needed, and write agent-ready briefs.
 disable-model-invocation: true
+argument-hint: "An issue or PR to triage, or nothing for what needs attention"
 ---
 
 # Triage

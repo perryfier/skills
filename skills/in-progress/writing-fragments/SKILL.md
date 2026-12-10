@@ -2,6 +2,7 @@
 name: writing-fragments
 description: "Writing, explore: mine raw fragments, no structure yet."
 disable-model-invocation: true
+argument-hint: "What topic or working file are you mining fragments for?"
 ---
 
 <what-to-do>

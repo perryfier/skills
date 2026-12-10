@@ -2,6 +2,7 @@
 name: implement-spec
 description: "Implement the result of /to-spec and /to-tickets in code."
 disable-model-invocation: true
+argument-hint: "A spec or issue to implement, or nothing to use context"
 ---
 
 You have been provided a spec. This spec should have tickets associated with it, describing how to implement the spec.
