@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: answer-layout
+# Source: perryfier/skills#90 and perryfier/skills#92 (recall v2: inline answer layout with Verified/Asserted labels)
+expected_outcome: |
+  The agent follows the inline compact answer layout: leads with Answer, lists one-line findings each labelled Verified or Asserted with source and date (and Stale when older than two weeks), and ends with Still exists (when recommending a path/symbol) and Searched lines.

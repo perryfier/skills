@@ -9,7 +9,7 @@ Your output is a **cited answer**: every claim carries its source (a path, commi
 
 ## 1. Pin the question
 
-Restate the question in one line: the subject, the kind of answer (a decision, a location, a past method) and any time window the user gave. Pull two or three search terms from it: names, branch or PR numbers, file names, distinctive words.
+If invoked as a bare `/recall` with no question, infer the question from the last turns and state it in one line before searching. Restate any question in one line: the subject, the kind of answer (a decision, a location, a past method) and any time window given. Pull two or three search terms from it: names, branch or PR numbers, file names, distinctive words.
 
 ## 2. Search in order
 
@@ -34,7 +34,25 @@ Before you recommend a remembered file, function, flag, command or branch, check
 
 ## 4. Answer
 
-For each finding give the claim, its source and its date. Flag as **stale** anything older than about two weeks (today minus the source date) and name what could have changed since. When sources conflict, show both with dates and treat the newer one as current unless it says otherwise. When nothing turns up, answer **not found** and list the tiers you searched. Read [references/format.md](references/format.md) for the reply layout.
+Lead with the answer, then the evidence, one line per finding. Label every claim **Verified** (code, git, tool output, an issue or thread read directly) or **Asserted** (memory, summary, chat), with its source and date. Flag as **Stale** anything older than about two weeks (today minus the source date) and name what could have changed since. When sources conflict, show both with dates and treat the newer one as current unless it says otherwise.
+
+```markdown
+**Answer:** <one or two sentences>
+
+- <claim> (**Verified** | **Asserted**). Source: <path, short SHA, issue or thread ID>, <YYYY-MM-DD>.
+- <claim> (**Verified** | **Asserted**). Source: <...>, <YYYY-MM-DD>. **Stale** (<N> weeks old): <what may have changed>.
+
+**Still exists:** <file, function or flag> checked in <where>, <present / moved to X / gone>.
+**Searched:** <tiers searched, and any tier skipped because the host lacks it>.
+```
+
+When another agent is the caller, use short mode: the **Answer** line, the **Verified**/**Asserted** lines (plus **Stale** or **Still exists** only when relevant), and **Searched**.
+
+When nothing turns up, keep guesses out and offer the next place a human could look (a person, a tool the host lacks, a PR discussion):
+
+```markdown
+**Not found.** Searched: conversation, repo docs and git history for "<terms>", GitHub issues, memory and handoffs, agents home, thread history (<tool>, which skips subagent threads). Next place to check: <...>.
+```
 
 ## 5. Save, only when asked
 
