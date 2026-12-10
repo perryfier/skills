@@ -26,7 +26,17 @@ The **design tree** is the model of the subject: decisions with decisions hangin
 
 Inside a round, every question has a fixed format: numbered and titled behind a `❓`, then the body, then the agent's recommended answer alone on a `➡️` line. This format lets you answer a round by number ("1 yes, 2 the second option, 3 no, here's why") instead of by quoting questions back. The format has one known problem. The recommendation sometimes argues *against* the question as it was worded, so agreeing with the recommendation means answering "no" to the question. When that happens, answer the recommendation and say so.
 
-The other half of the design is the split between facts and decisions. Facts are the skill's own job. Before each round, it checks the environment, refreshes volatile facts before recommendations or actions, and records when and where it checked. When a question reopens a decision that was inherited, deferred or cancelled earlier, it recalls that decision's history before recommending anything. When a frontier question needs something the [environment](https://www.aihero.dev/ai-coding-dictionary/environment) can settle, the agent dispatches a [sub-agent](https://www.aihero.dev/ai-coding-dictionary/subagent) to find out rather than asking you. Decisions are yours, and the agent must wait for them. Every question uses the host's question tool, with the recommended option first. An agent running `grilling` that answers its own decisions has broken the skill. The session ends when the frontier is empty. The agent then waits for you to confirm a shared understanding before it acts on what you agreed.
+The other half of the design is the split between facts and decisions. Facts are the skill's own job. Before each round, it checks the environment, refreshes volatile facts before recommendations or actions, records when and where it checked, and reads per-repo guardrails from the repo's agent instructions. When a question reopens a decision that was inherited, deferred or cancelled earlier, it recalls that decision's history before recommending anything. When a frontier question needs something the [environment](https://www.aihero.dev/ai-coding-dictionary/environment) can settle, the agent dispatches a [sub-agent](https://www.aihero.dev/ai-coding-dictionary/subagent) to find out rather than asking you.
+
+Decisions depend on whether you are present or away:
+
+| Situation | What `grilling` does |
+| --- | --- |
+| You are present (HITL) | Checks for any pending round first, then asks every question with the host's question tool (or a durable question round in orchestrator threads), recommended option first and multi-pick when choices are not exclusive. |
+| You are away (AFK), reversible repo-local choice | Proceeds on the recommended default, records the assumption, and queues the open question in a durable question round for later review. |
+| You are away (AFK), irreversible or outward step (merges, public or upstream pushes, cross-repo scope, secrets) | Stops and queues the decision for human approval instead of proceeding on a default. |
+
+In interactive sessions, an agent running `grilling` that answers its own decisions has broken the skill. The session ends when the frontier is empty, and the agent waits for you to confirm a shared understanding before it acts on what you agreed.
 
 The frontier has one limit. The agent chooses it by judgement; it does not compute it from a graph. So it can put two questions in one round and only later find that one answer should have changed the other. The only guard is to tell it. That reopens the affected branch in the next round.
 
@@ -79,6 +89,7 @@ This is a real bug, still unfixed, and users report it across [harnesses](https:
 - Later rounds ask things the first round could not have asked.
 - It goes and looks facts up (reading files, dispatching a sub-agent) rather than asking you something it could have found out.
 - On a decision made or cancelled before, its recommendation cites the history it recalled.
+- When you are away, reversible repo-local choices proceed on a recorded default with the question queued, while merges, public pushes, and irreversible steps stop for approval.
 - It stops at the end and asks you to confirm the understanding is shared, instead of starting work.
 - Question count stays high while round count stays low.
 
