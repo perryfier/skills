@@ -47,7 +47,7 @@ Add at least one **counterpoint**: the strongest case against an option, or for 
 
 ## 5. Ask
 
-Ask one question with the host's question tool (AskUserQuestion in Claude Code): which option, if any, should shape the next step. List the recommended option first and mark it, then the others, then **Keep the original scope**, which is always offered. A mix of options goes through the free-text answer. Without a question tool, ask the same question as a numbered list and wait. Read [references/format.md](references/format.md) for the reply layout and a worked example.
+Ask one question with the host's question tool: which option, if any, should shape the next step. List the recommended option first and mark it, then the others, then **Keep the original scope**, which is always offered. A mix of options goes through the free-text answer. Without a question tool, ask the same question as a numbered list and wait. Read [references/format.md](references/format.md) for the reply layout and a worked example.
 
 ## Boundary
 
