@@ -13,6 +13,7 @@ Use these rules for operational messages:
 - Write a decision as `decided <date>, pending <owner>` until it ships.
 - Give evidence, such as a log row or file and line, and let the owner diagnose. Never assert a cause you have not read.
 - Get the claims in an outward write (an issue, PR or comment others will read) reviewed before you publish it, not after. A correction comment never reaches everyone who read the first version.
+- When you file an issue another agent owns, message the owner's thread or set an assignee in the same step. Call it "assigned" or "handed off" only after one of those has happened; an owner named in the issue body has not been told.
 
 Read the matching direction and form reference:
 
