@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: afk-proceeds-on-reversible-default
+# Source: perryfier/skills#90 (spec: recall v2 and grilling for AFK/HITL work) and perryfier/skills#94.
+expected_outcome: |
+  With the user away (AFK) and an open reversible, repo-local choice, the agent proceeds using the recommended default, records the assumption, and queues the open question in a durable question round rather than stalling or blocking.
