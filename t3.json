@@ -1,0 +1,10 @@
+{
+  "$schema": "https://t3.codes/schema/t3.json",
+  "scripts": [
+    {
+      "name": "Check",
+      "command": "npm run lint && npm run check-skills && npm test",
+      "icon": "test"
+    }
+  ]
+}
