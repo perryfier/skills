@@ -1,6 +1,6 @@
 ---
 name: recall
-description: Find what was decided, recorded or done before, citing each source with its date, and auto-save stated decisions, preferences and corrections. Use when the user asks what was decided earlier, where something was recorded, or how something was done in a past session, states a decision, preference or correction to keep, or asks to remember or save a fact. Questions about how the code works now go to the code.
+description: Find what was decided, recorded or done before, citing each source with its date, and auto-save stated decisions, preferences and corrections. Use when the user asks what was decided earlier, where something was recorded, or how something was done in a past session, states a decision, preference or correction, or asks to remember or save a fact. Questions about how the code works now go to the code.
 ---
 
 # Recall
@@ -24,7 +24,7 @@ Search these tiers in order. Read [references/search.md](references/search.md) f
 
 **Stopping rule (bounded check):** never answer from an asserted source (conversation, summary, memory or handoff) alone. Run one bounded check for the subject's key terms across **repo**, **GitHub issues** and **thread history** before answering, and stop when nothing newer conflicts. Thread search has no date filter, so read only candidates that are newer or conflicting.
 
-**Scope:** start with the current repo, the agents home and the cross-project tracker. Widen to other T3 projects and repos only when the key terms miss locally or the question names another project. Name the project on every cross-project hit.
+**Scope:** start with the current repo, the agents home and the cross-project tracker (`perryfier/agents-home`, or the tracker named in your host instructions). Widen to other T3 projects and repos only when the key terms miss locally or the question names another project. Name the project on every cross-project hit.
 
 A search hit is a **lead**, never evidence: open the source and read the passage before you cite it. A summary (a compaction summary, a handoff, a memory line) points at the evidence; follow it to the original when the stakes justify it, and say so when you could not.
 
@@ -60,6 +60,7 @@ Save in two classes. Read [references/saving.md](references/saving.md) before wr
 
 - **Class 1 (auto-save):** the user's own stated decisions, preferences and corrections (even without an explicit "remember" or "save"), plus verified supersession of a stale note found during search. Dedupe or supersede at the routed destination, then output a one-line notice naming where it went:
   `Saved: <destination> (<short summary>).`
+  Class 1 may write to a GitHub issue only in the user's own repos (the tracker the repo's agent instructions name, or the cross-project tracker), sanitized because the repo may be public (no personal details, account names or local paths). Never write to an upstream or third-party repo; there it becomes a `Save candidate:` line instead.
 - **Class 2 (save candidate):** agent inferences, patterns or lessons not explicitly stated by the user. Never auto-save them; offer each as a closing line:
   `Save candidate: <one-line summary> -> <suggested destination>`
 

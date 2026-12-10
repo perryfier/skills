@@ -1,12 +1,10 @@
 # Search tiers
 
-How to search each tier, and what each one can and cannot prove. Skip a tier the host does not have; say so in the answer.
-
-**Scope and widening:** start with the current repo, the cross-project agents home and the cross-project tracker (`perryfier/agents-home`, or the tracker named in your host instructions). Widen to other T3 projects and repos only when key terms miss locally or the question names another project. Name the project on every cross-project hit.
+How to search each tier, and what each one can and cannot prove. Skip a tier the host does not have.
 
 ## 1. Conversation
 
-Scan the current conversation first, including a compaction or resume summary. A summary records what a past turn said, not proof that it was right: confirm asserted claims with a bounded check in repo, GitHub issues and thread history before answering.
+Scan the current conversation first, including a compaction or resume summary. A summary records what a past turn said, not proof that it was right.
 
 ## 2. Repo
 
@@ -33,14 +31,14 @@ Caveats:
 - `gh search issues` has a short indexing lag for brand-new issues and separate rate limits; use `gh issue list` when you need live state in one repo.
 - Read the issue comments, not just the title or search snippet: decisions and reversals often land in comments.
 
-Cite an issue by `<owner/repo>#<n>` and the issue or comment date, and name the project on cross-project hits.
+Cite an issue by `<owner/repo>#<n>` and the issue or comment date.
 
 ## 4. Memory and handoffs
 
 - The host's memory files: Claude Code keeps a per-project `memory/` folder with a `MEMORY.md` index; other hosts may keep their own. Read the index first, then the entry it points at.
 - The handoff index: `handoffs/index.md` in the cross-project agents home. Each handoff starts with the time it was written; treat its machine state as historical.
 
-A memory or handoff line is an asserted pointer written at a point in time. Cite it with its date, and confirm it against repo, issues and thread history before answering.
+A memory or handoff line is an asserted pointer written at a point in time; cite it with its date.
 
 ## 5. Agents home
 

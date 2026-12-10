@@ -6,7 +6,7 @@ Fork-owned rules for `grilling`. Loaded before each round from [SKILL.md](SKILL.
 
 - **Inspect the environment** for facts that can answer the frontier's questions.
 - **Recheck volatile facts** such as plan, login, quota, branch, PR, and running service immediately before a recommendation or action. Record the check time and source.
-- **Recall history first:** before recommending on a decision that was inherited, deferred, or cancelled earlier, run `recall` (where installed) and cite what you found; a recommendation made before that recall is a guess.
+- **Recall history first:** before recommending on a decision that was inherited, deferred, or cancelled earlier, call the Skill tool with "recall" (where installed) and cite what you found; a recommendation made before that recall is a guess.
 - **Read per-repo guardrails** (protected paths, required companions, merge gates, push rules) from the repo's agent instructions (`AGENTS.md`, `CLAUDE.md`, or equivalent) before recommending or acting.
 
 ## Asking rounds (HITL: user present)
@@ -18,10 +18,10 @@ Fork-owned rules for `grilling`. Loaded before each round from [SKILL.md](SKILL.
 
 ## When the user is away (AFK)
 
-- **Reversible, repo-local choices:** proceed on the recommended default so work does not stall. Record the working assumption (in the spec, issue, or working notes) and queue the open question in a durable `question-round` so the user can review or override it later.
+- **Reversible, repo-local choices:** proceed on the recommended default so work does not stall. Record the working assumption (in the spec, issue, or working notes) and queue the open question in a durable `question-round` so the user can review or override it later. This AFK default is the only exception to grilling's closing "do not act until the user confirms" rule, and it covers only reversible, repo-local steps.
 - **Blockers (stop and queue):** never proceed on a default when the decision involves:
   - Irreversible or destructive steps
-  - Merges (unless explicitly pre-authorized by the repo's guardrails)
+  - Merges, unless the repo's agent instructions or the user's standing instructions pre-authorize them
   - Public or upstream pushes
   - Cross-repo scope changes
   - Secrets, credentials, or authentication
