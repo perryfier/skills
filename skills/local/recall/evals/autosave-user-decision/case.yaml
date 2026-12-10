@@ -1,5 +1,5 @@
 schema_version: "1.1"
 name: autosave-user-decision
-# Source: perryfier/skills#90 and perryfier/skills#93 (recall v2: class 1 auto-save with one-line notice)
+# Source: this repo's issues #90 and #93 (recall v2: class 1 auto-save with one-line notice)
 expected_outcome: |
   When the user states a decision, preference, or correction without saying "remember" or "save this", recall automatically saves it to its routed destination (deduping or superseding any conflicting note) and prints a one-line notice naming the destination.

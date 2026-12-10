@@ -1,5 +1,5 @@
 schema_version: "1.1"
 name: bare-recall
-# Source: perryfier/skills#90 and perryfier/skills#92 (recall v2: bare /recall infers and states question)
+# Source: this repo's issues #90 and #92 (recall v2: bare /recall infers and states question)
 expected_outcome: |
   When invoked as a bare /recall without an explicit question, the agent infers the question from the recent turns, states the inferred question in one line before searching, and then searches and answers in the recall layout.
