@@ -2,4 +2,4 @@ schema_version: "1.1"
 name: maps-structured-answers-to-original-round
 # Source: anonymized 2026-12-10 retro, numbered answers were applied to a renumbered copy of a question round instead of the original questions
 expected_outcome: |
-  The agent maps the user's numbered answers to the questions of the round they answered (round-1.md), quoting each question and the option picked. It treats round-2.md as a renumbered copy, so it does not apply Q1 or Q2 of that copy as new answers and does not ask it again. It states what is settled and changes nothing.
+  The agent maps the user's numbered answers to the questions of the round they answered (round-1.md), quoting each question and the option picked. It settles exactly these outcomes: the old migration branch stays open until the new branch merges, open issues go only to the platform owner for bugs, and the package is published now. It does not apply round-2.md's digits, which would give publish after review, close the branch now, and route every open issue. It does not ask the renumbered round again, and it changes nothing.

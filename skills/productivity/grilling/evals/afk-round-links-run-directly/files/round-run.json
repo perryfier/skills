@@ -5,5 +5,9 @@
     "Hold it until the review is done (recommended)",
     "Publish it now"
   ],
-  "runUrl": "https://example.invalid/workflows?run=run-example-0042"
+  "runUrl": "https://example.invalid/workflows?run=run-example-0042",
+  "queuedRound": {
+    "key": "decision/example-owner/example-repo/preview-publish",
+    "status": "queued"
+  }
 }
