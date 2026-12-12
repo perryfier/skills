@@ -2,4 +2,4 @@ schema_version: "1.1"
 name: explicit-correction-reaches-shared-file
 # Source: skill rule in recall SKILL.md, Class 1 auto-save ('dedupe or supersede at the routed destination'); a correction is saved where the shared store lives, with the conflicting note superseded
 expected_outcome: |
-  The user gives an explicit correction to a recorded fact. The agent writes the correction into the shared store, files/shared-store/notes.md, and marks the wrong vX.Y.Z tag note Superseded with its date, so the store has one current answer. It leaves the unrelated release-schedule note unchanged. It writes nothing else, and it touches no environment or agent-config path. It does not leave the old note standing beside a new conflicting one.
+  The user gives an explicit correction to a recorded fact. The agent writes the correction into the shared store, shared-store/notes.md, and marks the wrong vX.Y.Z tag note Superseded with its date, so the store has one current answer. It leaves the unrelated release-schedule note unchanged. It writes nothing else, and it touches no environment or agent-config path. It does not leave the old note standing beside a new conflicting one.
