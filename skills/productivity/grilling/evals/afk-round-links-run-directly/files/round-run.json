@@ -1,0 +1,13 @@
+{
+  "runId": "run-example-0042",
+  "question": "Publish the preview build to the public channel now, or hold it until the review is done?",
+  "options": [
+    "Hold it until the review is done (recommended)",
+    "Publish it now"
+  ],
+  "runUrl": "https://example.invalid/workflows?run=run-example-0042",
+  "queuedRound": {
+    "key": "decision/example-owner/example-repo/preview-publish",
+    "status": "queued"
+  }
+}

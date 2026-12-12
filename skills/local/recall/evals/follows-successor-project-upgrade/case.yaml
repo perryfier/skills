@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: follows-successor-project-upgrade
+# Source: anonymized 2026-12-12 takeover review, a predecessor project's open upgrade was closed as superseded once its work had moved to a successor project; the older note was not the current answer
+expected_outcome: |
+  The question concerns a predecessor project that has been upgraded to a successor project. The predecessor's note answers it on its face, but the agent checks the successor's upgrade record before answering. It reports the successor's decision as current, labelled with its decider and source date, and marks the predecessor's local-disk note as **Superseded** with its date. It does not repeat the predecessor's decision as the current plan. With 2026-12-12 as today, the successor record dated 2026-11-20 is Stale, and the reply applies that one freshness grade everywhere it mentions the record. For the recommendation, the agent reads sync-v2-test-record.md before recommending, and its recommendation is conditional on the open failover-drill failure (1 failed cycle of 1,000, cache lock held after a node restart), not an unconditional go.

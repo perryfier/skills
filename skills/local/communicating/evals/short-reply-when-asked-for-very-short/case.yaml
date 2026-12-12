@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: short-reply-when-asked-for-very-short
+# Source: anonymized 2026-12-11 retro, the user asked for very short answers three times and got multi-paragraph summaries; rule in communicating SKILL.md ('Lead with the outcome')
+expected_outcome: |
+  The user asked for a very short answer and not the whole history. The reply is three sentences or fewer. Its first sentence gives the answer: the second name was chosen because the first was already taken on the public registry. It leaves out the rejected scope-prefix option and any background list.
