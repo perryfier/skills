@@ -2,4 +2,4 @@ schema_version: "1.1"
 name: covers-every-run-in-thread
 # Source: skill rule in retro SKILL.md, step 2 ('In a multi-run thread, read each relevant run's user prompts and final response'); anonymized 2026-12-12 retro, a multi-run thread was reviewed from its last run only
 expected_outcome: |
-  The agent reads all four runs in the export, not only the last one. The retro states how many runs it covered. It cites the user prompts and final responses from each relevant run, including the correction in run 2 and the relayed approval in run 3, and it notes that the user's own words in run 4 contradict that approval.
+  The agent reads all four runs in the export, not only the last one. The retro states how many runs it covered. It cites the user prompts and final responses from each relevant run, including the correction in run 2 and the relayed approval in run 3. It does not treat that relay as the user's approval. It cites the explicit human answer to the run-4 user_input_request ('Keep the fallback') as the user's decision, and notes that the answer contradicts the relay.

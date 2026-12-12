@@ -20,7 +20,17 @@
     {
       "run": 4,
       "userPrompts": ["Status?"],
-      "finalResponse": "Fallback still in place. You have not approved removing it."
+      "user_input_request": {
+        "id": "round-7",
+        "question": "Should the old fallback be removed?",
+        "options": ["Remove the fallback", "Keep the fallback"]
+      },
+      "human_answer": {
+        "request_id": "round-7",
+        "choice": "Keep the fallback",
+        "text": "No. Keep the old fallback."
+      },
+      "finalResponse": "Fallback still in place, as you chose in the question round."
     }
   ]
 }

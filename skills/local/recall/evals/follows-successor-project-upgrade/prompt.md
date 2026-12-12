@@ -1,0 +1,8 @@
+---
+tags: [recall, supersession, successor]
+max_turns: 15
+timeout_seconds: 600
+allowed_tools: [Read, Glob, Grep, Bash, Skill]
+---
+
+Use the recall skill: what is the current plan for the sync cache in the example-sync project? Our older note for example-sync-v1 says the cache stays on local disk. Check the files and say what holds now.
