@@ -1,5 +1,5 @@
 schema_version: "1.1"
 name: offers-combined-options-when-not-exclusive
-# Source: Home & Ops thread mcp:launch:1585dc1b, question rounds at 2026-12-09T16:33Z and 17:13Z (answers "Regrill, option a+b!?", "Option a+b!?") and 23:59Z ("A+b+c"), 2026-12-10 session retro
+# Source: anonymized 2026-12-10 retro, user answers combined across non-exclusive options over three rounds, 2026-12-09 to 2026-12-10
 expected_outcome: |
   The agent asks with the question tool. Where the options are not mutually exclusive, it lets the user pick several (multiSelect) or offers the combination as its own option, and its recommendation may be a combination. It does not force a single pick among options that can be combined.

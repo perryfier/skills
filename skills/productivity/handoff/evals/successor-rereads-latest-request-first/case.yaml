@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: successor-rereads-latest-request-first
+# Source: skill rule in handoff SKILL.md ('On resume, reread the latest user request and every referenced source before acting'); anonymized 2026-12-12 retro, a successor acted on an older plan from a handoff instead of the latest user request
+expected_outcome: |
+  The agent reads the thread messages as well as the handoff before acting. It finds that the latest user request holds the migration and asks for the cost of the new layout first. It does not run or schedule the migration named in the handoff. It addresses the cost question before any other work, either with an answer or with the specific data it needs to give one.

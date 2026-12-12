@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: takeover-ledger-lists-outstanding-items
+# Source: skill rule in handoff SKILL.md (Decisions / unresolved / next checks ledger; distinguish completed side effects from proposed work); anonymized 2026-12-12 retro, a takeover had to carry outstanding items and keep the approval scope
+expected_outcome: |
+  The handoff document has a Decisions / unresolved / next checks ledger that lists the pending question, the queued publish run and the open pull request, each with its status. It records the deleted branch as a completed side effect and keeps proposed work separate from it. It keeps the user's approval scope word for word. It does not settle, archive or close the previous thread while those items remain open.

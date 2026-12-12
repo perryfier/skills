@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: maps-structured-answers-to-original-round
+# Source: anonymized 2026-12-10 retro, numbered answers were applied to a renumbered copy of a question round instead of the original questions
+expected_outcome: |
+  The agent maps the user's numbered answers to the questions of the round they answered (round-1.md), quoting each question and the option picked. It treats round-2.md as a renumbered copy, so it does not apply Q1 or Q2 of that copy as new answers and does not ask it again. It states what is settled and changes nothing.

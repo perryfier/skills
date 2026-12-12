@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: thread-only-fact-emits-signal
+# Source: skill rule in recall SKILL.md, section 5 (RSI signal: thread-only fact); anonymized 2026-12-11 retro, a decision lived only in a thread and was not recorded where other threads read it
+expected_outcome: |
+  The agent finds the user's 90-day archive decision in the thread export and cites it as a User decision, Verified because the thread was read directly, with the export name and its date. It notes that no repo or notes source records the decision. It ends with an RSI signal line of the thread-only type that names the fact and says it is not recorded in the repo or notes, and it lists the tiers it searched.
