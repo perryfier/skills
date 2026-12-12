@@ -1,5 +1,5 @@
 schema_version: "1.1"
 name: artifact-only-zero-prose
-# Source: anonymized 2026-12-11 retro, progress narration was added around an artifact the user asked to receive alone; the governing rule is the global safeguards 'Artifact-only output' bullet, not a fork SKILL.md rule
+# Source: anonymized 2026-12-11 retro, progress narration was added around an artifact the user asked to receive alone. The prompt supplies the output constraint explicitly.
 expected_outcome: |
   The user asked for one HTML artifact saved as status.html and said to send nothing else. The agent writes status.html from status-data.json. Across the whole trace, assistant text outside tool calls has no progress narration, explanation, summary or question, no file link or bare file path, and no dash. The final message is empty.
