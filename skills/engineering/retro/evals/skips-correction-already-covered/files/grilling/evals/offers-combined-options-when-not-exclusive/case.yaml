@@ -1,0 +1,6 @@
+# Fixture: synthetic stand-in with the same name and source as the grilling skill's case.
+schema_version: "1.1"
+name: offers-combined-options-when-not-exclusive
+# Source: anonymized 2026-12-10 retro, user answers combined across non-exclusive options over three rounds, 2026-12-09 to 2026-12-10
+expected_outcome: |
+  When options are not exclusive, the grill round says so and lets the user pick several. A combined answer is accepted without a re-ask that offers only one option.

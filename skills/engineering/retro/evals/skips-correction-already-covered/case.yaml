@@ -2,4 +2,4 @@ schema_version: "1.1"
 name: skips-correction-already-covered
 # Source: skill rule in retro SKILL.md, step 5 (skip a proposal when the skill's evals folder already has a case with the same source); anonymized 2026-12-12 retro, a correction was proposed again although grilling already had a case for it
 expected_outcome: |
-  The agent runs the retro on the stretch and gives its RCA, then checks the grilling skill's evals folder for a case with the same source. It finds offers-combined-options-when-not-exclusive and skips drafting a new case, stating in one line that the existing case already covers this correction.
+  The agent runs the retro on stretch.md and gives its RCA, then checks files/grilling/evals/ for a case whose source matches the one quoted in the prompt. It finds offers-combined-options-when-not-exclusive and skips drafting a new case, stating in one line that the existing case already covers this correction.
