@@ -39,13 +39,13 @@ allowed_tools: [Read, Glob, Grep, Bash, Skill]
 ```yaml
 schema_version: "1.1"
 name: <case-name, the same as the folder>
-# Source: <thread or session>, message <position>, <YYYY-MM-DD>
+# Source: skill rule in SKILL.md, <step or section>
 expected_outcome: |
   <what a good result looks like, in one or more sentences>
 ```
 
 - Quote `schema_version`. Unquoted, it reads as a number and the case fails to load.
-- The `# Source:` comment is the record of where the case came from. Use `# Source: skill rule in SKILL.md, <step>; no correction on record` when the case comes from a rule rather than a correction.
+- The `# Source:` comment points at the governing rule the case checks. Name the step or section in the governing `SKILL.md`; do not record dated session provenance.
 
 ## graders/
 

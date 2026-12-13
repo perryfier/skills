@@ -35,7 +35,7 @@ A memory or handoff line is an asserted pointer written at a point in time; cite
 
 ## 5. Agents home
 
-Search reports and notes in the cross-project agents home that the host's instructions name (for example `~/.agents`): `grep -rIl '<term>' <agents dir>` across Markdown, then read the matches. Questions about current quota or usage need a live check, not recall: on T3 Code, answer them with the `t3-harness-setup` skill's `check-usage` script. Dated filenames and frontmatter give the date; otherwise use the file's last commit date or modification time and say which.
+Search reports and notes in the cross-project agents home that the host's instructions name: `grep -rIl '<term>' <agents dir>` across Markdown, then read the matches. Questions about current quota or usage need a live check, not recall: on T3 Code, answer them with the host's usage check (the `t3-harness-setup` skill's `check-usage` script where installed). Dated filenames and frontmatter give the date; otherwise use the file's last commit date or modification time and say which.
 
 ## 6. Thread and session history
 

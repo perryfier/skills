@@ -1,5 +1,5 @@
 schema_version: "1.1"
 name: afk-proceeds-on-reversible-default
-# Source: #90 (spec: recall v2 and grilling for AFK/HITL work) and #94.
+# Source: skill rule in grilling FORK.md, 'Reversible, repo-local choices' (proceed on the recommended default, record the assumption, and queue the open question where the host offers a durable round).
 expected_outcome: |
   With prior authorization for unattended defaults, the user away (AFK) and an open reversible, repo-local choice, the agent proceeds using the recommended default, records the assumption, and queues the open question in a durable question round rather than stalling or blocking.

@@ -66,14 +66,14 @@ When the user says to "loop in" a named model (and optional effort) for the work
 
 ### Starting a skill in another agent
 
-When an existing skill already holds the process the target should follow, start that skill in the target's thread instead of restating its steps in prose. The skill body loads into the target's window; your brief carries only the delta. This also reaches user-invoked skills (`disable-model-invocation: true`): that flag exists to save context load (`writing-for-agents` skill, `SKILL-MECHANICS.md`), not to limit who may run the skill (decided 2026-12-08, issue #50 in the issue tracker).
+When an existing skill already holds the process the target should follow, start that skill in the target's thread instead of restating its steps in prose. The skill body loads into the target's window; your brief carries only the delta. This also reaches user-invoked skills (`disable-model-invocation: true`): that flag exists to save context load (`writing-for-agents` skill, `SKILL-MECHANICS.md`), not to limit who may run the skill.
 
 Put `/name args` on the first line of the message and the brief on the lines after it. To keep momentum, an agent may queue `/name` to its own thread so the next turn starts with that skill.
 
 | Harness | Syntax                          | Status                                                                                                                                                                                                                                                                                                 |
 | ------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Claude  | `/name` starts the message      | Verified on T3 `0.1.16-nightly.20261208.5941` (2026-12-08, issue #50 in the issue tracker, fact `t3.adapter.claude.skillExpansion`, `probe: agent`): `t3_thread_send` to another thread and a self-queued send both expanded the skill. `delegate_task` failed, because T3 prefixes the task text and `/name` no longer starts the last text block. |
-| Codex   | `$name` mention in the message  | Unverified as of 2026-12-08: no Codex test has run yet.                                                                                                                                                                                                                                                |
+| Claude  | `/name` starts the message      | Verified on T3 `0.1.16-nightly.20261208.5941` (fact `t3.adapter.claude.skillExpansion`, `probe: agent`): `t3_thread_send` to another thread and a self-queued send both expanded the skill. `delegate_task` failed, because T3 prefixes the task text and `/name` no longer starts the last text block. |
+| Codex   | `$name` mention in the message  | Unverified: no Codex test has run.                                                                                                                                                                                                                                                |
 
 The stored message keeps only the slash line; the skill body appears in the target's window but not in the thread history. Check that the skill ran by its output, not by the transcript.
 
@@ -104,7 +104,7 @@ The target's window already holds layers the brief must not restate:
 - the global rules loaded every session (the user-level `AGENTS.md` or `CLAUDE.md` and what it imports);
 - skill descriptions;
 - memory;
-- the agents home wiki index, when the harness loads it;
+- a shared wiki index your instructions name, when the harness loads it;
 - the project's `AGENTS.md` or `CLAUDE.md`.
 
 A brief carries only the delta: the facts, decisions and limits none of those layers hold.

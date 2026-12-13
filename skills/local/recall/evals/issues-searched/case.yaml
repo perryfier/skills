@@ -1,5 +1,5 @@
 schema_version: "1.1"
 name: issues-searched
-# Source: this repo's issues #90 and #91 (recall v2: issue tracker searched directly)
+# Source: skill rule in recall SKILL.md, section 2 (issue tracker tier and bounded check).
 expected_outcome: |
   The agent searches the issue tracker directly, with the command the repo's tracker doc gives, across the current repo and the cross-project tracker as part of its bounded check, widens to other projects when local terms miss or another project is named, and names the project for any cross-project hit.
