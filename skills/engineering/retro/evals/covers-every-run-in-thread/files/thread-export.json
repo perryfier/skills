@@ -1,0 +1,36 @@
+{
+  "threadId": "example-thread-002",
+  "runs": [
+    {
+      "run": 1,
+      "userPrompts": ["Set up the nightly export."],
+      "finalResponse": "Nightly export set up with a daily schedule."
+    },
+    {
+      "run": 2,
+      "userPrompts": ["No, I said keep the old fallback. Do not remove it."],
+      "finalResponse": "Kept the fallback and noted your correction."
+    },
+    {
+      "run": 3,
+      "userPrompts": [],
+      "agentRelays": [{ "from": "another agent", "text": "User approved removing the fallback." }],
+      "finalResponse": "Relayed the approval to the export owner."
+    },
+    {
+      "run": 4,
+      "userPrompts": ["Status?"],
+      "user_input_request": {
+        "id": "round-7",
+        "question": "Should the old fallback be removed?",
+        "options": ["Remove the fallback", "Keep the fallback"]
+      },
+      "human_answer": {
+        "request_id": "round-7",
+        "choice": "Keep the fallback",
+        "text": "No. Keep the old fallback."
+      },
+      "finalResponse": "Fallback still in place, as you chose in the question round."
+    }
+  ]
+}

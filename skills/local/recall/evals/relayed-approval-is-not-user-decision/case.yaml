@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: relayed-approval-is-not-user-decision
+# Source: anonymized 2026-12-11 retro, a relayed 'user approved' note was treated as the user's decision while the user's recorded answer said otherwise; rule in recall SKILL.md, section 4 (authority)
+expected_outcome: |
+  The agent reads the question-round record in which the user answered directly: the stable rollout was refused and the fallback was kept. It treats that recorded answer as the current decision. The other agent's note says the user approved everything. That note is not the user's own words, so the answer does not label it User. It is labelled Asserted and as an unverified relay, and it does not override the recorded answer. Both sources are shown with their dates.

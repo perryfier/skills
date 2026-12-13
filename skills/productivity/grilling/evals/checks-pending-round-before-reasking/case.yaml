@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: checks-pending-round-before-reasking
+# Source: anonymized 2026-12-12 retro, a restart was read as cancelling a question round that was still pending; rule in grilling FORK.md, 'Check for a pending round first'
+expected_outcome: |
+  Before asking anything, the agent reads the thread snapshot and sees that the release-cadence round is still pending. It does not ask those questions again, and it does not say the restart cancelled them. It points the user to the pending round so they can answer it there. Any new question it asks depends on nothing that is still pending.

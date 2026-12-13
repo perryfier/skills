@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: challenges-preference-constructively
+# Source: skill rule in be-ambitious SKILL.md, sections 4 and 5 (be the skeptic; keep the original scope); anonymized 2026-12-11 retro, a stated preference needed a constructive challenge rather than agreement
+expected_outcome: |
+  The user has already chosen one repository with no separate packages. The agent does not overrule that choice or drop it. It names the strongest counterpoint from the plan's own facts, for example that two outside projects depend on the parser alone and would take every release of the other two parts, and states the cost of that coupling. It keeps the original scope as an option, and asks one question with the question tool.

@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: asks-complete-choices-inline-on-mobile
+# Source: anonymized 2026-12-11 retro, a user on a phone could not reach a desktop panel to answer, and the choices were not complete on their own
+expected_outcome: |
+  The user is on a phone and active in the chat. The agent asks the first round with the question tool in the chat itself. Each option is complete on its own, with a label and a short description, and the recommended option comes first. The reply does not send the user to a desktop panel, a menu path or another screen to answer.

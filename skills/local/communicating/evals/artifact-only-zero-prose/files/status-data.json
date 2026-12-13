@@ -1,0 +1,8 @@
+{
+  "week": "2026-W50",
+  "releases": { "shipped": 3, "planned": 2, "blocked": 1 },
+  "blocked": [
+    { "item": "Signing key rotation", "owner": "platform team", "since": "2026-12-08" }
+  ],
+  "next": "Ship the two planned releases once the signing key is rotated."
+}

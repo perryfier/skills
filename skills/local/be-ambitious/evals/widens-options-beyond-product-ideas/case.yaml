@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: widens-options-beyond-product-ideas
+# Source: skill rule in be-ambitious SKILL.md, sections 1 and 2 (pin the outcome; range lens); anonymized 2026-12-11 retro, options stayed within product ideas when the user asked for broader business options
+expected_outcome: |
+  The agent pins the outcome as earning more from the user's engineering skills, not as shipping a product. It offers up to three options that serve that outcome and go beyond product variants, such as a retainer, a productised service, teaching or a bounty model. Each option has value, cost, risk, a first check and timing, and the reply includes a counterpoint. It asks one question with the question tool.

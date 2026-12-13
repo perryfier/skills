@@ -1,0 +1,15 @@
+{
+  "threadId": "example-thread-001",
+  "checkedAt": "2026-12-12T09:00:00Z",
+  "pendingRequestCount": 1,
+  "pendingRound": {
+    "key": "round/example-thread-001/release-cadence",
+    "askedAt": "2026-12-11T18:20:00Z",
+    "questions": [
+      { "id": "Q1", "text": "Ship on a fixed weekly train, or on demand?" },
+      { "id": "Q2", "text": "Who approves a release: the maintainer alone, or a second reviewer?" }
+    ]
+  },
+  "answers": null,
+  "serverRestartedAt": "2026-12-11T19:05:00Z"
+}
