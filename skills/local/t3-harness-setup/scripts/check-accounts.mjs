@@ -85,7 +85,7 @@ export function formatAccounts(result) {
   return lines.join("\n");
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (import.meta.main ?? (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url))) {
   const result = await collectAccounts();
   console.log(formatAccounts(result));
   if (result.duplicates.length) process.exitCode = 1;
