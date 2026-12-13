@@ -26,10 +26,14 @@ Facts (`skills/local/t3-harness-setup/scripts/t3-facts.json`, `probe: agent`): `
 
 Read the target before choosing a mode: whether a turn is running or the thread is idle, its pending questions, its queued items and where its current work has reached. `t3_thread_read` reports the status and `pendingRequestCount`; `t3_pending_request list` and `t3_queue list` name what is waiting.
 
-- **Running, and the message touches its current work:** steer. On a long-horizon run, say when to apply it, such as "apply at your next checkpoint".
+This pointer-and-queue regime governs agent-to-agent sends. A user steering an agent always steers.
+
+- **Busy on its current work:** steer a pointer of 10 lines or fewer, saying when to apply it, such as "apply at your next checkpoint", and queue the substance. New work and FYIs queue.
 - **Independent and not time-sensitive:** queue.
 - **Idle:** start a new turn.
 - **Plan obsolete:** restart, but only once the progress so far is saved. If it is not, steer the save first.
+
+On a long generation, a busy agent that receives a steer finishes its current coherent answer first, then adds a brief addendum for the steer. It restarts only when the plan is obsolete and the progress so far is checkpointed; until then it applies the steer at the next checkpoint.
 
 ### Stale pending questions
 
@@ -37,7 +41,7 @@ A pending question blocks the target, so settle it before sending new work. Answ
 
 ### Stale queues
 
-`t3_queue list` shows what has waited behind earlier turns. Cancel or edit the items that later work superseded, and `promote_to_steer` the ones that are now urgent, passing the active run as `targetRunId`. Groom only the items this sender or the orchestrator sent; another sender's queue is theirs to clear.
+`t3_queue list` shows what has waited behind earlier turns. Cancel or edit the items that later work superseded, and `promote_to_steer` the ones that are now urgent, passing the active run as `targetRunId`. Groom only the items this sender or the orchestrator sent; another sender's queue is theirs to clear. For an always-busy target, the sender keeps its own queued items groomed as later work lands and expires stale ones visibly, with a `superseded by <link>` note where the target can see it, rather than leaving them to run out of context.
 
 Fact (`skills/local/t3-harness-setup/scripts/t3-facts.json`, `probe: agent`): `t3.mcp.threadStateTools` (verified on T3 `0.1.16-nightly.20261208.5941`, 2026-12-09).
 
@@ -46,6 +50,12 @@ Fact (`skills/local/t3-harness-setup/scripts/t3-facts.json`, `probe: agent`): `t
 - **Issue link:** tracked work. The issue holds the brief; the message is one line with the link.
 - **Portable handoff file:** a new harness, directory or colleague. Use the `handoff` skill.
 - **Delegated agent:** where the host offers T3-native `delegate_task`, use it to start the brief; otherwise use the host's native subagent. Start it with a fresh context window, not a fork of this one. The brief is everything the target sees, so it carries every field under Built.
+
+### Silent delegates
+
+A delegated worker stays silent while its work runs and makes one final return to its parent when done. The parent relays that result to the user once, as a digest. Silence governs the return to the parent: when the user enters the worker's thread directly, the worker converses normally there.
+
+Batch FYIs together and keep each to one line, grouped into a single queued item or a single relayed line, rather than sending each as its own message.
 
 ### Standing crew posture
 
