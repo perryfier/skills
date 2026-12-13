@@ -8,7 +8,7 @@ disable-model-invocation: true
 Write a handoff document summarising the current conversation so a fresh agent can continue the work. Choose the delivery mode based on where the next session will run:
 
 - **Continuation in a T3 thread (this one or another):** always inline, whatever the provider or model. For an existing thread staying on its current provider, send the handoff document with `t3_thread_send` and `freshContext: true`; this queues the message for a fresh context and does not steer the current session (the full send modes are in the `communicating` skill's `context-window.md` reference, where that skill is installed). For a different provider, see the provider-switch rules below instead of queueing a send. Write no file, and send it yourself: never route it through another agent. The thread history is the durable record. On another host, use its equivalent thread-message tool and fresh-context option when available.
-- **Portable file:** only when no T3 thread will receive the handoff: a colleague, a harness outside T3, or a directory no thread can reach. Save it in a durable handoff collection and add it to that collection's index. If none exists, create `~/.agents/handoffs/` with an `index.md`.
+- **Portable file:** only when no T3 thread will receive the handoff: a colleague, a harness outside T3, or a directory no thread can reach. Save it in a durable handoff collection and add it to that collection's index. If none exists, create one where your instructions name, with an `index.md`; if they name no location, ask the user where to put it.
 
 When the user names a model, effort or other option for the next session in this thread:
 

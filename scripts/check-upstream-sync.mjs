@@ -9,8 +9,9 @@
 // this repo bans em dashes. Upstream commits after the pin are warnings.
 //
 // Run: npm run check-upstream-sync. The clone of `owner/name` is looked up at
-// <refs>/<name>, where <refs> is UPSTREAM_REFS or ~/refs. Without a clone the
-// comparison is reported as SKIP; with UPSTREAM_REFS set, a missing clone fails.
+// <refs>/<name>, where <refs> is UPSTREAM_REFS, which the caller sets
+// explicitly. Without UPSTREAM_REFS set, the comparison is reported as SKIP;
+// with it set, a missing clone fails.
 import { NodeRuntime, NodeServices } from "@effect/platform-node"
 import { Config, Console, Effect, FileSystem, Option, Path, Result, Schema } from "effect"
 import { ChildProcess, ChildProcessSpawner } from "effect/process"
@@ -130,14 +131,13 @@ export const bodyDifferences = (local, upstream, rewrites) => {
   return problems
 }
 
-// Resolves where upstream clones live: UPSTREAM_REFS (configured: a missing clone fails),
-// else ~/refs (a missing clone is skipped). The clone of `owner/name` is <root>/<name>.
+// Resolves where upstream clones live: UPSTREAM_REFS, which the caller sets
+// explicitly (configured: a missing clone fails). Without it, no folder is
+// assumed and the comparison is skipped. The clone of `owner/name` is <root>/<name>.
 export const resolveRefs = Effect.gen(function*() {
-  const paths = yield* Path.Path
   const configured = yield* Config.option(Config.String("UPSTREAM_REFS"))
   if (Option.isSome(configured)) return { root: configured.value, configured: true }
-  const home = yield* Config.option(Config.String("HOME"))
-  return { root: Option.isSome(home) ? paths.join(home.value, "refs") : undefined, configured: false }
+  return { root: undefined, configured: false }
 })
 
 // True when a remote URL (https, ssh, or scp-style, with or without .git or a trailing /) names `owner/repo`.

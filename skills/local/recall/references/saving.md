@@ -13,7 +13,7 @@ Route each Class 1 fact (and each Class 2 suggestion) to its home:
 | **Tracked work or project decision** | An issue in the user's own tracker: the repo's tracker or the cross-project tracker the host's instructions name, written with that tracker's commands. Sanitize it, because the repo may be public: no personal details, account names or local paths. Upstream or third-party trackers get a `Save candidate:` line instead. |
 | **Trade-off decision or domain term** | Route through `domain-modeling` (call the Skill tool with `"domain-modeling"`) for an ADR or glossary entry. |
 | **Repo-local note or convention** | An existing notes or docs location named in the repo's agent instructions (`AGENTS.md`, `CLAUDE.md`). If none is named, ask the user with the host's question tool and offer the closest existing doc first. |
-| **Cross-project fact** (preference, tool or account fact, cross-repo lesson) | The cross-project agents home named in the host's instructions (for example `~/.agents`), readable by every harness. |
+| **Cross-project fact** (preference, tool or account fact, cross-repo lesson) | The cross-project agents home named in the host's instructions, readable by every harness. |
 
 Harness memory is a source, not a destination: recall reads it as an Asserted source and writes its notes to the destinations above.
 

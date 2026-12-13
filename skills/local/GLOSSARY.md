@@ -50,7 +50,7 @@ _Avoid_: juror, panelist, voter
 
 **Frozen question**:
 The single text every **Member** of a **Council** receives: the decision, its options, the uncertainty it resolves, the evidence and what is out of scope.
-_Avoid_: prompt, brief (a brief is wider: see the agents home glossary)
+_Avoid_: prompt, brief (a brief is wider)
 
 ### Harness
 
@@ -69,4 +69,4 @@ _Avoid_: account, instance, login
 ## Flagged ambiguities
 
 - "local" means both a **Fork-local skill** and anything on the user's machine. Resolved: say **Fork-local** for the skill bucket, and name the machine or path otherwise.
-- "brief" is used both for a **Council**'s **Frozen question** and for any task handed to another agent. Resolved: the **Council** text is the **Frozen question**; "brief" keeps its wider cross-project sense.
+- "brief" is used both for a **Council**'s **Frozen question** and for any task handed to another agent. Resolved: the **Council** text is the **Frozen question**; "brief" keeps its wider sense.

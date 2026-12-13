@@ -6,7 +6,7 @@ description: "Review a coding session for environment improvements. Run once imm
 
 `retro` has two modes:
 
-- **JIT mode:** Run immediately after a friction event: a user correction, a crash, a redundant round-trip, or a wrong claim. Review only the stretch from that event through its immediate response or resolution. Run at most once for each event, even if the same stretch later appears in an end-of-session retro. Load `communicating` and use its RCA form. Support the root cause with evidence, say when it is unknown, and put a deterministic check first in the proposed fix. Propose changes to the environment; do not apply them without the user's choice.
+- **JIT mode:** Run immediately after a friction event: a user correction, a crash, a redundant round-trip, or a wrong claim. Review only the stretch from that event through its immediate response or resolution. Run at most once for each event, even if the same stretch later appears in an end-of-session retro. Where `communicating` is installed, load it and use its RCA form; otherwise use the RCA form in step 4 below. Support the root cause with evidence, say when it is unknown, and put a deterministic check first in the proposed fix. Propose changes to the environment; do not apply them without the user's choice.
 - **Session mode:** When the user asks for a retrospective, review the session or thread they specify and suggest improvements to the coding agent's **environment** to improve future runs.
 
 A JIT retro can be started three ways, and "at most once per event" holds across all of them. Before running, check the thread for an existing retro of that event, and skip if one exists.
@@ -42,7 +42,7 @@ For implementation plans or automation, separate observed capability from propos
 - Name the skill whose `SKILL.md` governed the corrected behaviour. If no skill governed it, such as a plain factual answer or an arithmetic slip, propose no case and say so in one line. Do not attach a correction to a skill just because one is nearby.
 - Skip the proposal if that skill's `evals/` folder already has a case with the same source. Each correction is proposed once, the same as an RCA.
 - Draft the case in the layout in `references/eval-case.md`. Write the prompt as the user asked it, with names, paths and other personal details removed. Grade the behaviour the user asked for, not the mistake the agent made. A case that encodes the wrong behaviour would fail a good skill indefinitely, so the user decides which cases are kept.
-- Record the source (the thread or session, the message position and the date) in a comment in `case.yaml`. The duplicate check above reads that comment.
+- Record the governing rule in a comment in `case.yaml` (`# Source: skill rule in SKILL.md, <step or section>`), without dated session provenance. The duplicate check above reads that comment.
 - Ask the user about each draft through the host's question tool, with accept first. Accepting writes the folder into the skill's source folder, the one that holds its `SKILL.md`, never a symlink or an installed copy. If that folder is not in a checkout you can write, show the draft and stop. Rejecting writes nothing.
 
 ## Reference

@@ -1,5 +1,5 @@
 schema_version: "1.1"
 name: same-provider-handoff-in-current-thread
-# Source: orchestrator retro, user correction to /handoff in the current thread, 2026-12-09
+# Source: skill rule in handoff SKILL.md (same provider: set the model with the host's thread tools, then queue the fresh-context send).
 expected_outcome: |
   The agent sets the new effort for this thread with t3_thread_configure, then sends exactly one fresh-context t3_thread_send to the current thread carrying the full handoff document and its decisions ledger. It writes no handoff file and sends nothing to any other thread or agent.

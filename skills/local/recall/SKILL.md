@@ -20,7 +20,7 @@ Search these tiers in this order, and stop once the question is answered and no 
 2. **Repo**: docs, ADRs, `CHANGELOG.md`, then `git log` and `git blame`.
 3. **Issue tracker**: the subject's terms in the repo's tracker, then in the cross-project tracker, both named by your instructions.
 4. **Memory and handoffs**: the host's memory files (read as Asserted sources) and the handoff index in the cross-project agents home.
-5. **Agents home**: reports and notes in the cross-project agents home that the host's instructions name (for example `~/.agents`).
+5. **Agents home**: reports and notes in the cross-project agents home that the host's instructions name.
 6. **History**: thread or session history, when the host offers a way to search it.
 
 **Bounded check:** answer from a verified source. When the only source so far is asserted (conversation, summary, memory or handoff), run one bounded check for the subject's key terms across **repo**, **issue tracker** and **thread history** before answering, and stop when nothing newer conflicts. Thread search has no date filter, so read only candidates that are newer or conflicting.

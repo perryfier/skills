@@ -2,7 +2,7 @@
 
 Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all operations.
 
-This fork's tracker is `perryfier/skills`. Pass `--repo perryfier/skills` (or run `gh repo set-default perryfier/skills` once per clone), because `gh` in a fork can default to the upstream parent. The repo is public: keep personal details, account names and local paths out of issue text.
+This repo's tracker is `<owner>/<repo>`. Pass `--repo <owner>/<repo>` (or run `gh repo set-default <owner>/<repo>` once per clone), because `gh` in a fork can default to the upstream parent. The repo is public: keep personal details, account names and local paths out of issue text.
 
 ## Conventions
 
