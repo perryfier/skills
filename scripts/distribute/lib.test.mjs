@@ -15,8 +15,8 @@ test('Claude config paths come only from Claude provider instances in fixture se
 
 test('Antigravity profile home is keyed by the SHA-256 of its instance ID', () => {
   assert.equal(
-    antigravityProfileDir('/providers/antigravity', 'agy-sls'),
-    '/providers/antigravity/5c8ff0703e79521d2afcff98544e58c86a93360c31251e293302ee7867f383b7',
+    antigravityProfileDir('/providers/antigravity', 'example-profile'),
+    '/providers/antigravity/922b86f93edb6be8944bb4b360be71abdf14769e683851ac848067a216143b6d',
   );
 });
 

@@ -232,7 +232,7 @@ export async function probeT3Facts({ home = os.homedir(), t3Home: configuredT3Ho
   return { checked, drifted, agentOnly };
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (import.meta.main ?? (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url))) {
   const report = await probeT3Facts();
   if (process.argv.includes("--json")) {
     console.log(JSON.stringify(report, null, 2));

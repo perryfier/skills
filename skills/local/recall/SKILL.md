@@ -1,12 +1,12 @@
 ---
 name: recall
 argument-hint: "What are you trying to recall?"
-description: Find what was decided, recorded or done before, labelling each claim with its decider and source date, and auto-save stated decisions, preferences and corrections. Use when the current step depends on a prior decision, convention or past attempt, when the user asks what was decided earlier or where something was recorded, when the user states a decision, preference or correction, or asks to remember or save a fact. Questions about how the code works now go to the code.
+description: Find what was decided, recorded or done before, labelling each claim with its decider and source date, and save decisions only when authorized. Use when the current step depends on a prior decision, convention or past attempt, when the user asks what was decided earlier or where something was recorded, when the user states a decision, preference or correction, or asks to remember or save a fact. Questions about how the code works now go to the code.
 ---
 
 # Recall
 
-Your output is a **cited answer**: every claim carries its source (a path, commit, issue, thread or session ID), its decider and its date. Stated user decisions, preferences and corrections auto-save to their routed home with a one-line notice; agent inferences appear as **Save candidate** lines.
+Your output is a **cited answer**: every claim carries its source (a path, commit, issue, thread or session ID), its decider and its date. Stated user decisions, preferences and corrections may be saved with permission. Report the destination. Offer inferences as **Save candidate** lines.
 
 ## 1. Pin the question
 
@@ -40,7 +40,7 @@ Lead with the answer, then the evidence, one line per finding. Label every claim
 - **Source status:** **Verified** (code, git, tool output, or an issue or thread read directly) or **Asserted** (memory, summary, chat).
 - **Decider:** **User** (the user stated it), **Recorded** (a person wrote it into the tracker, an ADR or a doc) or **Inferred** (the agent's own inference).
 
-**Authority:** User and Recorded decisions outrank Inferred ones, even when an Inferred one is newer. Among User and Recorded decisions, the newest Verified one is current. When sources conflict, show each with its date, give the current one as the answer, and mark the other **Superseded**. Flag as **Stale** anything older than about two weeks (today minus the source date) and name what could have changed since.
+**Authority:** User and Recorded decisions outrank Inferred ones, even when an Inferred one is newer. Among User and Recorded decisions, the newest Verified one is current. When sources conflict, show each with its date, give the current one as the answer, and mark the other **Superseded**. Flag time-sensitive facts as **Stale** when they exceed the freshness window for the task and name what could have changed since.
 
 ```markdown
 **Answer:** <one or two sentences>
@@ -63,9 +63,9 @@ When nothing turns up, keep guesses out and offer the next place a human could l
 
 ## 5. Save and emit RSI signals
 
-Save in two classes. Read [references/saving.md](references/saving.md) before writing for the routing table, note format, dedupe and supersession rules, and guardrails:
+Save only when the user or the host has explicitly authorized retention. Otherwise offer a save candidate for either class. Read [references/saving.md](references/saving.md) before writing for the routing table, note format, dedupe and supersession rules, and guardrails:
 
-- **Class 1 (auto-save):** the user's own stated decisions, preferences and corrections (even without an explicit "remember" or "save"), plus verified supersession of a stale note found during search. Dedupe or supersede at the routed destination, then output a one-line notice naming where it went: `Saved: <destination> (<short summary>).`
+- **Class 1 (auto-save):** the user's own stated decisions, preferences and corrections, plus verified supersession of a stale note found during search. Dedupe or supersede at the routed destination, then output a one-line notice naming where it went: `Saved: <destination> (<short summary>).`
 - **Class 2 (save candidate):** agent inferences, patterns or lessons not explicitly stated by the user. Offer each as a closing line for the user to decide on: `Save candidate: <one-line summary> -> <suggested destination>`.
 
 **RSI signals (optional closing lines):** when recall hits a gap, end the answer with one line per signal naming its type and evidence. Recall only emits these lines for `/retro` and the issue tracker; it never acts on them itself.

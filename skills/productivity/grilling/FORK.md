@@ -9,6 +9,8 @@ Fork-owned rules for `grilling`. Loaded before each round from [SKILL.md](SKILL.
 - **Recall history first:** before recommending on a decision that was inherited, deferred, or cancelled earlier, call the Skill tool with "recall" (where installed) and cite what you found; a recommendation made before that recall is a guess.
 - **Read per-repo guardrails** (protected paths, required companions, merge gates, push rules) from the repo's agent instructions (`AGENTS.md`, `CLAUDE.md`, or equivalent) before recommending or acting.
 
+Use host-specific examples below only when the corresponding tools exist. Without an explicit policy for unattended work, wait for the user before making a decision.
+
 ## Asking rounds (HITL: user present)
 
 - **Check for a pending round first:** before asking a round, check whether an earlier round is still waiting for the user. In T3, `t3_thread_read` reports `pendingRequestCount`. If one is pending, point the user to it instead of asking again: a server restart or a model switch does not cancel a pending round, and its answers can arrive hours later.

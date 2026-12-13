@@ -47,7 +47,7 @@ export function copilotInstance(instanceId, instance) {
       && `${instanceId} ${instance.displayName ?? ""} ${instance.config?.agentId ?? ""}`.toLowerCase().includes("copilot"));
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (import.meta.main ?? (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url))) {
   const usage = () => {
     console.error("Usage: node t3-home.mjs <t3-home | settings | profile <provider> [instanceId] | usage-cache <instanceId>>");
     process.exitCode = 2;

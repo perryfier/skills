@@ -21,9 +21,9 @@ If a council already ran on this decision, stop here unless new evidence or a na
 
 ## 2. Budget gate
 
-Before any fan-out, call the Skill tool with "t3-harness-setup" and run its `check-usage` script with `--json`. Re-read it now: a quota figure from earlier in the thread is stale.
+Check current availability and budget through the host. If installed, `t3-harness-setup` provides a usage check for T3.
 
-- Skip any profile at or above the ceiling the local model-routing guide sets for its provider. Prefer free routes and idle profiles.
+- Apply the user’s spending limits and respect any host routing policy.
 - Treat a profile whose quota comes back unavailable, empty or older than the current window as having no proven headroom: skip it, or ask the user for its budget before dispatch. Use live data where the script supports it.
 - Read each candidate's provider and model from live host metadata, never from a label in a prompt.
 - If the host has no such script, ask the user for the budget through the host's question tool before dispatching.

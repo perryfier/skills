@@ -9,9 +9,9 @@ script never writes under `~/.copilot`.
 ## Install
 
 `install.sh` defaults to `--dry-run`. It reads the profile list from
-`~/.t3/userdata/settings.json`, clones `perryfier/skills` at the requested ref,
+`~/.t3/userdata/settings.json`, clones the current GitHub origin at the requested ref,
 and prints planned add, replace, and duplicate-backup counts. Choose a ref with
-`--ref`, which defaults to `main`.
+`--ref`, which defaults to `main`. Set `SKILLS_REPOSITORY=owner/repo` to override the source. Check the source in the dry run before applying.
 
 Run `scripts/distribute/install.sh --apply --ref main` to install. The skills
 CLI runs with telemetry disabled. It installs all expected skills outside

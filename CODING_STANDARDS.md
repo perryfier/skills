@@ -1,4 +1,4 @@
-Source: perryfier/agents-home standards/effect-v4.md, copied 2026-12-09. Update this copy when the source changes. The last section, "Repo-local review rules", is not in the source: keep it when re-syncing.
+This repository uses Effect v4 for TypeScript and JavaScript. The final section covers local review rules.
 
 # Effect v4 standard for TypeScript and JavaScript
 

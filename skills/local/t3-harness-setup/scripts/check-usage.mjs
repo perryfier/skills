@@ -169,7 +169,7 @@ export function formatTable(rows) {
   const widths = lines[0].map((_, col) => Math.max(...lines.map((line) => String(line[col] ?? "").length)));
   return lines.map((line) => line.map((cell, col) => String(cell ?? "").padEnd(widths[col])).join("  ").trimEnd()).join("\n");
 }
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (import.meta.main ?? (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url))) {
   const rows = await collectUsage({ live: process.argv.includes("--live") });
   if (process.argv.includes("--json")) for (const row of rows) console.log(JSON.stringify(row)); else console.log(formatTable(rows));
 }

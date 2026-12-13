@@ -36,7 +36,10 @@ TMP_DIR="$(mktemp -d)"
 cleanup() { find "$TMP_DIR" -depth -delete; }
 trap cleanup EXIT
 SOURCE_DIR="$TMP_DIR/source"
-git clone --quiet --depth 1 --single-branch --branch "$REF" https://github.com/perryfier/skills.git "$SOURCE_DIR"
+source "$SCRIPT_DIR/source.sh"
+export SKILLS_REPOSITORY
+SKILLS_REPOSITORY=$(distribution_source)
+git clone --quiet --depth 1 --single-branch --branch "$REF" "https://github.com/$SKILLS_REPOSITORY.git" "$SOURCE_DIR"
 DEPLOYED_SHA="$(git -C "$SOURCE_DIR" rev-parse HEAD)"
 
 DISTRIBUTE_MODE="$MODE" DISTRIBUTE_REF="$REF" DEPLOYED_SHA="$DEPLOYED_SHA" node --input-type=module - "$SCRIPT_DIR/lib.mjs" "$SOURCE_DIR" "$SETTINGS" "$HOME_DIR" <<'NODE'
@@ -59,7 +62,7 @@ const targets = [
   ...claude.map(({ instanceId, configDir }) => [`claude:${instanceId}`, path.join(configDir, 'skills')]),
   ...antigravity.map(([id, dir]) => [`antigravity:${id}`, path.join(dir, 'usage-home/.gemini/config/skills')]),
 ];
-console.log(`Mode: ${process.env.DISTRIBUTE_MODE}; source: perryfier/skills@${process.env.DISTRIBUTE_REF} (${process.env.DEPLOYED_SHA}); expected skills: ${expected.length}`);
+console.log(`Mode: ${process.env.DISTRIBUTE_MODE}; source: ${process.env.SKILLS_REPOSITORY}@${process.env.DISTRIBUTE_REF} (${process.env.DEPLOYED_SHA}); expected skills: ${expected.length}`);
 console.log('Planned counts by harness:');
 for (const [label, target] of targets) {
   let add = 0;
@@ -88,7 +91,7 @@ console.log(`Antigravity profiles discovered from settings.json: ${antigravity.l
 NODE
 
 if [[ "$MODE" == dry-run ]]; then
-  printf 'CLI plan: skills add perryfier/skills@%s --global --yes --force --full-depth --agent claude-code --agent codex --skill <each expected skill> (Codex, OpenCode, Copilot and Kiro all read ~/.agents/skills)\n' "$REF"
+  printf 'CLI plan: skills add %s@%s --global --yes --force --full-depth --agent claude-code --agent codex --skill <each expected skill> (Codex, OpenCode, Copilot and Kiro all read ~/.agents/skills)\n' "$SKILLS_REPOSITORY" "$REF"
   printf 'Additional links: Pi plus each Antigravity profile home. Kiro duplicates and the global lock file will be backed up before replacement.\n'
   printf 'Dry-run only. No harness directories, lock files, or tags were changed.\n'
   exit 0
@@ -164,15 +167,15 @@ fi
 cli_args=(--global --yes --force --full-depth)
 for agent in claude-code codex; do cli_args+=(--agent "$agent"); done
 for skill in "${SKILLS[@]}"; do cli_args+=(--skill "$skill"); done
-printf 'Installing fork skills from perryfier/skills@%s for global agent targets\n' "$REF"
+printf 'Installing fork skills from %s@%s for global agent targets\n' "$SKILLS_REPOSITORY" "$REF"
 # Unset CLAUDE_CONFIG_DIR so the plain run targets ~/.claude, not the caller's T3 profile.
-env -u XDG_STATE_HOME -u CLAUDE_CONFIG_DIR DISABLE_TELEMETRY=1 skills add "perryfier/skills@$REF" "${cli_args[@]}"
+env -u XDG_STATE_HOME -u CLAUDE_CONFIG_DIR DISABLE_TELEMETRY=1 skills add "$SKILLS_REPOSITORY@$REF" "${cli_args[@]}"
 
 for config_dir in "${CLAUDE_CONFIG_DIRS[@]}"; do
   profile_args=(--global --yes --force --full-depth --agent claude-code)
   for skill in "${SKILLS[@]}"; do profile_args+=(--skill "$skill"); done
   printf 'Installing fork skills to Claude profile %s\n' "$config_dir"
-  env -u XDG_STATE_HOME CLAUDE_CONFIG_DIR="$config_dir" DISABLE_TELEMETRY=1 skills add "perryfier/skills@$REF" "${profile_args[@]}"
+  env -u XDG_STATE_HOME CLAUDE_CONFIG_DIR="$config_dir" DISABLE_TELEMETRY=1 skills add "$SKILLS_REPOSITORY@$REF" "${profile_args[@]}"
 done
 
 # Codex, Kiro and OpenCode also read ~/.agents/skills, now filled by the CLI. Back up old copies that would duplicate names.
@@ -228,5 +231,5 @@ if (fs.existsSync(lockPath)) {
 }
 NODE
 
-printf 'Install complete for perryfier/skills@%s. Backups: %s\n' "$REF" "$BACKUP_DIR"
+printf 'Install complete for %s@%s. Backups: %s\n' "$SKILLS_REPOSITORY" "$REF" "$BACKUP_DIR"
 printf 'Antigravity may not load skills in current versions. Links are installed for future versions.\n'

@@ -1,5 +1,7 @@
 # Saving a note
 
+If storage is not authorized, suggest a destination and stop before writing.
+
 See [SKILL.md](../SKILL.md) for the Class 1 and Class 2 definitions and the exact `Saved:` and `Save candidate:` output-line formats.
 
 ## Routing table

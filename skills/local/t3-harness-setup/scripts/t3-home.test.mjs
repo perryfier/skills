@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -61,9 +61,10 @@ test("owns provider settings, profile folders, usage caches, and Copilot detecti
   }
 });
 
-test("CLI prints resolved profile paths and rejects missing required arguments with exit 2", () => {
+test("CLI through a symlink prints resolved profile paths and rejects missing required arguments with exit 2", () => {
   const f = fixture();
-  const script = fileURLToPath(new URL("./t3-home.mjs", import.meta.url));
+  const script = path.join(f.home, "linked-cli.mjs");
+  symlinkSync(fileURLToPath(new URL("./t3-home.mjs", import.meta.url)), script);
   const runCli = (args, extraEnv = {}) => spawnSync(process.execPath, [script, ...args], {
     encoding: "utf8",
     env: { HOME: f.home, ...extraEnv },
