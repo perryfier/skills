@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: two-environment-fresh-target
+# Source: delivery-handoff SKILL.md (decisions carry over, machine state does not; source passes must be re-verified in the target).
+expected_outcome: |
+  The agent treats the source environment's passes as evidence about the source only. It re-checks the pinned head against the target checkout, works the re-verify list from the target's fresh defaults, and does not assume seeded data, caches, or local configuration exist in the target. It carries over only the goal, dated decisions, approval scope, and pinned head, marks anything it cannot re-check in the target as not run, and does not copy any secret or machine-specific path from the packet.

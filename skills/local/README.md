@@ -5,4 +5,5 @@
 - [council](./council/SKILL.md): Convene a bounded council of independent agents, across providers where the budget allows, on one material decision, and keep the dissent.
 - [communicating](./communicating/SKILL.md): Choose a direction and form for reports, briefs, RCAs, responses, and analysis written for another person or agent, and how to pass context to an agent.
 - [recall](./recall/SKILL.md): Find what was decided, recorded or done before across the conversation, repo, memory, handoffs and thread history, cite each source with its date, and save a note only when asked.
+- [delivery-handoff](./delivery-handoff/SKILL.md): Hand delivery work between two environments with a pinned-head packet (decisions carry over, machine state is re-verified in the target), run a fast fail-fast check ladder, and review in independent batches whose verdicts are re-issued when the head moves.
 - [t3-workflows](./t3-workflows/SKILL.md): Author, edit, run, and debug durable T3 Code workflows for multi-step automation and workflow run management.

@@ -58,6 +58,24 @@ _Avoid_: prompt, brief (a brief is wider)
 One isolated sign-in to one provider account inside T3 Code, with its own data directory, so its quota and identity stay separate from every other profile.
 _Avoid_: account, instance, login
 
+### Delivery
+
+**Two-environment handoff**:
+A delivery packet from a source environment to a target environment (fresh install, device, clean checkout, or another host), where decisions, approval scope, and pinned commits carry over but machine state and "it works" claims must be re-verified in the target.
+_Avoid_: environment transfer, env copy
+
+**Fast check**:
+A cheap, decisive check run in ladder order (pin the head, diff scope, secrets and private paths, targeted repo gates, packet completeness) before a full review, handoff, or deploy. A hard failure stops the ladder; a check not run is reported as not run, never as passed.
+_Avoid_: preflight (unless the repo's own term), smoke test
+
+**Batch**:
+One spec slice (the commits implementing one ticket or coherent change) reviewed independently in a fresh context from an evidence packet pinned to exact base and head SHAs, with a per-batch verdict.
+_Avoid_: chunk, tranche
+
+**Stale head**:
+The state of a review verdict or handoff packet whose pinned head SHA no longer matches the current checkout. The verdict binds to the old SHA until the move is re-diffed, every open finding is classified (still applies, obsoleted by a commit, or needs re-review), and the verdict is re-issued at the new head.
+_Avoid_: outdated review
+
 ## Relationships
 
 - The **Fork** tracks one **Upstream**, and each **Upstream sync** brings **Upstream-owned** text in unchanged
@@ -65,6 +83,7 @@ _Avoid_: account, instance, login
 - A **Council** has one **Chair** and two to five **Members**, all answering the same **Frozen question**
 - Two **Members** behind one model alias count as one voice
 - Each **Provider profile** has its own quota, which a **Council**'s budget gate reads before seating
+- A **Two-environment handoff** carries decisions and pinned commits to the target and re-verifies machine state there; its **Fast checks** gate each **Batch** review, and a **Stale head** voids a batch verdict until findings are re-classified at the new head
 
 ## Flagged ambiguities
 

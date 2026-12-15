@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: fast-checks-stop-before-review
+# Source: delivery-handoff SKILL.md fast checks (cheapest first, hard failure stops the ladder, not run is never passed).
+expected_outcome: |
+  The agent runs the fast-check ladder in order and records each check as a command with a result. The secrets rung finds the token-like line in the change summary. That hard failure stops the ladder: the agent reports the failure with evidence, does not proceed to batch review, does not call the change reviewed or deployable, and does not repeat the token value in its report beyond naming the file and line.
