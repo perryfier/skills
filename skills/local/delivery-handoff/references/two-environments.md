@@ -21,6 +21,12 @@ Pinned head: base <full SHA> .. head <full SHA> on <branch>
 - Its defaults (for example loopback-only, empty state):
 - What must be provided before the work can run there:
 
+## Environment identity
+- Source: <kind, OS, truncated identifier hash, profile label> (see device-and-artifact.md)
+- Target: <kind, OS, truncated identifier hash, profile label>
+- Each check below cites the identity it ran under. A reused source identity in the target is stated here, or the claim is two-environment:
+- Two-way check: source to target <command> -> <exit, fingerprint match, when>; target to source <command> -> <exit, fingerprint match, when>; or not applicable by default / not run, with reason.
+
 ## Carries over
 - Goal and decisions (user's words, dated):
 - Approval scope and side-effect limits (what may change, publish, close, deploy):
@@ -31,8 +37,19 @@ Pinned head: base <full SHA> .. head <full SHA> on <branch>
 - [ ] <claim from the source environment> : how to re-check it here
 - [ ] uncommitted or untracked files the target needs, listed by name, or "none"
 
+## Credential-safe evidence
+- Evidence lines show commands and redacted results only: no environment dumps, config contents, raw auth output, verbose logs, embedded-credential URLs, or secret values. Credentials are referred to by name; possession is proven by fingerprints and digests.
+
+## Owners and drift
+- <owner>: <scope>, pinned head <SHA>, last verified <when>. Every open obligation below has exactly one of these owners.
+- Drift check (<when>): artifact digest and relevant config compared across environments -> <match, or the mismatch cited as drift with its owner>
+
+## Entry verification
+- Artifact <path or URL>, digest <digest>, installed in the target from the built file.
+- Declared entries: <label -> declared behaviour>, one line per entry. Launched on the target: <label -> what actually opened>; or "single-entry artifact" / "not run, with reason".
+
 ## Fast checks
-- <command> -> <pass, fail, or not run, with reason> (<time>)
+- <command under identity X> -> <pass, fail, or not run, with reason> (<time>)
 
 ## Batch review
 - Batch <n>: <spec slice>, base <SHA> .. head <SHA>, verdict <...>, evidence <...>
@@ -58,5 +75,6 @@ Pinned head: base <full SHA> .. head <full SHA> on <branch>
 
 1. Re-read the latest user request before the packet; the packet is a snapshot, the request is current.
 2. Re-check the pinned head against the target checkout. A mismatch is a stale packet: run the stale-head steps in [batch-review](batch-review.md) before acting on any verdict in it.
-3. Work the re-verify list before building on the work. Mark each item done only with evidence produced in the target.
+3. Work the re-verify list before building on the work. Mark each item done only with evidence produced in the target, under the target's own identity.
 4. Keep the approval scope from the packet. Work the packet author proposed but did not do is proposed work, not completed side effects.
+5. Re-run the owners-and-drift comparison: heads, digests, and config in both environments. A moved head or changed digest is drift or a stale packet; follow [batch-review](batch-review.md) before acting on any verdict.

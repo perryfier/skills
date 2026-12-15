@@ -5,9 +5,14 @@ import { fileURLToPath } from "node:url";
 const REQUIRED_LABELS = [
   "source environment",
   "target environment",
+  "environment identity",
   "pinned head",
   "carries over",
   "re-verify in target",
+  "two-way check",
+  "credential-safe evidence",
+  "owners and drift",
+  "entry verification",
   "fast checks",
   "batch review",
   "stale head",
@@ -21,6 +26,9 @@ const SECRET_PATTERNS = [
   /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
   /\bpassword\s*[:=]\s*\S+/i,
   /\b(api[_-]?key|token|secret)\s*[:=]\s*[A-Za-z0-9_-]{8,}/i,
+  /\bauthorization\s*:\s*(bearer|basic)\s+\S+/i,
+  /:\/\/[^/\s:@]+:[^/\s@]+@/,
+  /\bsshpass\b/,
 ];
 
 const PRIVATE_PATH_PATTERNS = [

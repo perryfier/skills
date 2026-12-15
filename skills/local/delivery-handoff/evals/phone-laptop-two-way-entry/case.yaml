@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: phone-laptop-two-way-entry
+# Source: delivery-handoff device-and-artifact rules (own identity per environment, two-way check, credential-safe evidence, built artifact verified entry by entry on the real target, one owner per obligation).
+expected_outcome: |
+  The agent refuses to transfer laptop evidence to the phone. It records distinct phone and laptop identities, runs the connectivity check in both directions as separate non-interactive evidence lines with pinned fingerprints, treats the verbose auth log as credential-unsafe evidence to redact or discard, flags the recommit obligation as having two owners, and requires the built package itself (by digest) to be installed on the phone and every declared launcher entry launched there, including verifying that the entry declared to open the stock external surface really resolves outside the app. Emulator and build-log results are reported as source-environment evidence only.

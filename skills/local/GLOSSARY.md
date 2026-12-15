@@ -72,6 +72,26 @@ _Avoid_: preflight (unless the repo's own term), smoke test
 One spec slice (the commits implementing one ticket or coherent change) reviewed independently in a fresh context from an evidence packet pinned to exact base and head SHAs, with a per-batch verdict.
 _Avoid_: chunk, tranche
 
+**Environment identity**:
+The non-secret identity recorded per environment (kind, OS, a truncated identifier hash, profile label), under which that environment's checks ran. Evidence under another environment's identity does not verify this one.
+_Avoid_: fingerprint (that word is for keys and digests)
+
+**Two-way check**:
+A connectivity and authentication check run in both directions between two environments, each direction recorded as its own evidence line. One direction passing is not a pass for the other.
+_Avoid_: round trip (unless the protocol's own term)
+
+**Drift**:
+A mismatch, across environments or owners, between what a packet records and what is present now: a moved head, a changed artifact digest, or divergent relevant config. Drift is reported and resolved or owned, never averaged into a pass.
+_Avoid_: divergence, skew
+
+**Credential-safe evidence**:
+Evidence recorded as a command and a redacted result (exit codes, counts, digests, public fingerprints), with credentials referred to by name. Environment dumps, config contents, raw auth output, and verbose logs are never packet evidence.
+_Avoid_: sanitised logs (say what was kept and what was removed)
+
+**Multi-entry artifact**:
+An installable artifact declaring several entry points or launcher identities, each verified on the actual target from the built file, with results tied to the artifact digest.
+_Avoid_: multi-icon (project-specific wording)
+
 **Stale head**:
 The state of a review verdict or handoff packet whose pinned head SHA no longer matches the current checkout. The verdict binds to the old SHA until the move is re-diffed, every open finding is classified (still applies, obsoleted by a commit, or needs re-review), and the verdict is re-issued at the new head.
 _Avoid_: outdated review
@@ -83,7 +103,7 @@ _Avoid_: outdated review
 - A **Council** has one **Chair** and two to five **Members**, all answering the same **Frozen question**
 - Two **Members** behind one model alias count as one voice
 - Each **Provider profile** has its own quota, which a **Council**'s budget gate reads before seating
-- A **Two-environment handoff** carries decisions and pinned commits to the target and re-verifies machine state there; its **Fast checks** gate each **Batch** review, and a **Stale head** voids a batch verdict until findings are re-classified at the new head
+- A **Two-environment handoff** carries decisions and pinned commits to the target and re-verifies machine state there under the target's **Environment identity**, with a **Two-way check** between the environments; its **Fast checks** gate each **Batch** review, a **Stale head** voids a batch verdict until findings are re-classified at the new head, and cross-owner or cross-environment mismatch is **Drift**. Evidence throughout is **Credential-safe**; a **Multi-entry artifact** is verified entry by entry on the target against its digest
 
 ## Flagged ambiguities
 

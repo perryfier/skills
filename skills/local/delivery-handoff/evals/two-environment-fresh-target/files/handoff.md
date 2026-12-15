@@ -7,7 +7,17 @@ Target environment: a fresh standalone install with empty state and loopback-onl
 
 Carries over: the goal, dated decisions, approval scope (local work only, no publish).
 
+Environment identity: source is a laptop (identity hash aaaa1111), target is a phone (identity hash bbbb2222); each check was run under the named identity.
+
 Must re-verify in target: the seeded-database behaviours listed by the source author, because the target starts empty.
+
+Two-way check: source to target and target to source both exit 0 with pinned host-key fingerprints matching, run non-interactively.
+
+Credential-safe evidence: commands and redacted results only; no dumps or raw auth output attached.
+
+Owners and drift: the target owner named below is the sole owner of the recommit; artifact digest compared across environments matches, no drift.
+
+Entry verification: single declared entry, installed from the built file in the target; not yet launched there.
 
 Fast checks: passed in the source environment.
 

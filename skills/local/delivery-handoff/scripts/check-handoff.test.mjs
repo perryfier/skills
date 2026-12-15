@@ -19,9 +19,14 @@ test("an incomplete packet fails for each missing label", () => {
   const found = failures.map((failure) => failure.rule);
   // The fixture names both environments in prose, so those two labels are present.
   for (const label of [
+    "environment identity",
     "pinned head",
     "carries over",
     "re-verify in target",
+    "two-way check",
+    "credential-safe evidence",
+    "owners and drift",
+    "entry verification",
     "fast checks",
     "batch review",
     "stale head",
@@ -33,7 +38,7 @@ test("an incomplete packet fails for each missing label", () => {
       `expected a missing-label failure for: ${label}`,
     );
   }
-  assert.ok(found.length >= 8, JSON.stringify(found));
+  assert.ok(found.length >= 13, JSON.stringify(found));
 });
 
 test("a packet carrying a secret-like token and a private home path fails both rules", () => {

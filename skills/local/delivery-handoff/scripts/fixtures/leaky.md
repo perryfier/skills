@@ -15,9 +15,29 @@ Fresh standalone install.
 
 Goal and decisions.
 
+## Environment identity
+
+Source: laptop, identity hash aaaa1111. Target: phone, identity hash bbbb2222.
+
 ## Must re-verify in target
 
 - [ ] Re-run the checks.
+
+## Two-way check
+
+Both directions exit 0. Debug output attached: Authorization: Bearer abcdefgh12345678 from the session log.
+
+## Credential-safe evidence
+
+Raw session output attached for completeness.
+
+## Owners and drift
+
+One owner named.
+
+## Entry verification
+
+Not run.
 
 ## Fast checks
 

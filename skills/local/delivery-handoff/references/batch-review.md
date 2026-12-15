@@ -18,6 +18,7 @@ The reviewer gets, and nothing else (fresh context, no author's explanation):
 - The standards sources for the repo.
 - The fast-check evidence lines for this batch.
 - The batch's approval scope: what the author was allowed to change, publish, or close.
+- The environment identities the batch was verified under, the two-way check lines between them, and the owners-and-drift list. A batch whose evidence ran under another environment's identity, or whose obligation has no single owner, goes back before review starts.
 
 ## Findings and verdict
 
@@ -38,3 +39,11 @@ A verdict binds to the pinned head SHA. If the head moves before the verdict is 
 4. Until then the batch is `not reviewed` at the new head, however clean the old verdict was.
 
 The same rule applies to a handoff packet: a packet whose pinned head no longer matches the checkout is a stale packet first and evidence second. Re-pin, re-diff, resend.
+
+### Drift from overlapping owners
+
+Drift is a stale head arriving through another owner, or through the target environment changing under the batch:
+
+- Another owner's commits touch this batch's files, or the artifact digest or relevant config in the target no longer matches the packet. Classify exactly as for a moved head: re-diff, mark each affected finding still applies, obsoleted by `<commit>`, or needs re-review (identity and entry evidence under a new digest is re-run, not re-labelled).
+- Two owners holding one open obligation, or an obligation with none, fails the packet before review. Resolve ownership in the packet; the reviewer does not guess it.
+- A drift comparison dated before the last change to the target, head, or artifact proves nothing about the present. Re-run it at verdict time and cite its time.
