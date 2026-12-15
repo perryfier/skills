@@ -1,3 +1,5 @@
+> **Archived.** This skill was removed in the skill-audit pruning (next release after 1.3.2) and replaced by [grilling](https://aihero.dev/skills-grilling) in its re-pitch mode, for a message that did not land.
+
 ## What it does
 
 You type `wait-what` when you did not understand a message. The [agent](https://www.aihero.dev/ai-coding-dictionary/agent) then re-pitches what it just said. It adds the context you were missing, writes in plain English, and uses the vocabulary from your project's `GLOSSARY.md`.

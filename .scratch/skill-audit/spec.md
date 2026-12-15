@@ -114,3 +114,5 @@ In-progress (a 2, b 1, c 6):
 For `in-progress/` skills, a (c) classification is a promotion blocker: the skill must justify a separate existence before any move into a promoted bucket, and staying in `in-progress/` is the current demoted state. That is why the audit ticket list creates no merge or removal ticket for these six; classification, not pruning, is the point for a bucket that ships through distribution but is public beta by design.
 
 Totals: **a 7, b 14, c 22** of 43. The (c) group is the pruning pool; (a) and (b) skills are kept unless a ticket says otherwise.
+
+The table above is the snapshot at audit time. Tickets 01 and 03 remove `grill-me`, `grill-with-docs`, and `wait-what` (all class c) into `grilling` modes, so after that merge the shipped set is 40 skills (a 7, b 14, c 19) and the plugin manifest promotes 24.

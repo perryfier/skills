@@ -4,8 +4,8 @@
 
 **Blocked by:** 01 (both edit grilling; land in grilling in ticket order).
 
-**Status:** ready-for-agent
+**Status:** implemented in the stacked alias-merge pull request (unmerged, shadow mode)
 
-- [ ] grilling documents the re-pitch mode with the folded instruction intact
-- [ ] The removed skill exits its bucket, the indexes, and the plugin manifest; its docs page becomes an archived page naming the replacement
-- [ ] Router references updated; skill checks and tests pass
+- [x] grilling documents the re-pitch mode with the folded instruction intact
+- [x] The removed skill exits its bucket, the indexes, and the plugin manifest; its docs page becomes an archived page naming the replacement
+- [x] Router references updated; skill checks and tests pass
