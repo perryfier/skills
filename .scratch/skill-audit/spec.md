@@ -6,7 +6,7 @@ The shipped skill set has grown by accretion. Nearly half of it does not deliver
 
 ## Solution
 
-Classify every shipped skill (promoted buckets plus Fork-local skills; `misc/` and `in-progress/` already ship nothing and are out of scope) into exactly one primary category:
+Classify every shipped skill into exactly one primary category. "Shipped" here means the set `findSkills` in `scripts/distribute/lib.mjs` installs: every bucket under `skills/` except `deprecated/` and `misc/`, so engineering, productivity, `in-progress/`, and `local/` all ship through the distribution and local-link scripts. The Claude Code plugin manifest is narrower (promoted engineering and productivity only) and does not define shipped for this audit. On this branch that set is 43 skills, including the `delivery-handoff` skill carried by the two earlier commits on this branch:
 
 - **(a) Improves delivered software**: the skill's primary output is a change to software or its shipped artifacts.
 - **(b) Prevents expensive mistakes**: the skill's primary output is a verification or decision discipline whose failure cost dwarfs the cost of running it.
@@ -39,14 +39,14 @@ Category (c) receives the deepest skepticism: each (c) skill must justify its se
 
 ## Out of Scope
 
-- Auditing `misc/`, `in-progress/`, and `deprecated/` skills, which already ship nothing.
+- Auditing `misc/` and `deprecated/` skills, which `findSkills` excludes and which ship nothing through distribution.
 - Merging any pull request (shadow mode ends only on explicit owner approval).
 - Changing the invocation model, the plugin layout, or upstream-sync mechanics.
 - Rewriting surviving skills beyond folding in the removed skill's unique content.
 
 ## Further Notes
 
-### Classification of the 34 shipped skills
+### Classification of the 43 shipped skills
 
 Promoted engineering (a 5, b 6, c 9):
 
@@ -97,4 +97,20 @@ Fork-local (a 0, b 4, c 3):
 | t3-harness-setup | c | Configures and audits provider machinery around the skills |
 | t3-workflows | c | Authors machinery that sequences agents and trackers (large; scripts exempt from skepticism) |
 
-Totals: **a 5, b 13, c 16** of 34. The (c) group is the pruning pool; (a) and (b) skills are kept unless a ticket says otherwise.
+In-progress (a 2, b 1, c 6):
+
+| Skill | Class | Primary output |
+| --- | --- | --- |
+| perfect-docs | a | A restructured, checked documentation site (a shipped artifact) measured against an explicit target |
+| setup-ts-deep-modules | a | Enforced entry-point boundaries in the delivered TypeScript code |
+| claude-handoff | b | Stops context loss between sessions, as `handoff` does, by handing off to a fresh background agent |
+| chief-of-staff | c | Delegates to and sequences subagents; maintains a wiki for later sessions |
+| loop-me | c | Runs a `grilling` session whose output is workflow specs other machinery then implements |
+| software-factory | c | Shared language for designing agent machinery; no software or mistake-prevention primary output |
+| writing-beats | c | Exploit-phase stage of the writing workflow; assembles fragments into beats for `writing-shape` |
+| writing-fragments | c | Explore-phase stage of the writing workflow; mines fragments for `writing-beats` |
+| writing-shape | c | Exploit-phase stage of the writing workflow; shapes beats into an article paragraph by paragraph |
+
+For `in-progress/` skills, a (c) classification is a promotion blocker: the skill must justify a separate existence before any move into a promoted bucket, and staying in `in-progress/` is the current demoted state. That is why the audit ticket list creates no merge or removal ticket for these six; classification, not pruning, is the point for a bucket that ships through distribution but is public beta by design.
+
+Totals: **a 7, b 14, c 22** of 43. The (c) group is the pruning pool; (a) and (b) skills are kept unless a ticket says otherwise.
