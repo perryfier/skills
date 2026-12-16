@@ -1,3 +1,5 @@
+> **Archived.** This skill was removed in the skill-audit pruning (next release after 1.3.2) and replaced by [grilling](https://aihero.dev/skills-grilling), which runs the same interview statelessly when there is no working directory.
+
 ## What it does
 
 `grill-me` takes a **loose idea** and interviews you until you can commit to it. You do not need a worked-out plan to start, because the [session](https://www.aihero.dev/ai-coding-dictionary/session) exists to produce one. It asks in **rounds**. Each round is the whole **frontier**, which is every question whose prerequisites you have already settled. So it never asks you something that depends on an answer it hasn't heard yet.

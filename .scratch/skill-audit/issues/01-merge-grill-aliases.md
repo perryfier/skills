@@ -4,10 +4,10 @@
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** implemented in the stacked alias-merge pull request (unmerged, shadow mode)
 
-- [ ] grilling documents the with-docs variant and invokes domain-modeling in that mode
-- [ ] Both alias skills are removed from their buckets, the top-level and bucket indexes, and the plugin manifest
-- [ ] Their docs pages remain as archived pages naming the replacement, per the docs rules for a skill removed outright
-- [ ] The router and any other shipped skill no longer route to the aliases
-- [ ] Skill checks, frontmatter checks, lint, and the test suite pass; no shipped file references the removed names as live skills
+- [x] grilling documents the with-docs variant and invokes domain-modeling in that mode
+- [x] Both alias skills are removed from their buckets, the top-level and bucket indexes, and the plugin manifest
+- [x] Their docs pages remain as archived pages naming the replacement, per the docs rules for a skill removed outright
+- [x] The router and any other shipped skill no longer route to the aliases
+- [x] Skill checks, frontmatter checks, lint, and the test suite pass; no shipped file references the removed names as live skills

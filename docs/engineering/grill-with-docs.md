@@ -1,3 +1,5 @@
+> **Archived.** This skill was removed in the skill-audit pruning (next release after 1.3.2) and replaced by [grilling](https://aihero.dev/skills-grilling) in its with-docs mode, which runs the same interview and records the domain model inline.
+
 ## What it does
 
 `grill-with-docs` interviews you about a plan or design until you and the [agent](https://www.aihero.dev/ai-coding-dictionary/agent) share one understanding of it, and writes the vocabulary and the hard decisions into your repo while it does. It is the same interview [grill-me](https://aihero.dev/skills-grill-me) runs (a round of questions, then wait, then the next round), pointed at a codebase.

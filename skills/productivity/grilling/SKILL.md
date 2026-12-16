@@ -10,6 +10,11 @@ Work the tree in **rounds**. The **frontier** is every decision whose prerequisi
 
 Before each round, read [FORK.md](FORK.md) for fork rules: live fact checks, recall before recommending, question tool and pending-round checks, AFK/HITL handling, and per-repo guardrails.
 
+## Modes
+
+- **With docs:** when the user asks to grill with docs (the former `grill-with-docs` entry point), also call the Skill tool with "domain-modeling" and record settled decisions as ADRs and glossary entries as the rounds settle them, rather than at the end.
+- **Re-pitch:** when the user says the last message did not land (the former `wait-what` entry point), stop and re-pitch that message instead of grilling on: give the missing context, use ASD-STE100 Simplified Technical English, and use the ubiquitous language from `GLOSSARY.md` (follow `GLOSSARY-MAP.md` to the right one if the repo has more than one).
+
 Format a round like so:
 
 ```

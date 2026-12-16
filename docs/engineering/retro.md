@@ -78,7 +78,7 @@ The input is different. [improve-codebase-architecture](https://aihero.dev/skill
 `retro` runs in two places in the main chain: JIT after friction, then optionally in session mode at the end to review how the broader chain went:
 
 ```txt
-grill-with-docs → to-spec → to-tickets → implement → code-review → retro
+grilling → to-spec → to-tickets → implement → code-review → retro
 ```
 
 Run it after a build worth learning from, in the same session or pointed at that session's log. You can skip it after a smooth build.

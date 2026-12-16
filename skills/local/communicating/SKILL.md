@@ -23,4 +23,4 @@ Read the matching direction and form reference:
 
 For a brief, any message to another agent, or a user request to loop in a named model, also read [context-window](references/context-window.md): send modes, standing crew posture, starting a skill in another agent, what a brief carries, how long it may be, and how much to spell out for the receiving model.
 
-For questionnaire design, use the `to-questionnaire` skill. For pull requests, use the `pr` skill. For portable handoffs, use the `handoff` skill. For a message that did not land, use the `wait-what` skill. For documents agents consume, use the `writing-for-agents` skill.
+For questionnaire design, use the `to-questionnaire` skill. For pull requests, use the `pr` skill. For portable handoffs, use the `handoff` skill. For a message that did not land, use the `grilling` skill. For documents agents consume, use the `writing-for-agents` skill.
