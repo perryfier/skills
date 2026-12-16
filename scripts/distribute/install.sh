@@ -12,8 +12,9 @@ usage() {
   cat <<'EOF'
 Usage: install.sh [--dry-run | --apply] [--ref REF]
 
-Default mode is --dry-run. --apply changes harness skill directories and the
-skills CLI lock file, making a backup first.
+Default mode is --dry-run. --apply changes harness skill directories and, when
+the skills CLI is present, its lock file, making a backup first. When the CLI is
+missing (for example on a phone sandbox) it copies the skills directly instead.
 EOF
 }
 
@@ -27,13 +28,15 @@ while (($#)); do
   esac
 done
 
-for command in git node skills; do
+for command in git node; do
   command -v "$command" >/dev/null || { printf 'Required command not found: %s\n' "$command" >&2; exit 1; }
 done
+HAS_SKILLS_CLI=0
+if command -v skills >/dev/null; then HAS_SKILLS_CLI=1; fi
 [[ -r "$SETTINGS" ]] || { printf 'Missing T3 settings file: %s\n' "$SETTINGS" >&2; exit 1; }
 
 TMP_DIR="$(mktemp -d)"
-cleanup() { find "$TMP_DIR" -depth -delete; }
+cleanup() { rm -rf -- "$TMP_DIR"; }
 trap cleanup EXIT
 SOURCE_DIR="$TMP_DIR/source"
 source "$SCRIPT_DIR/source.sh"
@@ -42,29 +45,20 @@ SKILLS_REPOSITORY=$(distribution_source)
 git clone --quiet --depth 1 --single-branch --branch "$REF" "https://github.com/$SKILLS_REPOSITORY.git" "$SOURCE_DIR"
 DEPLOYED_SHA="$(git -C "$SOURCE_DIR" rev-parse HEAD)"
 
-DISTRIBUTE_MODE="$MODE" DISTRIBUTE_REF="$REF" DEPLOYED_SHA="$DEPLOYED_SHA" node --input-type=module - "$SCRIPT_DIR/lib.mjs" "$SOURCE_DIR" "$SETTINGS" "$HOME_DIR" <<'NODE'
+DISTRIBUTE_MODE="$MODE" DISTRIBUTE_REF="$REF" DEPLOYED_SHA="$DEPLOYED_SHA" HAS_SKILLS_CLI="$HAS_SKILLS_CLI" node --input-type=module - "$SCRIPT_DIR/lib.mjs" "$SOURCE_DIR" "$SETTINGS" "$HOME_DIR" <<'NODE'
 import fs from 'node:fs';
 import path from 'node:path';
-const [{ findSkills, treeHash, discoverClaudeProfiles, antigravityProfileDir, duplicateNames, listSkillEntries }] = await Promise.all([
+const [{ findSkills, treeHash, discoverClaudeProfiles, distributionTargets, duplicateNames, listSkillEntries }] = await Promise.all([
   import(process.argv[2]),
 ]);
 const [source, settingsPath, home] = process.argv.slice(3);
 const expected = findSkills(source);
 const settings = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
 const claude = discoverClaudeProfiles(settings);
-const antigravityRoot = path.join(home, '.t3/userdata/providers/antigravity');
-const antigravity = Object.keys(settings.providerInstances ?? {}).filter((id) => settings.providerInstances[id].driver === 'antigravity')
-  .map((id) => [id, antigravityProfileDir(antigravityRoot, id)]);
-const targets = [
-  ['claude-code', path.join(home, '.claude/skills')],
-  ['codex', path.join(home, '.agents/skills')],
-  ['pi', path.join(home, '.pi/agent/skills')],
-  ...claude.map(({ instanceId, configDir }) => [`claude:${instanceId}`, path.join(configDir, 'skills')]),
-  ...antigravity.map(([id, dir]) => [`antigravity:${id}`, path.join(dir, 'usage-home/.gemini/config/skills')]),
-];
-console.log(`Mode: ${process.env.DISTRIBUTE_MODE}; source: ${process.env.SKILLS_REPOSITORY}@${process.env.DISTRIBUTE_REF} (${process.env.DEPLOYED_SHA}); expected skills: ${expected.length}`);
+const targets = distributionTargets(home, settings);
+console.log(`Mode: ${process.env.DISTRIBUTE_MODE}; source: ${process.env.SKILLS_REPOSITORY}@${process.env.DISTRIBUTE_REF} (${process.env.DEPLOYED_SHA}); expected skills: ${expected.length}; skills CLI: ${process.env.HAS_SKILLS_CLI === '1' ? 'yes' : 'no (direct copy)'}`);
 console.log('Planned counts by harness:');
-for (const [label, target] of targets) {
+for (const { label, directory: target } of targets) {
   let add = 0;
   let replace = 0;
   for (const skill of expected) {
@@ -91,8 +85,12 @@ console.log(`Antigravity profiles discovered from settings.json: ${antigravity.l
 NODE
 
 if [[ "$MODE" == dry-run ]]; then
-  printf 'CLI plan: skills add %s@%s --global --yes --force --full-depth --agent claude-code --agent codex --skill <each expected skill> (Codex, OpenCode, Copilot and Kiro all read ~/.agents/skills)\n' "$SKILLS_REPOSITORY" "$REF"
-  printf 'Additional links: Pi plus each Antigravity profile home. Kiro duplicates and the global lock file will be backed up before replacement.\n'
+  if (( HAS_SKILLS_CLI )); then
+    printf 'CLI plan: skills add %s@%s --global --yes --force --full-depth --agent claude-code --agent codex --skill <each expected skill> (Codex, Copilot and Kiro also read ~/.agents/skills)\n' "$SKILLS_REPOSITORY" "$REF"
+  else
+    printf 'No skills CLI on PATH: plan copies %s@%s directly into ~/.agents/skills and ~/.claude/skills, then links the remaining harnesses.\n' "$SKILLS_REPOSITORY" "$REF"
+  fi
+  printf 'Additional links: Pi, OpenCode (~/.config/opencode/skills), and each Antigravity profile home. Kiro and OpenCode duplicates and the global lock file will be backed up before replacement.\n'
   printf 'Dry-run only. No harness directories, lock files, or tags were changed.\n'
   exit 0
 fi
@@ -164,26 +162,42 @@ if [[ -f "$HOME_DIR/.agents/.skill-lock.json" ]]; then
   printf 'Backed up global lock file to %s/.skill-lock.json\n' "$BACKUP_DIR"
 fi
 
-cli_args=(--global --yes --force --full-depth)
-for agent in claude-code codex; do cli_args+=(--agent "$agent"); done
-for skill in "${SKILLS[@]}"; do cli_args+=(--skill "$skill"); done
-printf 'Installing fork skills from %s@%s for global agent targets\n' "$SKILLS_REPOSITORY" "$REF"
-# Unset CLAUDE_CONFIG_DIR so the plain run targets ~/.claude, not the caller's T3 profile.
-env -u XDG_STATE_HOME -u CLAUDE_CONFIG_DIR DISABLE_TELEMETRY=1 skills add "$SKILLS_REPOSITORY@$REF" "${cli_args[@]}"
+if (( HAS_SKILLS_CLI )); then
+  cli_args=(--global --yes --force --full-depth)
+  for agent in claude-code codex; do cli_args+=(--agent "$agent"); done
+  for skill in "${SKILLS[@]}"; do cli_args+=(--skill "$skill"); done
+  printf 'Installing fork skills from %s@%s for global agent targets\n' "$SKILLS_REPOSITORY" "$REF"
+  # Unset CLAUDE_CONFIG_DIR so the plain run targets ~/.claude, not the caller's T3 profile.
+  env -u XDG_STATE_HOME -u CLAUDE_CONFIG_DIR DISABLE_TELEMETRY=1 skills add "$SKILLS_REPOSITORY@$REF" "${cli_args[@]}"
 
-for config_dir in "${CLAUDE_CONFIG_DIRS[@]}"; do
-  profile_args=(--global --yes --force --full-depth --agent claude-code)
-  for skill in "${SKILLS[@]}"; do profile_args+=(--skill "$skill"); done
-  printf 'Installing fork skills to Claude profile %s\n' "$config_dir"
-  env -u XDG_STATE_HOME CLAUDE_CONFIG_DIR="$config_dir" DISABLE_TELEMETRY=1 skills add "$SKILLS_REPOSITORY@$REF" "${profile_args[@]}"
-done
+  for config_dir in "${CLAUDE_CONFIG_DIRS[@]}"; do
+    profile_args=(--global --yes --force --full-depth --agent claude-code)
+    for skill in "${SKILLS[@]}"; do profile_args+=(--skill "$skill"); done
+    printf 'Installing fork skills to Claude profile %s\n' "$config_dir"
+    env -u XDG_STATE_HOME CLAUDE_CONFIG_DIR="$config_dir" DISABLE_TELEMETRY=1 skills add "$SKILLS_REPOSITORY@$REF" "${profile_args[@]}"
+  done
+else
+  printf 'skills CLI not found on PATH; copying fork skills directly from %s@%s\n' "$SKILLS_REPOSITORY" "$REF"
+  copy_skills_direct() {
+    local target="$1"
+    node --input-type=module - "$SCRIPT_DIR/lib.mjs" "$SOURCE_DIR" "$target" "${SKILLS[@]}" <<'NODE'
+const [{ copySkills }] = await Promise.all([import(process.argv[2])]);
+const [source, target, ...names] = process.argv.slice(3);
+copySkills(source, target, names);
+console.log(`Copied ${names.length} skills to ${target}`);
+NODE
+  }
+  copy_skills_direct "$HOME_DIR/.agents/skills"
+  copy_skills_direct "$HOME_DIR/.claude/skills"
+  for config_dir in "${CLAUDE_CONFIG_DIRS[@]}"; do copy_skills_direct "$config_dir/skills"; done
+fi
 
-# Codex, Kiro and OpenCode also read ~/.agents/skills, now filled by the CLI. Back up old copies that would duplicate names.
+# Codex, Kiro and OpenCode also read ~/.agents/skills, now populated. Back up old copies that would duplicate names.
 backup_duplicates "$HOME_DIR/.codex/skills" "$HOME_DIR/.agents/skills" codex
 backup_duplicates "$HOME_DIR/.kiro/skills" "$HOME_DIR/.agents/skills" kiro
 backup_duplicates "$HOME_DIR/.config/opencode/skills" "$HOME_DIR/.agents/skills" opencode
 
-# Pi and Antigravity are not reliably covered by the skills CLI's global layout.
+# Pi, OpenCode and Antigravity are not reliably covered by the skills CLI's global layout.
 link_skills() {
   local target="$1" label="$2" name source destination
   mkdir -p -- "$target"
@@ -199,13 +213,14 @@ link_skills() {
   done
 }
 link_skills "$HOME_DIR/.pi/agent/skills" pi
+link_skills "$HOME_DIR/.config/opencode/skills" opencode
 for profile_dir in "${ANTIGRAVITY_DIRS[@]}"; do
   link_skills "$profile_dir/usage-home/.gemini/config/skills" "antigravity/$(basename "$profile_dir")"
 done
 
 # Preserve skill folders from older installs that this fork no longer ships.
 for skill_dir in "$HOME_DIR/.agents/skills" "$HOME_DIR/.claude/skills" "$HOME_DIR/.codex/skills" \
-  "$HOME_DIR/.kiro/skills" "$HOME_DIR/.pi/agent/skills"; do
+  "$HOME_DIR/.kiro/skills" "$HOME_DIR/.pi/agent/skills" "$HOME_DIR/.config/opencode/skills"; do
   backup_unexpected "$skill_dir" "$(basename "$(dirname "$skill_dir")")"
 done
 for config_dir in "${CLAUDE_CONFIG_DIRS[@]}"; do
