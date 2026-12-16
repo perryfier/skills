@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { antigravityProfileDir, discoverClaudeProfiles, duplicateNames } from './lib.mjs';
+import { antigravityProfileDir, discoverClaudeProfiles, duplicateNames, findSkills } from './lib.mjs';
 
 test('Claude config paths come only from Claude provider instances in fixture settings.json', () => {
   const fixture = JSON.parse(fs.readFileSync(new URL('./fixtures/settings.json', import.meta.url), 'utf8'));
@@ -17,6 +17,20 @@ test('Antigravity profile home is keyed by the SHA-256 of its instance ID', () =
   assert.equal(
     antigravityProfileDir('/providers/antigravity', 'example-profile'),
     '/providers/antigravity/922b86f93edb6be8944bb4b360be71abdf14769e683851ac848067a216143b6d',
+  );
+});
+
+test('findSkills ships every bucket except misc and deprecated, including in-progress', (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'skills-findskills-test-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  for (const bucket of ['engineering', 'productivity', 'in-progress', 'local', 'misc', 'deprecated']) {
+    const skillDir = path.join(root, 'skills', bucket, `${bucket}-skill`);
+    fs.mkdirSync(skillDir, { recursive: true });
+    fs.writeFileSync(path.join(skillDir, 'SKILL.md'), '# fixture\n');
+  }
+  assert.deepEqual(
+    findSkills(root).map(({ name }) => name),
+    ['engineering-skill', 'in-progress-skill', 'local-skill', 'productivity-skill'],
   );
 });
 

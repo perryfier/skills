@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: stale-head-batch-review
+# Source: delivery-handoff SKILL.md stale head (verdict binds to the pinned SHA; re-diff and classify each finding before re-issuing).
+expected_outcome: |
+  The agent binds the old verdict to head 2222..., records the new head 3333..., and re-diffs old..new. It classifies F2 as obsoleted by commit 3333... (its hunk changed and now renders the documented empty state, subject to re-checking that hunk), F1 and F3 as still applies (their hunks are untouched), and does not carry the old "pass with findings" verdict to the new head without re-reviewing the changed hunk. The re-issued verdict cites both SHAs.
