@@ -17,6 +17,22 @@ export function antigravityProfileDir(root, instanceId) {
   return path.join(root, hash);
 }
 
+export function distributionTargets(home, settings) {
+  const claude = discoverClaudeProfiles(settings);
+  const antigravityRoot = path.join(home, '.t3/userdata/providers/antigravity');
+  const antigravity = Object.keys(settings.providerInstances ?? {})
+    .filter((id) => settings.providerInstances[id].driver === 'antigravity')
+    .map((id) => [id, antigravityProfileDir(antigravityRoot, id)]);
+  return [
+    { label: 'claude-code', directory: path.join(home, '.claude/skills') },
+    { label: 'codex', directory: path.join(home, '.agents/skills') },
+    { label: 'pi', directory: path.join(home, '.pi/agent/skills') },
+    { label: 'opencode', directory: path.join(home, '.config/opencode/skills') },
+    ...claude.map(({ instanceId, configDir }) => ({ label: `claude:${instanceId}`, directory: path.join(configDir, 'skills') })),
+    ...antigravity.map(([id, dir]) => ({ label: `antigravity:${id}`, directory: path.join(dir, 'usage-home/.gemini/config/skills') })),
+  ];
+}
+
 export function findSkills(root) {
   const entries = [];
   const skillsRoot = path.join(root, 'skills');
@@ -60,6 +76,24 @@ export function listSkillEntries(directory) {
     .filter((entry) => !entry.name.startsWith('.') && fs.existsSync(path.join(directory, entry.name, 'SKILL.md')))
     .map((entry) => ({ name: entry.name, directory: path.join(directory, entry.name) }))
     .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+// Direct-copy fallback for hosts without the `skills` CLI (phone sandboxes,
+// fresh Android guests, offline machines). Replaces each named skill tree and
+// leaves unrelated entries alone.
+export function copySkills(sourceRoot, targetDir, names) {
+  const available = new Map(findSkills(sourceRoot).map(({ name, directory }) => [name, directory]));
+  fs.mkdirSync(targetDir, { recursive: true });
+  const copied = [];
+  for (const name of names) {
+    const source = available.get(name);
+    if (!source) throw new Error(`Unknown skill: ${name}`);
+    const destination = path.join(targetDir, name);
+    fs.rmSync(destination, { recursive: true, force: true });
+    fs.cpSync(source, destination, { recursive: true });
+    copied.push(name);
+  }
+  return copied;
 }
 
 export function duplicateNames(left, right) {

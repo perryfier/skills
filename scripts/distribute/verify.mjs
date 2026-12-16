@@ -11,6 +11,7 @@ const providers = settings.providerInstances ?? {};
 const results = [];
 
 results.push({ instanceId: 'plain-claude', harness: 'claude-code', dirs: [path.join(home, '.claude/skills')] });
+results.push({ instanceId: 'plain-opencode', harness: 'opencode', dirs: [path.join(home, '.config/opencode/skills')] });
 
 for (const [instanceId, instance] of Object.entries(providers)) {
   let dirs = [];
