@@ -12,24 +12,27 @@ export function discoverClaudeProfiles(settings) {
   return found;
 }
 
-export function antigravityProfileDir(root, instanceId) {
-  const hash = crypto.createHash('sha256').update(instanceId).digest('hex');
-  return path.join(root, hash);
+// T3 starts every Antigravity profile with its own GEMINI_HOME and, at launch, links that profile's
+// config/skills to this folder, but only when the folder exists. A profile's usage-home is read by
+// the usage check alone, so skills installed there never reach an agent.
+export function antigravitySkillsDir(home) {
+  return path.join(home, '.gemini/config/skills');
 }
 
+export function hasAntigravity(settings) {
+  return Object.values(settings.providerInstances ?? {}).some(({ driver }) => driver === 'antigravity');
+}
+
+// Where each harness reads user skills. The one copy of this map: other installers import it.
 export function distributionTargets(home, settings) {
   const claude = discoverClaudeProfiles(settings);
-  const antigravityRoot = path.join(home, '.t3/userdata/providers/antigravity');
-  const antigravity = Object.keys(settings.providerInstances ?? {})
-    .filter((id) => settings.providerInstances[id].driver === 'antigravity')
-    .map((id) => [id, antigravityProfileDir(antigravityRoot, id)]);
   return [
     { label: 'claude-code', directory: path.join(home, '.claude/skills') },
     { label: 'codex', directory: path.join(home, '.agents/skills') },
     { label: 'pi', directory: path.join(home, '.pi/agent/skills') },
     { label: 'opencode', directory: path.join(home, '.config/opencode/skills') },
     ...claude.map(({ instanceId, configDir }) => ({ label: `claude:${instanceId}`, directory: path.join(configDir, 'skills') })),
-    ...antigravity.map(([id, dir]) => ({ label: `antigravity:${id}`, directory: path.join(dir, 'usage-home/.gemini/config/skills') })),
+    ...(hasAntigravity(settings) ? [{ label: 'antigravity', directory: antigravitySkillsDir(home) }] : []),
   ];
 }
 

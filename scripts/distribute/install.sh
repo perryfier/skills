@@ -81,7 +81,6 @@ const existingDupes = {
 };
 console.log(`Existing duplicate entries to back up: codex=${existingDupes.codex.length}, kiro=${existingDupes.kiro.length}`);
 console.log(`Claude profiles discovered from settings.json: ${claude.length}`);
-console.log(`Antigravity profiles discovered from settings.json: ${antigravity.length}`);
 NODE
 
 if [[ "$MODE" == dry-run ]]; then
@@ -90,7 +89,7 @@ if [[ "$MODE" == dry-run ]]; then
   else
     printf 'No skills CLI on PATH: plan copies %s@%s directly into ~/.agents/skills and ~/.claude/skills, then links the remaining harnesses.\n' "$SKILLS_REPOSITORY" "$REF"
   fi
-  printf 'Additional links: Pi, OpenCode (~/.config/opencode/skills), and each Antigravity profile home. Kiro and OpenCode duplicates and the global lock file will be backed up before replacement.\n'
+  printf 'Additional links: Pi, OpenCode (~/.config/opencode/skills), and Antigravity (~/.gemini/config/skills). Kiro duplicates and the global lock file will be backed up before replacement.\n'
   printf 'Dry-run only. No harness directories, lock files, or tags were changed.\n'
   exit 0
 fi
@@ -105,12 +104,8 @@ NODE
 )
 mapfile -t ANTIGRAVITY_DIRS < <(node --input-type=module - "$SCRIPT_DIR/lib.mjs" "$SETTINGS" "$HOME_DIR" <<'NODE'
 import fs from 'node:fs';
-import path from 'node:path';
-const [{ antigravityProfileDir }] = await Promise.all([import(process.argv[2])]);
-const settings = JSON.parse(fs.readFileSync(process.argv[3], 'utf8'));
-for (const id of Object.keys(settings.providerInstances ?? {})) {
-  if (settings.providerInstances[id].driver === 'antigravity') console.log(antigravityProfileDir(path.join(process.argv[4], '.t3/userdata/providers/antigravity'), id));
-}
+const [{ antigravitySkillsDir, hasAntigravity }] = await Promise.all([import(process.argv[2])]);
+if (hasAntigravity(JSON.parse(fs.readFileSync(process.argv[3], 'utf8')))) console.log(antigravitySkillsDir(process.argv[4]));
 NODE
 )
 
@@ -192,10 +187,10 @@ NODE
   for config_dir in "${CLAUDE_CONFIG_DIRS[@]}"; do copy_skills_direct "$config_dir/skills"; done
 fi
 
-# Codex, Kiro and OpenCode also read ~/.agents/skills, now populated. Back up old copies that would duplicate names.
+# Codex and Kiro also read ~/.agents/skills, now populated. Back up old copies that would duplicate names.
+# link_skills below backs up old OpenCode copies, and leaves its own links alone on a second run.
 backup_duplicates "$HOME_DIR/.codex/skills" "$HOME_DIR/.agents/skills" codex
 backup_duplicates "$HOME_DIR/.kiro/skills" "$HOME_DIR/.agents/skills" kiro
-backup_duplicates "$HOME_DIR/.config/opencode/skills" "$HOME_DIR/.agents/skills" opencode
 
 # Pi, OpenCode and Antigravity are not reliably covered by the skills CLI's global layout.
 link_skills() {
@@ -214,9 +209,7 @@ link_skills() {
 }
 link_skills "$HOME_DIR/.pi/agent/skills" pi
 link_skills "$HOME_DIR/.config/opencode/skills" opencode
-for profile_dir in "${ANTIGRAVITY_DIRS[@]}"; do
-  link_skills "$profile_dir/usage-home/.gemini/config/skills" "antigravity/$(basename "$profile_dir")"
-done
+for skills_dir in "${ANTIGRAVITY_DIRS[@]}"; do link_skills "$skills_dir" antigravity; done
 
 # Preserve skill folders from older installs that this fork no longer ships.
 for skill_dir in "$HOME_DIR/.agents/skills" "$HOME_DIR/.claude/skills" "$HOME_DIR/.codex/skills" \
@@ -226,9 +219,7 @@ done
 for config_dir in "${CLAUDE_CONFIG_DIRS[@]}"; do
   backup_unexpected "$config_dir/skills" "claude/$(basename "$(dirname "$config_dir")")"
 done
-for profile_dir in "${ANTIGRAVITY_DIRS[@]}"; do
-  backup_unexpected "$profile_dir/usage-home/.gemini/config/skills" "antigravity/$(basename "$profile_dir")"
-done
+for skills_dir in "${ANTIGRAVITY_DIRS[@]}"; do backup_unexpected "$skills_dir" antigravity; done
 
 # Matching skills have been reinstalled from the fork. Remove any remaining
 # lock entries that still point at the upstream repository.
@@ -247,4 +238,4 @@ if (fs.existsSync(lockPath)) {
 NODE
 
 printf 'Install complete for %s@%s. Backups: %s\n' "$SKILLS_REPOSITORY" "$REF" "$BACKUP_DIR"
-printf 'Antigravity may not load skills in current versions. Links are installed for future versions.\n'
+printf 'Skills load when a harness starts: restart any open session to pick them up.\n'
