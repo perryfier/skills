@@ -7,8 +7,8 @@
 - [recall](./recall/SKILL.md): Find what was decided, recorded or done before across the conversation, repo, memory, handoffs and thread history, cite each source with its date, and save a note only when asked.
 - [delivery-handoff](./delivery-handoff/SKILL.md): Hand delivery work between two environments with a pinned-head packet (decisions carry over, machine state is re-verified in the target), run a fast fail-fast check ladder, and review in independent batches whose verdicts are re-issued when the head moves.
 - [t3-workflows](./t3-workflows/SKILL.md): Author, edit, run, and debug durable T3 Code workflows for multi-step automation and workflow run management.
-- [catch-up](./catch-up/SKILL.md): Re-enter an old thread with a 15-second summary or drop it cleanly, and triage many unsettled threads across linked environments into grouped decisions, takeovers, and settlements, under the host's authorization rules.
-- [chief-of-staff](./chief-of-staff/SKILL.md): Delegate the work to fresh subagents and remember what it taught you, so the next session picks up the thread. User-invoked.
+- [catch-up](./catch-up/SKILL.md): Re-enter an old thread with a 15-second summary or drop it cleanly, and triage many unsettled threads. Checks whether a request was already handled before raising it.
+- [chief-of-staff](./chief-of-staff/SKILL.md): Run long work through other agents, one lead per project, with a state file that survives a context reset. User-invoked.
 
 ## Name ownership against sibling repos
 

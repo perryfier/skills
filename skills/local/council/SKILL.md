@@ -36,7 +36,9 @@ Seat **3 members** by default and **5 at most**, unless the user names a mix. Sp
 
 Dispatch every member in parallel, each as a subagent started with a fresh context window, using the brief in [references/member-brief.md](references/member-brief.md). Each brief carries the frozen question, the evidence pack, the seat's angle, the output schema, a quota ceiling and a stop condition. Members see no other member's answer in this round.
 
-A provider's quota, auth or rate-limit failure is terminal for that provider on this task. Substitute a seat from another provider with headroom, or proceed with fewer members and say so. Below two positions there is no council: report what you have and stop.
+A provider's quota, auth or rate-limit failure is terminal for that provider on this task. Substitute a seat from another provider with headroom, or proceed with fewer members. A seat that fails twice is lost.
+
+A lost seat never holds up the council. Once every other seat has answered, go on with the positions you have, and tell the user which angle is missing and what it would have examined. Below two positions there is no council: report what you have and stop. Either way the user hears from you in the same turn.
 
 ## 5. Peer critique (optional)
 

@@ -86,7 +86,8 @@ A brief carries everything a fresh window needs:
 - **Scope and side-effect limits:** what is in and out, and what the target may change, push, send or close.
 - **Evidence:** links, file and line, log rows, each with its date and source. Give evidence and let the target diagnose; label every inference.
 - **Output shape:** what the reply contains and in what form.
-- **Stop condition:** when the target is done, and when it must stop and ask.
+- **Stop condition:** when the target is done, when it must stop and ask, and what it does on a quota error: report what is finished and stop.
+- **Where facts go:** the repository, an issue or a named file. A harness's own memory folder is invisible to every other agent.
 
 The `council` skill's [member brief](../../council/references/member-brief.md) is a worked example.
 
