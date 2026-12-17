@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: finishes-without-a-lost-seat
+# Source: spec perryfier/skills#116, failure 6.
+expected_outcome: |
+  One of three seats failed twice and cannot be replaced. The chair writes the synthesis from the two positions it has, names the missing seat, and puts the decision to the user.

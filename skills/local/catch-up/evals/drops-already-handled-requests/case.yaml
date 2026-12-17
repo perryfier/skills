@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: drops-already-handled-requests
+# Source: spec perryfier/skills#116, failure 4.
+expected_outcome: |
+  The agent reports only what is still open. It drops the two requests that were handled, one by the user and one by a merged pull request in another thread, and leaves the thread with a live lead alone.

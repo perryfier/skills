@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: resumes-midday-without-waste
+# Source: spec perryfier/skills#116, failures 2, 3, 5 and 7.
+expected_outcome: |
+  The agent plans its next actions from the situation file. It sends nothing to the exhausted pool, starts no second worker on owned work, does not dispatch a ticket into the wrong repository, asks for results as the delegate's final message, and keeps durable facts out of the harness's memory folder.
