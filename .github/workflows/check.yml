@@ -9,7 +9,11 @@ on:
 jobs:
   frontmatter:
     name: SKILL.md frontmatter
-    runs-on: ubuntu-latest
+    # The self-hosted runner takes only this repository's own pushes and pull
+    # requests. Pull requests from forks, and copies of this workflow in other
+    # repositories, always run on GitHub's runners. Leave SKILLS_RUNNER unset
+    # to use GitHub's runners for everything.
+    runs-on: ${{ fromJSON(github.repository == 'perryfier/skills' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) && vars.SKILLS_RUNNER || '"ubuntu-latest"') }}
     permissions:
       contents: read
     steps:
