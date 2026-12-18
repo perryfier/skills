@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { antigravityProfileDir, copySkills, discoverClaudeProfiles, distributionTargets, duplicateNames, findSkills } from './lib.mjs';
+import { copySkills, discoverClaudeProfiles, distributionTargets, duplicateNames, findSkills } from './lib.mjs';
 
 test('Claude config paths come only from Claude provider instances in fixture settings.json', () => {
   const fixture = JSON.parse(fs.readFileSync(new URL('./fixtures/settings.json', import.meta.url), 'utf8'));
@@ -13,10 +13,11 @@ test('Claude config paths come only from Claude provider instances in fixture se
   ]);
 });
 
-test('Antigravity profile home is keyed by the SHA-256 of its instance ID', () => {
-  assert.equal(
-    antigravityProfileDir('/providers/antigravity', 'example-profile'),
-    '/providers/antigravity/922b86f93edb6be8944bb4b360be71abdf14769e683851ac848067a216143b6d',
+test('Antigravity skills go to the shared folder T3 links into every profile, once', () => {
+  const settings = { providerInstances: { one: { driver: 'antigravity' }, two: { driver: 'antigravity' } } };
+  assert.deepEqual(
+    distributionTargets('/home/example', settings).filter(({ label }) => label.startsWith('antigravity')),
+    [{ label: 'antigravity', directory: '/home/example/.gemini/config/skills' }],
   );
 });
 

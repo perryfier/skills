@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { antigravityProfileDir, discoverClaudeProfiles, findSkills, listSkillEntries, treeHash } from './lib.mjs';
+import { antigravitySkillsDir, discoverClaudeProfiles, findSkills, listSkillEntries, treeHash } from './lib.mjs';
 
 const [sourceRoot, settingsPath, home] = process.argv.slice(2);
 if (!sourceRoot || !settingsPath || !home) throw new Error('Usage: verify.mjs SOURCE_DIR SETTINGS_JSON HOME');
@@ -32,7 +32,7 @@ for (const [instanceId, instance] of Object.entries(providers)) {
   } else if (instance.driver === 'pi') {
     dirs = [path.join(home, '.pi/agent/skills')];
   } else if (instance.driver === 'antigravity') {
-    dirs = [path.join(antigravityProfileDir(path.join(home, '.t3/userdata/providers/antigravity'), instanceId), 'usage-home/.gemini/config/skills')];
+    dirs = [antigravitySkillsDir(home)];
   } else if (instance.driver === 'acpRegistry' && instanceId === 'acpRegistry_github_copilot') {
     harness = 'github-copilot';
     dirs = [path.join(home, '.copilot/skills'), path.join(home, '.agents/skills')];
