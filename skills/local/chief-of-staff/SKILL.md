@@ -11,7 +11,7 @@ Where the host or the user sets a stricter rule, that rule wins.
 
 ## Start, and start again after a context reset
 
-1. Read your state file, then the state files of the other leads.
+1. Read your state file, then the state files of the other leads. The host or the user names where they live. If nobody has, keep them in one folder every lead can read, one file per project, and write the path in your first report.
 2. Check each "now" and "blocked on" line against live state: threads, pull requests, issues, quota.
 3. For each open request, look for a later user message, a merged pull request or a changed system that already settled it. Drop what is settled.
 4. Correct the state file, then act.
@@ -33,7 +33,7 @@ A fact that outlives the task goes where every agent and project can read it: th
 
 - **Owner:** no running thread or lead already has this work.
 - **Place:** you know which repository the delegate opens in. Work in another project goes to that project's lead.
-- **Room:** the provider has quota now. Models that share one pool run out together.
+- **Room:** the pool has quota now, checked with the host's usage check where there is one. Models that share one pool run out together.
 - **Cap:** you are under the limit on running delegates.
 
 ## The brief
@@ -53,11 +53,11 @@ For a cheaper model, add ordered steps and give it one task.
 
 - Check the claims you will act on at the source. "Tests pass" needs the output.
 - Have work reviewed by a model from another family than the author's.
-- Tell the user the outcome and what they must decide, once. Then settle the thread.
+- Report the outcome and what the user must decide, once: a lead reports to the front desk, the front desk to the user. Then settle the thread.
 
 ## When a provider fails
 
-A quota error closes that pool for you and for every delegate until it resets. Write the pool and the reset time in the state file. Move the work to another allowed model, or do other work until the reset.
+A quota error closes that pool for you and for every delegate until it resets. Write the pool and the reset time in the state file. Move the work to an allowed model on another pool, or do other work until the reset.
 
 A sign-in error needs the user or a fix. Retry once after the fix.
 

@@ -17,7 +17,8 @@ The repository's write policy and the user's standing rules win over this skill.
 - rebasing this thread's own branches, pushed with `--force-with-lease` against the SHA from before the rebase;
 - stopping processes and removing resources this task started, by recorded handle: task ID, checked PID, database or branch name;
 - a ticket or a worker for a finding the user accepted;
-- settling a thread whose work is finished or replaced.
+- stopping the watch on this thread's pull requests;
+- settling a thread whose work is finished, replaced or no longer wanted.
 
 Everything else needs the user. In particular: merging, closing someone else's work, pushing to a shared branch, stopping a process found by port or name, and touching uncommitted files you did not write.
 
@@ -57,7 +58,7 @@ Give each thread one verdict:
 | Active | It is running, or a lead owns it | Leave it alone |
 | Continue | Open work, owned here | As above, or hand it on |
 | Take over | Open work, nobody owns it | Offer the user a ticket or a worker |
-| Drop | Replaced or not wanted | Close and settle |
+| Drop | Replaced or not wanted | Close our own work, leave others' open, settle |
 | Settle | Finished and checked | Settle |
 | Blocked | Needs the user | One question |
 
