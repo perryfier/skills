@@ -89,7 +89,7 @@ if [[ "$MODE" == dry-run ]]; then
   else
     printf 'No skills CLI on PATH: plan copies %s@%s directly into ~/.agents/skills and ~/.claude/skills, then links the remaining harnesses.\n' "$SKILLS_REPOSITORY" "$REF"
   fi
-  printf 'Additional links: Pi, OpenCode (~/.config/opencode/skills), and Antigravity (~/.gemini/config/skills). Kiro duplicates and the global lock file will be backed up before replacement.\n'
+  printf 'Additional links: Pi, OpenCode (~/.config/opencode/skills), and Antigravity (~/.gemini/config/skills). Codex and Kiro duplicates, existing Pi, OpenCode and Antigravity entries that are not our links, and the global lock file will be backed up before replacement.\n'
   printf 'Dry-run only. No harness directories, lock files, or tags were changed.\n'
   exit 0
 fi
