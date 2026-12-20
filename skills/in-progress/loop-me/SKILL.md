@@ -1,9 +1,10 @@
 ---
 name: loop-me
-description: Grill me about specs for the workflows I want to build, within this workspace.
-disable-model-invocation: true
+description: "Interview the user over multiple sessions to specify repeatable workflows in a stateful workspace."
 argument-hint: "A workflow to design, or nothing to go find one"
 ---
+
+Stay within the user’s authorized scope. Ask before any unapproved writes, publication, messages or delegation.
 
 Run a stateful `/grilling` session whose only output is **workflow** specs. Use the grilling discipline (relentless, a round of questions at a time, a recommended answer attached to each) aimed at the vocabulary and goal below. Create, edit, and delete specs as the grilling resolves things.
 

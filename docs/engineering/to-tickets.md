@@ -6,7 +6,7 @@ Every ticket is a **tracer bullet**: a narrow but complete path through every la
 
 ## When to reach for it
 
-You invoke this by typing `/to-tickets`. The [agent](https://www.aihero.dev/ai-coding-dictionary/agent) won't reach for it on its own.
+In this fork, type `/to-tickets` or let the agent select it when the task fits.
 
 | Where you are | What to run |
 | --- | --- |

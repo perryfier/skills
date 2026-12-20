@@ -1,7 +1,6 @@
 ---
 name: to-questionnaire
-description: Turn a decision you can't fully answer into a questionnaire for someone else to fill in.
-disable-model-invocation: true
+description: "Turn unresolved decisions into a questionnaire for someone else to answer asynchronously."
 argument-hint: "What topic or gap is the questionnaire for?"
 ---
 

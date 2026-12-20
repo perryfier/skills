@@ -1,7 +1,6 @@
 ---
 name: ask-matt
-description: Ask which skill or flow fits your situation. A router over the skills in this repo.
-disable-model-invocation: true
+description: "Recommend a skill or workflow when the user asks which skills fit their situation."
 argument-hint: "What are you trying to do?"
 ---
 
@@ -111,6 +110,6 @@ These optional skills are available in this distribution. Check the installed sk
 - **`/recall`** checks previous decisions against dated evidence. Follow the host’s retention and privacy settings before saving anything.
 - **`/delivery-handoff`** prepares delivery work that crosses an environment boundary (phone to laptop, build host to fresh install, device, or clean checkout): a pinned-head packet where decisions carry over and machine state is re-verified in the target, a fast fail-fast check ladder before full review, and independent batch reviews whose findings are re-classified when the head moves; it also covers distinct device identity with two-way checks, overlapping-owner drift, credential-safe evidence, and verifying every entry of an installable artifact on the actual target. Reach for it when a handoff or review verdict must survive a target change or a stale head; message shaping stays with `/communicating`, prior decisions with `/recall`, and single-diff axes with `/code-review`.
 - **`/catch-up`** re-enters an old thread or clears it out, and triages many unsettled threads across linked T3 environments. Single-thread mode either drops the work (close your own PRs and issues, notify the teammate, clean up by handle, settle) or continues it (modernize and rebase, then a 15-second ELI5). Multi-thread mode correlates threads with live GitHub and local git, batches grouped decisions, and turns open findings into tickets or workers. The host's safeguards, shadow-merge rules, and owner-approval requirements always win: it never merges a PR or closes a teammate's work. Reach for it when returning to stale work or deciding what to do with a pile of half-finished threads.
-- **`/chief-of-staff`** runs a session that delegates everything and stays free for the user. `/ea` is upstream's version of the same idea, with a wiki for memory.
+- **`/chief-of-staff`** coordinates work through fresh subagents and keeps dated lessons in a wiki. Reach for it when the user asks to delegate or coordinate work, or to retain findings for later sessions. A match alone does not authorize dispatch or wiki writes; ask before either action without existing authorization. `/ea` is upstream's version of the same idea, with a wiki for memory.
 - **`/grilling`** asks the user to resolve decisions. When the user is away, use only delegation authority they have already granted.
 - **Recall auto-use.** `/grilling` calls `/recall` before it recommends on a decision that was inherited, deferred or cancelled earlier. `/wayfinder` reaches `/recall` through `/grilling` when it resolves a decision ticket. `/to-tickets`, `/implement` and `/tdd` rely on the spec and the ticket they receive, so the spec must carry every decision they need.

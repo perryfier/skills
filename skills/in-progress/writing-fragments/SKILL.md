@@ -1,7 +1,6 @@
 ---
 name: writing-fragments
-description: "Writing, explore: mine raw fragments, no structure yet."
-disable-model-invocation: true
+description: "Mine raw observations and phrases during early writing exploration before outlining."
 argument-hint: "What topic or working file are you mining fragments for?"
 ---
 

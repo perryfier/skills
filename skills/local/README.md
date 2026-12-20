@@ -8,11 +8,11 @@
 - [delivery-handoff](./delivery-handoff/SKILL.md): Hand delivery work between two environments with a pinned-head packet (decisions carry over, machine state is re-verified in the target), run a fast fail-fast check ladder, and review in independent batches whose verdicts are re-issued when the head moves.
 - [t3-workflows](./t3-workflows/SKILL.md): Author, edit, run, and debug durable T3 Code workflows for multi-step automation and workflow run management.
 - [catch-up](./catch-up/SKILL.md): Re-enter an old thread with a 15-second summary or drop it cleanly, and triage many unsettled threads across linked environments into grouped decisions, takeovers, and settlements, under the host's authorization rules.
-- [chief-of-staff](./chief-of-staff/SKILL.md): Delegate the work to fresh subagents and remember what it taught you, so the next session picks up the thread. User-invoked.
+- [chief-of-staff](./chief-of-staff/SKILL.md): Coordinate delegated work with fresh subagents and capture its lessons in a dated wiki. Model invocation does not authorize dispatch or wiki writes; ask first when the user has not authorized them.
 
 ## Name ownership against sibling repos
 
 - `council` here is the decision council that weighs one material decision and keeps the dissent. The tstack skill with the same name is a code-review loop and is a different skill; never install both into one scope without renaming one.
-- `chief-of-staff` is this fork's version. Upstream renamed its own to [`ea`](../in-progress/ea/SKILL.md), which ships here unchanged.
+- `chief-of-staff` is this fork's version. Upstream renamed its own to [`ea`](../in-progress/ea/SKILL.md), which uses the same selection policy here.
 - `t3-workflows` is a pinned copy of the canonical skill in `pingdotgg/t3code`, tracked by `upstream.json` and checked by `npm run check-upstream-sync`. There is no second copy in this repo.
 

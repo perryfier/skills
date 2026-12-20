@@ -1,8 +1,9 @@
 ---
 name: setup-ts-deep-modules
-description: Wire dependency-cruiser into a TypeScript repo so each package is a deep module, with implementation hidden in subfolders and reachable only through its entry-point files. User-invoked.
-disable-model-invocation: true
+description: "Set up dependency-cruiser boundaries when a TypeScript project needs deep modules with public entry points."
 ---
+
+Stay within the user’s authorized scope. Ask before any unapproved writes, publication, messages or delegation.
 
 # Setup TS Deep Modules
 

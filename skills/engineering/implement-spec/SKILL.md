@@ -1,9 +1,10 @@
 ---
 name: implement-spec
-description: "Implement the result of /to-spec and /to-tickets in code."
-disable-model-invocation: true
+description: "Implement a complete spec by working through its associated tickets in dependency order."
 argument-hint: "A spec or issue to implement, or nothing to use context"
 ---
+
+Stay within the user’s authorized scope. Ask before any unapproved writes, publication, messages or delegation.
 
 You have been provided a spec. This spec should have tickets associated with it, describing how to implement the spec.
 

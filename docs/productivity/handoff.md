@@ -6,7 +6,7 @@ File mode gives you **portability**, not compression, so the skill is narrower t
 
 ## When to reach for it
 
-You invoke this by typing `/handoff`; the agent won't reach for it on its own. Pass a note about what the next session is for, and the skill writes the document for that purpose.
+In this fork, type `/handoff` or let the agent select it when the task fits. Pass a note about what the next session is for, and the skill writes the document for that purpose.
 
 Choose the delivery mode that fits where the next session will run:
 

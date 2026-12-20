@@ -1,9 +1,10 @@
 ---
 name: triage
-description: Move issues and external PRs through a state machine of triage roles, categorise, verify, grill if needed, and write agent-ready briefs.
-disable-model-invocation: true
+description: "Classify and verify incoming issues and external pull requests when the user asks for triage or an agent-ready brief."
 argument-hint: "An issue or PR to triage, or nothing for what needs attention"
 ---
+
+Stay within the user’s authorized scope. Ask before any unapproved writes, publication, messages or delegation.
 
 # Triage
 
