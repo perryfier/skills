@@ -1,0 +1,3 @@
+interface:
+  display_name: "Software Factory"
+  short_description: "Define factory tasks and service integrations"

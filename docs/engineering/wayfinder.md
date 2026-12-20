@@ -8,7 +8,7 @@ For system-wide automation, it starts with a short current-state inventory and o
 
 ## When to reach for it
 
-You invoke this by typing `/wayfinder`; the [agent](https://www.aihero.dev/ai-coding-dictionary/agent) won't reach for it on its own.
+In this fork, type `/wayfinder` or let the agent select it when the task fits.
 
 It is the heaviest flow in the set, so the trigger is narrow. The effort must be larger than one agent session can hold, and the route to the destination must be unclear. The split is session count: `/grilling` for single-session planning, `/wayfinder` for multi-session planning.
 

@@ -1,8 +1,7 @@
 ---
 name: handoff
-description: Prepare a tailored handoff for a fresh session, either in the current thread or as a portable file.
+description: "Prepare a written continuation summary for another session or a portable handoff file without launching a worker."
 argument-hint: "What will the next session be used for?"
-disable-model-invocation: true
 ---
 
 Write a handoff document summarising the current conversation so a fresh agent can continue the work. Choose the delivery mode based on where the next session will run:

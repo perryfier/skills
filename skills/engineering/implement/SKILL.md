@@ -1,9 +1,10 @@
 ---
 name: implement
-description: "Implement a piece of work based on a spec or set of tickets."
-disable-model-invocation: true
+description: "Implement a scoped change when the user asks to build a specific ticket or standalone spec."
 argument-hint: "A ticket or spec to implement, or nothing to use context"
 ---
+
+Stay within the user’s authorized scope. Ask before any unapproved writes, publication, messages or delegation.
 
 Implement the work described by the user in the spec or tickets.
 

@@ -1,7 +1,6 @@
 ---
 name: improve-codebase-architecture
-description: Scan a codebase for deepening opportunities, present them as a visual HTML report, then grill through whichever one you pick.
-disable-model-invocation: true
+description: "Find architectural friction and propose deeper modules when the user asks to improve codebase structure."
 ---
 
 # Improve Codebase Architecture

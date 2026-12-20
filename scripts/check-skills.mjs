@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { parseDocument } from "yaml";
+import { parse } from "yaml";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const promoted = ["engineering", "productivity"];
@@ -21,7 +21,7 @@ function walk(dir) {
 
 function parseYamlFile(path) {
   const match = readFileSync(path, "utf8").match(/^---\r?\n([\s\S]*?)\r?\n---/);
-  return match ? parseDocument(match[1], { uniqueKeys: true }).toJS() : {};
+  return match ? parse(match[1]) : null;
 }
 
 export function checkSkills(repoRoot, trackedFiles) {
@@ -70,17 +70,20 @@ export function checkSkills(repoRoot, trackedFiles) {
 
   for (const bucket of [...promoted, ...excluded]) for (const name of bucketSkills.get(bucket)) {
     const skillPath = join(repoRoot, "skills", bucket, name, "SKILL.md");
-    const data = parseYamlFile(skillPath);
-    const userInvoked = data["disable-model-invocation"] === true;
     const configPath = join(repoRoot, "skills", bucket, name, "agents/openai.yaml");
-    let allowImplicit;
-    if (existsSync(configPath)) {
-      try { allowImplicit = parseDocument(readFileSync(configPath, "utf8"), { uniqueKeys: true }).toJS()?.policy?.allow_implicit_invocation; }
-      catch { allowImplicit = undefined; }
+    // Both harnesses default to allowing selection. Reject malformed or missing metadata.
+    try {
+      const skill = parseYamlFile(skillPath);
+      const config = parse(readFileSync(configPath, "utf8"));
+      const disabled = skill["disable-model-invocation"];
+      const allowed = config.policy?.allow_implicit_invocation;
+      const validPolicy = config.policy === undefined || (config.policy !== null && typeof config.policy === "object" && !Array.isArray(config.policy));
+      if (validPolicy && skill.name === name && skill.description?.trim() && config.interface?.display_name?.trim() &&
+          (disabled === undefined || disabled === false) && (allowed === undefined || allowed === true)) continue;
+    } catch {
+      // Report the broken entry alongside the other repository violations.
     }
-    const file = relative(repoRoot, skillPath);
-    if (userInvoked && (!existsSync(configPath) || allowImplicit !== false)) failures.push({ rule: "invocation-mismatch", file, line: 0 });
-    if (!userInvoked && allowImplicit === false) failures.push({ rule: "invocation-mismatch", file, line: 0 });
+    failures.push({ rule: "model-invocation", file: relative(repoRoot, skillPath), line: 0 });
   }
   for (const bucket of promoted) for (const name of bucketSkills.get(bucket)) {
     const file = `docs/${bucket}/${name}.md`;

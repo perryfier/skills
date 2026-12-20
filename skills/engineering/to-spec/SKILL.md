@@ -1,8 +1,9 @@
 ---
 name: to-spec
-description: "Turn the current conversation into a spec and publish it to the project issue tracker: no interview, just synthesis of what you've already discussed."
-disable-model-invocation: true
+description: "Synthesize an agreed design into an implementation spec when the user asks to capture the discussion."
 ---
+
+Stay within the user’s authorized scope. Ask before any unapproved writes, publication, messages or delegation.
 
 This skill takes the current conversation context and codebase understanding and produces a spec. Do NOT interview the user; just synthesize what you already know.
 
