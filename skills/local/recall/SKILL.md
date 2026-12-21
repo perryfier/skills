@@ -1,7 +1,7 @@
 ---
 name: recall
 argument-hint: "What are you trying to recall?"
-description: Find what was decided, recorded or done before, labelling each claim with its decider and source date, and save decisions only when authorized. Use when the current step depends on a prior decision, convention or past attempt, when the user asks what was decided earlier or where something was recorded, when the user states a decision, preference or correction, or asks to remember or save a fact. Questions about how the code works now go to the code.
+description: Find prior decisions, conventions or attempts with dated sources and deciders; use for stated decisions, preferences, corrections or requests to remember. Save only when authorized. For how current code works, read the code.
 ---
 
 # Recall

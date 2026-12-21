@@ -1,7 +1,7 @@
 ---
 name: research
 argument-hint: "What question or topic should be researched?"
-description: Use this skill whenever the user wants a question investigated and answered from official documentation, specs, or source code, with cited findings written to a Markdown file. Trigger on "research X", "look into X", "read the docs on X and summarize", "what does the spec actually say about X", "does tool Y support feature Z", or "find out from the official docs…". Also trigger when the user asks to delegate reading to a background agent so they can keep working. Typical subjects are library, framework, database, cloud-platform, or API behavior, limits, pricing, and compatibility. Do not use it for questions about the current codebase, code review, refactoring, recalling past decisions, or writing code.
+description: Investigate questions using official docs, specs, or source code, with cited findings in Markdown; includes delegated background reading. Not for current-codebase questions, code review, refactoring, past decisions, or writing code.
 ---
 
 Spin up a **background agent** to do the research, so you keep working while it reads. Start it with a fresh context window.
