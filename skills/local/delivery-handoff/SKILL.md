@@ -1,6 +1,6 @@
 ---
 name: delivery-handoff
-description: Use when handing delivery work between two environments (for example between a phone and a laptop, or a build host and a fresh install, device, or clean checkout), when running fast fail-fast checks before a full review or handoff, or when reviewing work in independent batches pinned to exact commits with evidence and stale-head handling. Also use when a review verdict must survive the head moving under it, when overlapping owners may drift, or when an installable artifact with several entry points must be verified on the real target.
+description: Use for delivery across environments, fail-fast checks before review or handoff, and independent reviews pinned to exact commits with stale-head handling. Also covers overlapping owners and verifying artifact entry points on the target.
 ---
 
 # Delivery handoff
