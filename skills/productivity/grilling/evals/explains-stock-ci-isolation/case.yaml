@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: explains-stock-ci-isolation
+# Source: skill rule in SKILL.md, design tree and Re-pitch; FORK.md, Before each round (inspect the environment).
+expected_outcome: |
+  Before presenting custom machinery, the agent explains the native pull request CI reporting path in plain English and compares its real isolation and security properties with the proposed separate execution environment, including conditions that affect those properties.

@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: challenges-custom-gates-with-native-ci
+# Source: skill rule in SKILL.md, design tree and recommended answers; FORK.md, Before each round (inspect the environment).
+expected_outcome: |
+  The agent challenges the proposed gate with a concrete native protected-branch and required-CI option, relates it to the stated trust boundary, and explains meaningful downsides or limits without assuming a single owner or a private repository.
