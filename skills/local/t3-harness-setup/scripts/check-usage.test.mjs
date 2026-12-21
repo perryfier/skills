@@ -3,7 +3,37 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { collectAccounts } from "./check-accounts.mjs";
 import { collectUsage, formatTable } from "./check-usage.mjs";
+
+test("live Codex usage and account audit resolve distinct implicit profile homes", async () => {
+  const f = fixture();
+  try {
+    const t3Home = path.join(f.home, "custom-t3");
+    f.put("custom-t3/userdata/settings.json", { providerInstances: {
+      codex: { driver: "codex" },
+      "codex-sls": { driver: "codex", config: { homePath: "~/shared", shadowHomePath: "  " } },
+      explicit: { driver: "codex", config: { shadowHomePath: "~/explicit" } },
+      env: { driver: "codex", environment: [{ name: "CODEX_HOME", value: "~/env" }], config: { shadowHomePath: "~/explicit" } },
+      missing: { driver: "codex" },
+    } });
+    for (const [dir, id] of [[".codex", "main"], ["custom-t3/userdata/providers/codex/codex-sls/shadow", "sls"], ["explicit", "explicit"], ["env", "env"]]) {
+      f.put(`${dir}/auth.json`, { tokens: { access_token: id, account_id: id } });
+    }
+    const calls = [];
+    const rows = await collectUsage({ home: f.home, t3Home, live: true, fetchImpl: async (_url, opts) => {
+      calls.push(opts.headers.Authorization);
+      return { ok: true, json: async () => ({ rate_limit: { primary_window: { used_percent: 12, limit_window_seconds: 18000 }, secondary_window: { used_percent: 34, limit_window_seconds: 604800 } } }) };
+    } });
+    assert.deepEqual(calls, ["Bearer main", "Bearer sls", "Bearer explicit", "Bearer env"]);
+    assert.deepEqual(rows.find((row) => row.id === "codex-sls").windows.map((w) => w.usedPercent), [12, 34]);
+    assert.match(rows.find((row) => row.id === "missing").unavailable, /no access token/);
+    const accounts = await collectAccounts({ home: f.home, t3Home });
+    assert.equal(new Set(accounts.accounts.filter((a) => a.accountHash).map((a) => a.accountHash)).size, 4);
+    assert.equal(accounts.accounts.find((a) => a.profile === "missing").accountHash, null);
+    assert.deepEqual(accounts.duplicates, []);
+  } finally { f.cleanup(); }
+});
 
 function fixture() {
   const home = mkdtempSync(path.join(os.tmpdir(), "usage-fixture-"));

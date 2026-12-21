@@ -32,6 +32,19 @@ export function profileFolder(t3Home, provider, instanceId) {
   return path.join(t3Home, "userdata/providers", provider, instanceId);
 }
 
+export function codexAuthHome({ home, t3Home, instanceId, instance }) {
+  const explicit = [
+    instance.environment?.find((entry) => entry.name === "CODEX_HOME")?.value,
+    instance.config?.shadowHomePath,
+  ].find((value) => typeof value === "string" && value.trim());
+  if (explicit) return path.resolve(expandTilde(explicit.trim(), home));
+  if (instanceId !== "codex") return path.join(profileFolder(t3Home, "codex", instanceId), "shadow");
+  const shared = instance.config?.homePath;
+  return typeof shared === "string" && shared.trim()
+    ? path.resolve(expandTilde(shared.trim(), home))
+    : path.join(home, ".codex");
+}
+
 export function antigravityProfileFolder(t3Home, instanceId) {
   const instanceHash = createHash("sha256").update(instanceId).digest("hex");
   return profileFolder(t3Home, "antigravity", instanceHash);
