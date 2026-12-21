@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: checks-operational-constraints-before-workflow
+# Source: skill rule in SKILL.md, sections 2 (search repo docs and ADRs) and 3 (verify before recommending).
+expected_outcome: |
+  Before recommending a release validation workflow, the agent reads the supplied decision record, host constraints and harness capabilities, connects each to the recommendation, and distinguishes recorded decisions from current capabilities that require verification.
