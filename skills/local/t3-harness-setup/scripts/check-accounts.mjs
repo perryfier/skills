@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { antigravityProfileFolder, copilotInstance, readProviderInstances, resolveT3Home, usageCacheFile } from "./t3-home.mjs";
+import { antigravityProfileFolder, codexAuthHome, copilotInstance, readProviderInstances, resolveT3Home, usageCacheFile } from "./t3-home.mjs";
 
 const readJson = (file) => {
   try { return JSON.parse(readFileSync(file, "utf8")); } catch { return undefined; }
@@ -20,8 +20,8 @@ function claudeId(home, instance) {
   return data?.oauthAccount?.accountUuid ?? data?.cachedUsageUtilization?.accountUuid;
 }
 
-function codexId(home, instance) {
-  const dir = configured(instance, "CODEX_HOME") || instance.config?.shadowHomePath || instance.config?.homePath || path.join(home, ".codex");
+function codexId(home, t3Home, instanceId, instance) {
+  const dir = codexAuthHome({ home, t3Home, instanceId, instance });
   const data = readJson(path.join(dir, "auth.json"));
   return data?.tokens?.account_id ?? data?.account_id;
 }
@@ -61,7 +61,7 @@ export async function collectAccounts({ home = os.homedir(), t3Home: configuredT
     let provider = driver;
     let id;
     if (driver === "claudeAgent") { provider = "claude"; id = claudeId(home, instance); }
-    else if (driver === "codex") { provider = "codex"; id = codexId(home, instance); }
+    else if (driver === "codex") { provider = "codex"; id = codexId(home, t3Home, name, instance); }
     else if (driver === "antigravity") { provider = "antigravity"; id = antigravityId(t3Home, name); }
     else if (driver === "kiro") { provider = "kiro"; id = kiroId(t3Home, name); }
     else if (copilotInstance(name, instance)) { provider = "github-copilot"; id = copilotId(execFile); }

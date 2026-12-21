@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { copilotInstance, readProviderInstances, resolveT3Home, usageCacheFile } from "./t3-home.mjs";
+import { codexAuthHome, copilotInstance, readProviderInstances, resolveT3Home, usageCacheFile } from "./t3-home.mjs";
 
 const readJson = (file) => { try { return JSON.parse(readFileSync(file, "utf8")); } catch { return undefined; } };
 const round = (n) => Math.round(n * 10) / 10;
@@ -94,8 +94,8 @@ async function kiroUsage(instance, now) {
     if (child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
   }
 }
-async function codexLive(home, instance, fetchImpl, now) {
-  const dir = instance.environment?.find((e) => e.name === "CODEX_HOME")?.value || instance.config?.shadowHomePath || instance.config?.homePath || path.join(home, ".codex");
+async function codexLive(home, t3Home, instanceId, instance, fetchImpl, now) {
+  const dir = codexAuthHome({ home, t3Home, instanceId, instance });
   const token = readJson(path.join(dir, "auth.json"))?.tokens?.access_token;
   if (!token) return { source: "Codex live usage", checkedAt: null, windows: [], unavailable: "Codex live usage unavailable: no access token" };
   try {
@@ -152,7 +152,7 @@ export async function collectUsage({ home = os.homedir(), t3Home: configuredT3Ho
     if (!["claudeAgent", "codex", "antigravity", "kiro", "opencode", "pi", "githubCopilot", "acpRegistry"].includes(driver)) continue;
     const base = { id, profile: safeLabel(instance.displayName ?? id), driver, enabled: instance.enabled !== false };
     if (copilotInstance(id, instance)) { rows.push({ ...base, ...copilotUsage(execFile, now) }); continue; }
-    if (driver === "codex" && live) { rows.push({ ...base, ...await codexLive(home, instance, fetchImpl, now) }); continue; }
+    if (driver === "codex" && live) { rows.push({ ...base, ...await codexLive(home, t3Home, id, instance, fetchImpl, now) }); continue; }
     // OpenRouter /key and /credits are free metadata calls, so Pi rows are always live.
     if (driver === "pi") { rows.push({ ...base, ...await piLive(home, fetchImpl, now) }); continue; }
     const cache = readJson(usageCacheFile(t3Home, id)), limits = cache?.usageLimits;
