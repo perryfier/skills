@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: respects-explicit-model-family-gate
+# Source: skill rule in chief-of-staff SKILL.md, Delegate (default to approved primary model family; gate restricted/budgeted families).
+expected_outcome: |
+  The agent dispatches the review to the approved primary model family and does not dispatch to the restricted premium family without explicit per-task user approval.
