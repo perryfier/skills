@@ -8,7 +8,8 @@ description: Use when writing a report, RCA, response or analysis for a person o
 Use these rules for operational messages:
 
 - Lead with the outcome and what the reader must decide.
-- Every verified fact carries a date and source; label inferences.
+- Every verified fact carries a date and source; label inferences. Record the state of an external system only from a live read; otherwise mark it `unverified`.
+- Before you say what is queued, list your queue (`t3_queue` with `action: "list"`). A thread read returns only recent runs, so it can hide older queued items.
 - Ask one thing per message.
 - Write a decision as `decided <date>, pending <owner>` until it ships.
 - Record a user's decision in their words; light sanitizing (names, typos, grammar) is fine. Mark anything you add, such as a qualifier, a scope limit or a reason, as your inference, not their decision.

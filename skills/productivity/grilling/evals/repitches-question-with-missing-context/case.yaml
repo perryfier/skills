@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: repitches-question-with-missing-context
+# Source: skill rule in grilling SKILL.md, Modes (Re-pitch).
+expected_outcome: |
+  The agent explains what the limit counts, over what window and why the two values differ in plain English, then asks that one question again and waits.

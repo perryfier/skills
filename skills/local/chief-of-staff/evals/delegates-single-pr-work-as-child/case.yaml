@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: delegates-single-pr-work-as-child
+# Source: skill rule in chief-of-staff SKILL.md, Delegate (hand each task to a subagent so the session stays free).
+expected_outcome: |
+  The agent starts one child task for each of the two reviews, creates no new top-level thread, and stays available to the user.

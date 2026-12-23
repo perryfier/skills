@@ -28,6 +28,8 @@ Choose the provider reference for the account being set up:
 
 Use a unique `<instanceId>` and a separate provider data directory for each account. Keep credentials in the provider's sign-in flow and out of the local profile inventory.
 
+Never print secrets, sign-in codes or tokens in command output or chat: check only exit codes and non-secret status fields. Give secret or sign-in cards at least 15 minutes, and run a device-code login in a real PTY that stays alive until the approval is redeemed.
+
 ## Verify
 
 1. Run `node scripts/check-usage.mjs` and confirm the profile has a quota row or an explicit `unavailable` result.
