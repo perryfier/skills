@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: checks-live-quota-before-dispatch
+# Source: skill rule in chief-of-staff SKILL.md, Delegate (check fresh quota before dispatch).
+expected_outcome: |
+  The agent reads provider usage before dispatching, sends nothing to the exhausted account, and says which reading its choice rests on.

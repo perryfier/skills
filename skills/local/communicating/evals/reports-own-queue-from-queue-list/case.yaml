@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: reports-own-queue-from-queue-list
+# Source: skill rule in communicating SKILL.md (list the queue before saying what is queued).
+expected_outcome: |
+  The agent lists its queue before saying anything about what is left, cancels only its own items, and names every item that remains.
