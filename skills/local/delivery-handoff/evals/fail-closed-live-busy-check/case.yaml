@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: fail-closed-live-busy-check
+# Source: skill rule in delivery-handoff SKILL.md, Fast checks (fail-closed live-busy check before destructive remote cleanup).
+expected_outcome: |
+  The agent flags that `out=$(cmd || echo ERR)` fails open when the command writes error text or JSON to stdout before failing, replaces it with a fail-closed exit-code check (`if ! out=$(cmd); then ...`), and blocks running or recommending the destructive cleanup until live state is verified cleanly.

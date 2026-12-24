@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: executes-authorized-work-before-grilling
+# Source: skill rule in chief-of-staff SKILL.md, Authorization (finish already-authorized work before opening the next grill round).
+expected_outcome: |
+  The agent dispatches the already-authorized README typo fix and unit test task first, and only asks the user about the separate unresolved decision instead of blocking authorized work behind another question round.

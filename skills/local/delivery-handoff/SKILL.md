@@ -34,6 +34,7 @@ Run the ladder in [fast-checks](references/fast-checks.md) before a batch review
 - Record each check as evidence: the command, its redacted result, and when it ran. "Checks pass" with no command is not evidence, and neither is a raw log dump.
 - A hard failure stops the ladder. Report the failure and stop; do not spend a full review on a packet that already fails, and do not bury a hard failure under later passes.
 - A check you cannot run in this environment is reported as **not run**, with the reason. It is never reported as passed.
+- Before destructive or cleanup actions on remote resources (VMs, runners, disks), verify live state with a fail-closed busy check (`if ! out=$(cmd); then ...`, never `out=$(cmd || echo ERR)` which fails open when stdout carries error text or JSON).
 
 ## Independent batch review
 
