@@ -97,7 +97,13 @@ export function treeHash(directory) {
 export function listSkillEntries(directory) {
   if (!fs.existsSync(directory)) return [];
   return fs.readdirSync(directory, { withFileTypes: true })
-    .filter((entry) => !entry.name.startsWith('.') && fs.existsSync(path.join(directory, entry.name, 'SKILL.md')))
+    .filter((entry) => {
+      if (entry.name.startsWith('.')) return false;
+      const full = path.join(directory, entry.name);
+      if (fs.existsSync(path.join(full, 'SKILL.md'))) return true;
+      // Treat a dangling symlink in a skill folder as a stale entry so backup_unexpected cleans it up.
+      return entry.isSymbolicLink() && !fs.existsSync(full);
+    })
     .map((entry) => ({ name: entry.name, directory: path.join(directory, entry.name) }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }

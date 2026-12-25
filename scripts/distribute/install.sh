@@ -40,10 +40,14 @@ cleanup() { rm -rf -- "$TMP_DIR"; }
 trap cleanup EXIT
 SOURCE_DIR="$TMP_DIR/source"
 source "$SCRIPT_DIR/source.sh"
+CLONE_URL=$(distribution_clone_url)
 export SKILLS_REPOSITORY
 SKILLS_REPOSITORY=$(distribution_source)
-CLONE_URL=$(distribution_clone_url)
-if ! GIT_TERMINAL_PROMPT=0 git clone --quiet --depth 1 --single-branch --branch "$REF" "$CLONE_URL" "$SOURCE_DIR"; then
+clone_env=(GIT_TERMINAL_PROMPT=0)
+if [[ -z "${GIT_SSH_COMMAND:-}" ]] && [[ -z "$(git config --get core.sshCommand 2>/dev/null || true)" ]]; then
+  clone_env+=(GIT_SSH_COMMAND="ssh -o BatchMode=yes")
+fi
+if ! env "${clone_env[@]}" git clone --quiet --depth 1 --single-branch --branch "$REF" "$CLONE_URL" "$SOURCE_DIR"; then
   printf 'Failed to clone %s@%s. For a private repo, check `gh auth status` (git credential helper) or SSH access.\n' "$SKILLS_REPOSITORY" "$REF" >&2
   exit 1
 fi
@@ -165,28 +169,38 @@ if [[ -f "$HOME_DIR/.agents/.skill-lock.json" ]]; then
 fi
 
 if (( HAS_SKILLS_CLI )); then
-  auth_env=()
   skills_token="${GITHUB_TOKEN:-${GH_TOKEN:-}}"
   if [[ -z "$skills_token" ]] && command -v gh >/dev/null; then
     skills_token="$(gh auth token 2>/dev/null || true)"
-  fi
-  if [[ -n "$skills_token" ]]; then
-    auth_env=(GITHUB_TOKEN="$skills_token" GH_TOKEN="$skills_token")
   fi
   cli_args=(--global --yes --force --full-depth)
   for agent in claude-code codex; do cli_args+=(--agent "$agent"); done
   for skill in "${SKILLS[@]}"; do cli_args+=(--skill "$skill"); done
   printf 'Installing fork skills from %s@%s for global agent targets\n' "$SKILLS_REPOSITORY" "$REF"
   # Unset CLAUDE_CONFIG_DIR so the plain run targets ~/.claude, not the caller's T3 profile.
-  env -u XDG_STATE_HOME -u CLAUDE_CONFIG_DIR "${auth_env[@]}" DISABLE_TELEMETRY=1 skills add "$SKILLS_REPOSITORY@$REF" "${cli_args[@]}"
+  # Export auth tokens in a subshell so they never appear in argv.
+  (
+    unset XDG_STATE_HOME CLAUDE_CONFIG_DIR
+    if [[ -n "$skills_token" ]]; then
+      export GITHUB_TOKEN="$skills_token" GH_TOKEN="$skills_token"
+    fi
+    DISABLE_TELEMETRY=1 skills add "$SKILLS_REPOSITORY@$REF" "${cli_args[@]}"
+  )
 
   for config_dir in "${CLAUDE_CONFIG_DIRS[@]}"; do
     profile_args=(--global --yes --force --full-depth --agent claude-code)
     for skill in "${SKILLS[@]}"; do profile_args+=(--skill "$skill"); done
     printf 'Installing fork skills to Claude profile %s\n' "$config_dir"
-    env -u XDG_STATE_HOME CLAUDE_CONFIG_DIR="$config_dir" "${auth_env[@]}" DISABLE_TELEMETRY=1 skills add "$SKILLS_REPOSITORY@$REF" "${profile_args[@]}"
+    (
+      unset XDG_STATE_HOME
+      export CLAUDE_CONFIG_DIR="$config_dir"
+      if [[ -n "$skills_token" ]]; then
+        export GITHUB_TOKEN="$skills_token" GH_TOKEN="$skills_token"
+      fi
+      DISABLE_TELEMETRY=1 skills add "$SKILLS_REPOSITORY@$REF" "${profile_args[@]}"
+    )
   done
-  unset skills_token auth_env
+  unset skills_token
 else
   printf 'skills CLI not found on PATH; copying fork skills directly from %s@%s\n' "$SKILLS_REPOSITORY" "$REF"
   copy_skills_direct() {
@@ -229,16 +243,18 @@ for target_entry in "${LINK_TARGETS[@]}"; do
 done
 
 # Preserve skill folders from older installs that this fork no longer ships.
-for skill_dir in "$HOME_DIR/.agents/skills" "$HOME_DIR/.claude/skills" "$HOME_DIR/.codex/skills" \
-  "$HOME_DIR/.kiro/skills"; do
-  backup_unexpected "$skill_dir" "$(basename "$(dirname "$skill_dir")")"
+# Clean linked harness directories before ~/.agents/skills so symlinks into
+# ~/.agents/skills are backed up cleanly instead of dangling.
+for target_entry in "${LINK_TARGETS[@]}"; do
+  IFS=$'\t' read -r target_label target_dir <<< "$target_entry"
+  backup_unexpected "$target_dir" "$target_label"
 done
 for config_dir in "${CLAUDE_CONFIG_DIRS[@]}"; do
   backup_unexpected "$config_dir/skills" "claude/$(basename "$(dirname "$config_dir")")"
 done
-for target_entry in "${LINK_TARGETS[@]}"; do
-  IFS=$'\t' read -r target_label target_dir <<< "$target_entry"
-  backup_unexpected "$target_dir" "$target_label"
+for skill_dir in "$HOME_DIR/.claude/skills" "$HOME_DIR/.codex/skills" \
+  "$HOME_DIR/.kiro/skills" "$HOME_DIR/.agents/skills"; do
+  backup_unexpected "$skill_dir" "$(basename "$(dirname "$skill_dir")")"
 done
 
 # Matching skills have been reinstalled from the fork. Remove any remaining

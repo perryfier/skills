@@ -3,7 +3,7 @@
 distribution_source() {
   local slug="${SKILLS_REPOSITORY:-}" remote
   if [[ -z "$slug" ]]; then
-    remote=$(git -C "$SCRIPT_DIR" remote get-url origin) || return 1
+    remote=$(git -C "$SCRIPT_DIR" config --get remote.origin.url 2>/dev/null || git -C "$SCRIPT_DIR" remote get-url origin) || return 1
     case "$remote" in
       https://github.com/*) slug=${remote#https://github.com/} ;;
       git@github.com:*) slug=${remote#git@github.com:} ;;
@@ -24,7 +24,7 @@ distribution_clone_url() {
   local slug remote
   slug=$(distribution_source) || return 1
   if [[ -z "${SKILLS_REPOSITORY:-}" ]]; then
-    remote=$(git -C "$SCRIPT_DIR" remote get-url origin 2>/dev/null || true)
+    remote=$(git -C "$SCRIPT_DIR" config --get remote.origin.url 2>/dev/null || git -C "$SCRIPT_DIR" remote get-url origin 2>/dev/null || true)
     case "$remote" in
       git@github.com:*|ssh://git@github.com/*)
         printf '%s\n' "$remote"
