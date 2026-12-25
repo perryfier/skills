@@ -14,6 +14,10 @@ command -v node >/dev/null
 source "$SCRIPT_DIR/source.sh"
 export SKILLS_REPOSITORY
 SKILLS_REPOSITORY=$(distribution_source)
-git clone --quiet --depth 1 --single-branch --branch "$REF" "https://github.com/$SKILLS_REPOSITORY.git" "$TMP_DIR/source"
+CLONE_URL=$(distribution_clone_url)
+if ! GIT_TERMINAL_PROMPT=0 git clone --quiet --depth 1 --single-branch --branch "$REF" "$CLONE_URL" "$TMP_DIR/source"; then
+  printf 'Failed to clone %s@%s. For a private repo, check `gh auth status` (git credential helper) or SSH access.\n' "$SKILLS_REPOSITORY" "$REF" >&2
+  exit 1
+fi
 printf 'Verifying profiles against %s@%s (%s)\n' "$SKILLS_REPOSITORY" "$REF" "$(git -C "$TMP_DIR/source" rev-parse --short HEAD)"
 node "$SCRIPT_DIR/verify.mjs" "$TMP_DIR/source" "$SETTINGS" "$HOME_DIR"

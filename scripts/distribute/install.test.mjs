@@ -16,11 +16,13 @@ function fixture(t) {
   const home = path.join(root, 'home');
   const repo = path.join(root, 'repo');
   const claudeProfile = path.join(root, 'claude-profile');
-  for (const [bucket, name] of [['engineering', 'alpha'], ['local', 'beta'], ['misc', 'unshipped']]) {
+  for (const [bucket, name] of [['engineering', 'alpha'], ['local', 'beta'], ['in-progress', 'hidden-skill'], ['misc', 'unshipped']]) {
     const directory = path.join(repo, 'skills', bucket, name);
     fs.mkdirSync(directory, { recursive: true });
     fs.writeFileSync(path.join(directory, 'SKILL.md'), `${name} body\n`);
   }
+  fs.mkdirSync(path.join(repo, 'scripts/distribute'), { recursive: true });
+  fs.writeFileSync(path.join(repo, 'scripts/distribute/denylist.json'), JSON.stringify({ denylist: ['hidden-skill'] }));
   const git = (...args) => execFileSync('git', ['-C', repo, '-c', 'user.name=test', '-c', 'user.email=test@example.com', ...args]);
   git('init', '--quiet', '--initial-branch=main');
   git('add', '.');
@@ -77,8 +79,10 @@ test('install.sh --apply puts the shipped skills where each harness reads them',
   ]) {
     assert.equal(fs.readFileSync(path.join(directory, 'alpha/SKILL.md'), 'utf8'), 'alpha body\n', directory);
     assert.equal(fs.existsSync(path.join(directory, 'beta/SKILL.md')), true, directory);
+    assert.equal(fs.existsSync(path.join(directory, 'hidden-skill')), false, directory);
     assert.equal(fs.existsSync(path.join(directory, 'unshipped')), false, directory);
   }
+  assert.equal(fs.existsSync(path.join(home, '.pi')), false, 'absent optional harness dir must not be created');
   assert.equal(fs.existsSync(path.join(claudeProfile, 'skills/synced/account/manifest.json')), true);
   const verified = verify();
   assert.equal(verified.status, 0, verified.stdout + verified.stderr);
@@ -86,4 +90,13 @@ test('install.sh --apply puts the shipped skills where each harness reads them',
   assert.equal(run('--apply').status, 0);
   const backups = fs.readdirSync(path.join(home, '.agents/backups'));
   assert.deepEqual(backups, [], 'a second run has nothing to back up');
+});
+
+test('install.sh --apply populates ~/.pi when ~/.pi already exists', (t) => {
+  const { home, run, verify } = fixture(t);
+  fs.mkdirSync(path.join(home, '.pi'), { recursive: true });
+  const result = run('--apply');
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(fs.readFileSync(path.join(home, '.pi/agent/skills/alpha/SKILL.md'), 'utf8'), 'alpha body\n');
+  assert.equal(verify().status, 0);
 });

@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { antigravitySkillsDir, discoverClaudeProfiles, findSkills, listSkillEntries, treeHash } from './lib.mjs';
+import { antigravitySkillsDir, discoverClaudeProfiles, findSkills, hasOpencode, listSkillEntries, treeHash } from './lib.mjs';
 
 const [sourceRoot, settingsPath, home] = process.argv.slice(2);
 if (!sourceRoot || !settingsPath || !home) throw new Error('Usage: verify.mjs SOURCE_DIR SETTINGS_JSON HOME');
@@ -11,7 +11,9 @@ const providers = settings.providerInstances ?? {};
 const results = [];
 
 results.push({ instanceId: 'plain-claude', harness: 'claude-code', dirs: [path.join(home, '.claude/skills')] });
-results.push({ instanceId: 'plain-opencode', harness: 'opencode', dirs: [path.join(home, '.config/opencode/skills')] });
+if (hasOpencode(home, settings)) {
+  results.push({ instanceId: 'plain-opencode', harness: 'opencode', dirs: [path.join(home, '.config/opencode/skills')] });
+}
 
 for (const [instanceId, instance] of Object.entries(providers)) {
   let dirs = [];

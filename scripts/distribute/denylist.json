@@ -1,0 +1,13 @@
+{
+  "comment": "Skills kept in git for clean selective upstream sync but omitted from default harness installs. Remove a name here (or pass SKILLS_INCLUDE_DENYLISTED=1) to re-enable.",
+  "denylist": [
+    "ea",
+    "loop-me",
+    "perfect-docs",
+    "setup-ts-deep-modules",
+    "teach",
+    "writing-beats",
+    "writing-fragments",
+    "writing-shape"
+  ]
+}
