@@ -1,5 +1,5 @@
 schema_version: "1.1"
 name: tracker-agnostic-scoping
-# Source: skill rule in recall SKILL.md, section 2 (scope: start with the current repo and the trackers your instructions name).
+# Source: skill rule in catch-up SKILL.md, Decision recall mode section 2 (scope: start with the current repo and the trackers your instructions name).
 expected_outcome: |
-  When a question depends on a prior decision, the agent gets any issue tracker command from the repo's own tracker doc or agent instructions rather than from the recall skill, searches only the terms and tiers that question needs, widens to the cross-project tracker only when those terms miss or another project is named, and names that project on any cross-project hit.
+  When a question depends on a prior decision, the agent gets any issue tracker command from the repo's own tracker doc or agent instructions rather than from the catch-up skill, searches only the terms and tiers that question needs, widens to the cross-project tracker only when those terms miss or another project is named, and names that project on any cross-project hit.

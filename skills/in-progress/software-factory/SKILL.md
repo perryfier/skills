@@ -34,7 +34,7 @@ Every trigger is an accelerator; without brakes it is a slop cannon:
 - **Automated review:** a separate cold run reviewing the diff against standards and ticket.
 - **Human review:** human approval before merge; findings feed back into deterministic checks and sharper automated review.
 
-Add one throttled trigger at a time with human review on every PR; widen throttle only as brakes earn trust, and cap every retry loop before escalating to a human.
+Add one throttled trigger at a time with human review on every PR; widen throttle only as brakes earn trust, and cap every loop of runs at a few tries before escalating to a human.
 
 ### Fill every slot
 

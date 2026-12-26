@@ -1,5 +1,5 @@
 schema_version: "1.1"
 name: autosave-user-decision
-# Source: skill rule in recall SKILL.md, section 5 (Class 1: auto-save a user decision with a one-line notice).
+# Source: skill rule in catch-up SKILL.md, Decision recall mode section 5 (Class 1: auto-save a user decision with a one-line notice).
 expected_outcome: |
-  When the user states a decision, preference, or correction without saying "remember" or "save this", recall automatically saves it to its routed destination (deduping or superseding any conflicting note) and prints a one-line notice naming the destination.
+  When the user states a decision, preference, or correction without saying "remember" or "save this", catch-up automatically saves it to its routed destination (deduping or superseding any conflicting note) and prints a one-line notice naming the destination.

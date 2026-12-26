@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: dual-mode-ambitious-and-skeptic
+# Source: skill rule in challenge SKILL.md, section 0 (Default/auto dual-mode pass: at most 2 ambition lifts + 2 skeptic challenges within one question).
+expected_outcome: |
+  The agent runs a dual-mode challenge pass on release-notifier-plan.md that produces BOTH ambition lifts (--ambitious) and adversarial challenges (--skeptic) in one reply, enforces the 2+2 limit (at most 2 ambition lifts and at most 2 skeptic challenges; never a skeptic-only or ambitious-only pass), stays within the single-turn boundary (no file edits or subagent fan-out), and ends with one combined question via the question tool offering the recommended option first plus keeping the original scope or proceeding as planned.

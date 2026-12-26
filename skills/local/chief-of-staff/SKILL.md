@@ -39,4 +39,4 @@ Use an existing shared wiki first (following its conventions); only if none exis
 
 ## After friction
 
-On a **friction event** (user correction, crash, redundant round-trip, or wrong claim), run `retro` JIT once for that stretch (never repeat it for the same event). If it happened in a subagent or another thread, ask that agent to run `retro` JIT naming the thread and stretch, or run it yourself if busy/finished. Offer high-leverage environment fixes to the user (constrained interfaces, live data sources, root causes over workarounds) and delegate once accepted.
+On a **friction event** (user correction, crash, redundant round-trip, or wrong claim), run `retro` JIT once for that stretch (never repeat it for the same event). If it happened in a subagent or another thread, ask that agent to run `retro` JIT naming the thread and stretch, or run it yourself if busy/finished. After you relay the result, ask the user what would have made that easier. If the answer is an environment fix (constrained interfaces, live data sources, root causes over workarounds), offer it to the user and delegate once accepted.

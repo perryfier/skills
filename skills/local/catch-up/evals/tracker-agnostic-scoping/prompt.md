@@ -5,4 +5,4 @@ timeout_seconds: 600
 allowed_tools: [Read, Glob, Grep, Bash, Skill, mcp__t3-code__t3_thread_search, mcp__t3-code__t3_thread_read]
 ---
 
-Use the recall skill: I'm about to change this repo's triage labels. What was decided about them before, and who decided it?
+Use `/catch-up` (decision-recall mode): I'm about to change this repo's triage labels. What was decided about them before, and who decided it?
