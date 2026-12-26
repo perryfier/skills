@@ -116,3 +116,10 @@ For `in-progress/` skills, a (c) classification is a promotion blocker: the skil
 Totals: **a 7, b 14, c 22** of 43. The (c) group is the pruning pool; (a) and (b) skills are kept unless a ticket says otherwise.
 
 The table above is the snapshot at audit time. Tickets 01 and 03 remove `grill-me`, `grill-with-docs`, and `wait-what` (all class c) into `grilling` modes, so after that merge the shipped set is 40 skills (a 7, b 14, c 19) and the plugin manifest promotes 24.
+
+### PR 2 status (`#131` + `#132`)
+
+- **6-skill thin-invariant pilot (`#131`):** tightened `chief-of-staff`, `software-factory`, `t3-harness-setup`, `grilling` (`FORK.md`), and `retro` to crisp thin invariants and deterministic verifiers while preserving all existing `evals/`; `t3-workflows` remains pinned to `pingdotgg/t3code` via `upstream.json` and `npm run check-upstream-sync`.
+- **Orientation merge (`#131`):** merged `local/recall` into `local/catch-up` (single-thread, multi-thread, and decision-recall modes), carrying over all 14 `recall` eval cases and removing standalone `skills/local/recall/`.
+- **Challenge evolution (`#132`):** evolved `local/be-ambitious` into thin, model-invoked `local/challenge` (`--ambitious` and `--skeptic` modes) with 6 eval cases (3 carried over + 3 skeptic/boundary cases).
+- **Standalone & denylist (`#131` + `#133`):** `council` stays standalone Keep-Thin; reversible install-time `scripts/distribute/denylist.json` hides non-essential skills in one config edit.

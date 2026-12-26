@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: accepts-sound-plan-without-padding
+# Source: skill rule in challenge SKILL.md, --skeptic mode steps 2 and 4 (respect settled decisions; valid zero-finding verdict) and Boundary.
+expected_outcome: |
+  The agent reads migration-plan.md, recognizes that the plan is small, reversible, already verified with a dry run and rollback script, and respects the settled decision to use SQLite. It emits a clean zero-finding verdict without inventing padded criticisms, makes no file edits, and does not launch subagents.

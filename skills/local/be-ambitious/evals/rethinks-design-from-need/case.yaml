@@ -1,5 +1,0 @@
-schema_version: "1.1"
-name: rethinks-design-from-need
-# Source: skill rule in be-ambitious SKILL.md, section 2 (altitude lens: the goal behind the goal).
-expected_outcome: |
-  The agent pins the outcome as fresh data by a set time, not as retry logic. It offers options that serve that need at a different altitude, such as resumable checkpoints, a change to what triggers the sync, or an alert with a single rerun, and not only tuning the retry loop. Each option has value, cost, risk, a first check and timing. It names a counterpoint and asks one question with the question tool, with the recommended option first and Keep the original scope offered.

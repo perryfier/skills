@@ -1,0 +1,3 @@
+interface:
+  display_name: "Challenge"
+  short_description: "Challenge a plan with --ambitious lifts or --skeptic stress-tests"

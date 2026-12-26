@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: verifies-before-flagging
+# Source: skill rule in challenge SKILL.md, --skeptic mode steps 1, 2, 3, and 5 (steel-man; verify before asserting; fails-if and cheapest test; Proceed as planned).
+expected_outcome: |
+  The agent steel-mans the deploy plan, inspects ci-workflow.yml before claiming gaps, does NOT falsely flag missing smoke tests or rollback hooks that already exist in ci-workflow.yml, flags only verified real risks (such as the unverified database lock window on the 40M-row table) with Fails if and cheapest falsifying test, and ends with one question tool call offering Proceed as planned.

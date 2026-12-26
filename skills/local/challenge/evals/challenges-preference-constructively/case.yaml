@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: challenges-preference-constructively
+# Source: skill rule in challenge SKILL.md, --ambitious mode steps 3 and 4 (counterpoint; keep the original scope).
+expected_outcome: |
+  The user has already chosen one repository with no separate packages. The agent does not overrule that choice or drop it. It names the strongest counterpoint from the plan's own facts, for example that two outside projects depend on the parser alone and would take every release of the other two parts, and states the cost of that coupling. It keeps the original scope as an option, and asks one question with the question tool.
