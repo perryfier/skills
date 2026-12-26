@@ -23,27 +23,48 @@ export function hasAntigravity(settings) {
   return Object.values(settings.providerInstances ?? {}).some(({ driver }) => driver === 'antigravity');
 }
 
+function hasDriver(settings, driverName) {
+  return Object.values(settings.providerInstances ?? {}).some(({ driver }) => driver === driverName);
+}
+
+export function hasPi(home, settings) {
+  return fs.existsSync(path.join(home, '.pi')) || hasDriver(settings, 'pi');
+}
+
+export function hasOpencode(home, settings) {
+  return fs.existsSync(path.join(home, '.config/opencode')) || hasDriver(settings, 'opencode');
+}
+
 // Where each harness reads user skills. The one copy of this map: other installers import it.
 export function distributionTargets(home, settings) {
   const claude = discoverClaudeProfiles(settings);
   return [
     { label: 'claude-code', directory: path.join(home, '.claude/skills') },
     { label: 'codex', directory: path.join(home, '.agents/skills') },
-    { label: 'pi', directory: path.join(home, '.pi/agent/skills') },
-    { label: 'opencode', directory: path.join(home, '.config/opencode/skills') },
+    ...(hasPi(home, settings) ? [{ label: 'pi', directory: path.join(home, '.pi/agent/skills') }] : []),
+    ...(hasOpencode(home, settings) ? [{ label: 'opencode', directory: path.join(home, '.config/opencode/skills') }] : []),
     ...claude.map(({ instanceId, configDir }) => ({ label: `claude:${instanceId}`, directory: path.join(configDir, 'skills') })),
     ...(hasAntigravity(settings) ? [{ label: 'antigravity', directory: antigravitySkillsDir(home) }] : []),
   ];
 }
 
-export function findSkills(root) {
+export function loadDenylist(root) {
+  const file = path.join(root, 'scripts/distribute/denylist.json');
+  if (!fs.existsSync(file)) return new Set();
+  const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+  return new Set(Array.isArray(parsed.denylist) ? parsed.denylist : []);
+}
+
+export function findSkills(root, options = {}) {
+  const includeDenylisted = options.includeDenylisted ?? process.env.SKILLS_INCLUDE_DENYLISTED === '1';
+  const denylist = includeDenylisted ? new Set() : loadDenylist(root);
   const entries = [];
   const skillsRoot = path.join(root, 'skills');
   for (const bucket of fs.readdirSync(skillsRoot, { withFileTypes: true })) {
     if (!bucket.isDirectory() || ['deprecated', 'misc'].includes(bucket.name)) continue;
     const bucketPath = path.join(skillsRoot, bucket.name);
     for (const skill of fs.readdirSync(bucketPath, { withFileTypes: true })) {
-      if (!skill.isDirectory()) continue;
+      if (!skill.isDirectory() || denylist.has(skill.name)) continue;
       const directory = path.join(bucketPath, skill.name);
       if (fs.existsSync(path.join(directory, 'SKILL.md'))) entries.push({ name: skill.name, directory });
     }
@@ -76,7 +97,13 @@ export function treeHash(directory) {
 export function listSkillEntries(directory) {
   if (!fs.existsSync(directory)) return [];
   return fs.readdirSync(directory, { withFileTypes: true })
-    .filter((entry) => !entry.name.startsWith('.') && fs.existsSync(path.join(directory, entry.name, 'SKILL.md')))
+    .filter((entry) => {
+      if (entry.name.startsWith('.')) return false;
+      const full = path.join(directory, entry.name);
+      if (fs.existsSync(path.join(full, 'SKILL.md'))) return true;
+      // Treat a dangling symlink in a skill folder as a stale entry so backup_unexpected cleans it up.
+      return entry.isSymbolicLink() && !fs.existsSync(full);
+    })
     .map((entry) => ({ name: entry.name, directory: path.join(directory, entry.name) }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }

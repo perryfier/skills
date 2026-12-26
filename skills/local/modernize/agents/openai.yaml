@@ -1,0 +1,3 @@
+interface:
+  display_name: "Modernize"
+  short_description: "Judge intent and drift before rebasing an old PR"

@@ -35,13 +35,46 @@ test('findSkills ships every bucket except misc and deprecated, including in-pro
   );
 });
 
-test('distribution targets include OpenCode as a first-class harness home', () => {
+test('findSkills honors reversible denylist.json unless includeDenylisted is set', (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'skills-denylist-test-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  for (const [bucket, name] of [['engineering', 'kept'], ['in-progress', 'hidden-one'], ['local', 'local-kept']]) {
+    const skillDir = path.join(root, 'skills', bucket, name);
+    fs.mkdirSync(skillDir, { recursive: true });
+    fs.writeFileSync(path.join(skillDir, 'SKILL.md'), '# fixture\n');
+  }
+  fs.mkdirSync(path.join(root, 'scripts/distribute'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'scripts/distribute/denylist.json'), JSON.stringify({ denylist: ['hidden-one'] }));
+  assert.deepEqual(findSkills(root, { includeDenylisted: false }).map(({ name }) => name), ['kept', 'local-kept']);
+  assert.deepEqual(findSkills(root, { includeDenylisted: true }).map(({ name }) => name), ['hidden-one', 'kept', 'local-kept']);
+});
+
+test('distribution targets skip absent optional harnesses and include present or configured ones', (t) => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'skills-targets-test-'));
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
   const fixture = JSON.parse(fs.readFileSync(new URL('./fixtures/settings.json', import.meta.url), 'utf8'));
-  const targets = distributionTargets('/home/example', fixture);
-  assert.deepEqual(targets.map(({ label }) => label), [
+  const minimal = distributionTargets(home, fixture);
+  assert.deepEqual(minimal.map(({ label }) => label), [
+    'claude-code', 'codex', 'claude:claudeA', 'claude:claudeB',
+  ]);
+
+  fs.mkdirSync(path.join(home, '.pi'), { recursive: true });
+  fs.mkdirSync(path.join(home, '.config/opencode'), { recursive: true });
+  const withDirs = distributionTargets(home, fixture);
+  assert.deepEqual(withDirs.map(({ label }) => label), [
     'claude-code', 'codex', 'pi', 'opencode', 'claude:claudeA', 'claude:claudeB',
   ]);
-  assert.equal(targets.find(({ label }) => label === 'opencode').directory, '/home/example/.config/opencode/skills');
+  assert.equal(withDirs.find(({ label }) => label === 'opencode').directory, path.join(home, '.config/opencode/skills'));
+
+  const bySettings = distributionTargets(path.join(home, 'empty-home'), {
+    providerInstances: {
+      opencode: { driver: 'opencode' },
+      pi: { driver: 'pi' },
+    },
+  });
+  assert.deepEqual(bySettings.map(({ label }) => label), [
+    'claude-code', 'codex', 'pi', 'opencode',
+  ]);
 });
 
 test('copySkills installs skills without the skills CLI and replaces stale copies', (t) => {

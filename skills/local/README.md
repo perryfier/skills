@@ -9,10 +9,13 @@
 - [t3-workflows](./t3-workflows/SKILL.md): Author, edit, run, and debug durable T3 Code workflows for multi-step automation and workflow run management.
 - [catch-up](./catch-up/SKILL.md): Re-enter an old thread with a 15-second summary or drop it cleanly, and triage many unsettled threads across linked environments into grouped decisions, takeovers, and settlements, under the host's authorization rules.
 - [chief-of-staff](./chief-of-staff/SKILL.md): Coordinate delegated work with fresh subagents and capture its lessons in a dated wiki. Model invocation does not authorize dispatch or wiki writes; ask first when the user has not authorized them.
+- [leaving-pr-comments](./leaving-pr-comments/SKILL.md): Format agent-authored GitHub PR and issue comments with accurate model attribution and secret checks (adapted from `t3dotgg/tstack`).
+- [modernize](./modernize/SKILL.md): Evaluate intent and base-branch drift before rebasing or reworking an old PR, without pushing or closing unasked (adapted from `t3dotgg/tstack`).
 
 ## Name ownership against sibling repos
 
 - `council` here is the decision council that weighs one material decision and keeps the dissent. The tstack skill with the same name is a code-review loop and is a different skill; never install both into one scope without renaming one.
-- `chief-of-staff` is this fork's version. Upstream renamed its own to [`ea`](../in-progress/ea/SKILL.md), which uses the same selection policy here.
+- `t3dotgg/tstack` is never installed wholesale (exact collisions on `council` and `catch-up`, plus `full-send` autonomy conflicts). Only selectively vetted skills (`leaving-pr-comments`, `modernize`) are ported here under repo authorization guardrails.
+- `chief-of-staff` is this fork's version. Upstream renamed its own to [`ea`](../in-progress/ea/SKILL.md), which is kept in git and excluded from default installs via `scripts/distribute/denylist.json`.
 - `t3-workflows` is a pinned copy of the canonical skill in `pingdotgg/t3code`, tracked by `upstream.json` and checked by `npm run check-upstream-sync`. There is no second copy in this repo.
 

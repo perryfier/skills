@@ -111,5 +111,7 @@ These optional skills are available in this distribution. Check installed skills
 - **`/delivery-handoff`** handles environment handoffs, fail-fast checks, exact-commit reviews and stale heads; `/communicating` shapes messages, `/recall` retrieves prior decisions, and `/code-review` reviews a single diff.
 - **`/catch-up`** resumes or settles old threads and triages across environments, subject to host safeguards and owner approvals.
 - **`/chief-of-staff`** coordinates delegated work and retains lessons; dispatch and retention require authorization. `/ea` is the upstream counterpart.
+- **`/leaving-pr-comments`** formats agent-authored GitHub PR and issue comments with accurate model attribution and secret checks (exempting structured merge-gate review headlines).
+- **`/modernize`** judges whether a stale PR still belongs before rebasing or reworking it onto the latest base branch; pushing or closing requires authorization.
 - **`/grilling`** asks users to resolve decisions; when they are away, use only existing delegation authority.
 - **Recall auto-use:** `/grilling` calls `/recall` for inherited, deferred or cancelled decisions; `/wayfinder` reaches it through `/grilling`. Specs carry decisions into `/to-tickets`, `/implement` and `/tdd`.

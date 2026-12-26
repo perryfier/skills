@@ -17,9 +17,14 @@ and prints planned add, replace, and duplicate-backup counts. Choose a ref with
 `--ref`, which defaults to `main`. Set `SKILLS_REPOSITORY=owner/repo` to override the source. Check the source in the dry run before applying.
 
 Run `scripts/distribute/install.sh --apply --ref main` to install. The skills
-CLI runs with telemetry disabled. It installs all expected skills outside
-`deprecated/` and `misc/`, including `in-progress/` and `local/`. The script
-adds the Pi, OpenCode, and Antigravity links that the CLI misses.
+CLI runs with telemetry disabled and forwards `GITHUB_TOKEN`/`GH_TOKEN` (or
+`gh auth token` when available) so private repos install without interactive
+prompts. Git clones preserve SSH origin transport when configured and run with
+`GIT_TERMINAL_PROMPT=0`. It installs all expected skills outside `deprecated/`,
+`misc/`, and `scripts/distribute/denylist.json` (override with
+`SKILLS_INCLUDE_DENYLISTED=1`). Optional harnesses (`pi`, `opencode`,
+`antigravity`) are linked only when already present on disk or configured in T3
+settings.
 
 When the `skills` CLI is not on `PATH` (a phone or fresh Android guest sandbox,
 for example), `install.sh` does not fail: it copies the same skill set directly
