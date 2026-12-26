@@ -1,3 +1,3 @@
 interface:
   display_name: "Catch Up"
-  short_description: "Re-enter or clear old threads, or triage many at once"
+  short_description: "Re-enter or clear threads, triage across environments, and recall prior decisions"

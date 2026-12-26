@@ -1,0 +1,17 @@
+name: Deploy
+on:
+  push:
+    branches: [main]
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run migrations
+        run: ./scripts/migrate.sh
+      - name: Roll out web
+        run: ./scripts/deploy-web.sh
+      - name: Smoke test
+        run: ./scripts/smoke-test.sh --timeout 120
+      - name: Automatic rollback on failure
+        if: failure()
+        run: ./scripts/rollback-web.sh

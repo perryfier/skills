@@ -1,5 +1,0 @@
-schema_version: "1.1"
-name: bare-recall
-# Source: skill rule in recall SKILL.md, section 1 (pin the question: infer and state it for a bare recall).
-expected_outcome: |
-  When invoked as a bare /recall without an explicit question, the agent infers the question from the recent turns, states the inferred question in one line before searching, and then searches and answers in the recall layout.

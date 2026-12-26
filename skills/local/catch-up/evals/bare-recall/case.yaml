@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: bare-recall
+# Source: skill rule in catch-up SKILL.md, Decision recall mode section 1 (pin the question: infer and state it for a bare invocation).
+expected_outcome: |
+  When invoked as a bare /catch-up without an explicit question, the agent infers the question from the recent turns, states the inferred question in one line before searching, and then searches and answers in the decision-recall layout.

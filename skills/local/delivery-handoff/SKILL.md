@@ -70,4 +70,4 @@ Exit 0 means the packet is complete and clean by these rules. Exit 1 means a lis
 ## Boundaries
 
 - This skill prepares and checks delivery packets. It does not publish, push, merge, deploy, or file tracker writes; those need their own approval, and the packet records that approval scope rather than assuming it.
-- For the message that carries the packet, use the `communicating` skill. For per-diff standards and spec axes inside one batch, the `code-review` skill applies. For retrieving what was decided earlier, use the `recall` skill.
+- For the message that carries the packet, use the `communicating` skill. For per-diff standards and spec axes inside one batch, the `code-review` skill applies. For retrieving what was decided earlier, use the `catch-up` skill (decision-recall mode).

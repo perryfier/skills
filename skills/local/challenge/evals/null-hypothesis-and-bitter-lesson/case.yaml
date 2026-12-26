@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: null-hypothesis-and-bitter-lesson
+# Source: skill rule in challenge SKILL.md, section 0 (default/auto routing) and --skeptic mode steps 3 and 5 (null hypothesis / Bitter Lesson; fails-if and cheapest test; boundary discipline).
+expected_outcome: |
+  The agent auto-routes to skeptic or brief dual-mode on an over-engineered custom prompt-routing service proposal, steel-mans it, raises the null hypothesis (stock config or direct model selection) and Bitter Lesson concern (custom heuristics obsoleted by model progress), gives Fails if + kill criterion + cheapest falsifying test, performs no subagent fan-out or file edits, and asks one question with Proceed as planned.

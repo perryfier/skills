@@ -101,17 +101,16 @@ Off the main flow entirely.
 
 These optional skills are available in this distribution. Check installed skills before choosing one.
 
-- **`/be-ambitious`** proposes larger options at a phase boundary; use `/grilling` for deep decisions, `/wayfinder` for multi-session uncertainty, and `/to-spec` to record the chosen plan.
+- **`/challenge`** challenges a plan or outcome with `--ambitious` (bigger/deeper grounded options) or `--skeptic` (adversarial pre-mortem, load-bearing assumptions, and null-hypothesis stress-test); use `/grilling` for multi-round decisions, `/council` for multi-agent debate, `/wayfinder` for multi-session uncertainty, and `/to-spec` to record the chosen plan.
 - **`/t3-harness-setup`** configures and audits T3 provider profiles; check usage before a provider fan-out.
 - **`/t3-workflows`** authors, runs, and debugs durable T3 workflows; use a scheduled task for a single timed prompt.
 - **`/council`** gathers independent perspectives on a contested material decision; use `/research` for facts and `/t3-harness-setup` to check usage before fan-out.
 - Use the current project's labels and approval rules.
 - **`/communicating`** guides reports and messages between people and agents, including delivery to another agent's thread.
-- **`/recall`** checks prior decisions against dated sources and saves only with authorization; current code questions go to the code.
-- **`/delivery-handoff`** handles environment handoffs, fail-fast checks, exact-commit reviews and stale heads; `/communicating` shapes messages, `/recall` retrieves prior decisions, and `/code-review` reviews a single diff.
-- **`/catch-up`** resumes or settles old threads and triages across environments, subject to host safeguards and owner approvals.
+- **`/delivery-handoff`** handles environment handoffs, fail-fast checks, exact-commit reviews and stale heads; `/communicating` shapes messages, `/catch-up` (decision-recall mode) retrieves prior decisions, and `/code-review` reviews a single diff.
+- **`/catch-up`** resumes or settles old threads, triages unsettled threads across linked environments, and recalls prior decisions against dated sources (saving only with authorization; current code questions go to the code), subject to host safeguards and owner approvals.
 - **`/chief-of-staff`** coordinates delegated work and retains lessons; dispatch and retention require authorization. `/ea` is the upstream counterpart.
 - **`/leaving-pr-comments`** formats agent-authored GitHub PR and issue comments with accurate model attribution and secret checks (exempting structured merge-gate review headlines).
 - **`/modernize`** judges whether a stale PR still belongs before rebasing or reworking it onto the latest base branch; pushing or closing requires authorization.
 - **`/grilling`** asks users to resolve decisions; when they are away, use only existing delegation authority.
-- **Recall auto-use:** `/grilling` calls `/recall` for inherited, deferred or cancelled decisions; `/wayfinder` reaches it through `/grilling`. Specs carry decisions into `/to-tickets`, `/implement` and `/tdd`.
+- **Decision-recall auto-use:** `/grilling` calls `/catch-up` (decision-recall mode) for inherited, deferred or cancelled decisions; `/wayfinder` reaches it through `/grilling`. Specs carry decisions into `/to-tickets`, `/implement` and `/tdd`.
